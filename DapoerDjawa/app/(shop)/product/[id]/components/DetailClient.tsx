@@ -8,15 +8,17 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import ProductInfo, { ProductDisplay, ProductVariant } from "./ProductInfo";
 import ReviewSection, { Review } from "./ReviewSection";
-import RelatedProducts, { RelatedProduct } from "./RelatedProducts";
+import RelatedProducts, { RelatedProduct, FpGrowthProduct } from "./RelatedProducts";
 
 interface DetailClientProps {
   product: ProductDisplay;
   initialReviews: Review[];
-  relatedProducts: RelatedProduct[];
+  fpGrowthProducts: FpGrowthProduct[];
+  fallbackProducts: RelatedProduct[];
+  recommendationSource: string;
 }
 
-export default function DetailClient({ product, initialReviews, relatedProducts }: DetailClientProps) {
+export default function DetailClient({ product, initialReviews, fpGrowthProducts, fallbackProducts, recommendationSource }: DetailClientProps) {
   const queryClient = useQueryClient();
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(product?.variants?.[0] || null);
@@ -246,7 +248,12 @@ export default function DetailClient({ product, initialReviews, relatedProducts 
         handleSubmitReply={handleSubmitReply}
         isSubmittingReply={isSubmittingReply}
       />
-      <RelatedProducts relatedProducts={relatedProducts} />
+      <RelatedProducts 
+        fpGrowthProducts={fpGrowthProducts} 
+        fallbackProducts={fallbackProducts} 
+        recommendationSource={recommendationSource}
+        currentProductName={product.nama_produk}
+      />
 
       {/* GENERAL MODAL */}
       {modalConfig.isOpen && (

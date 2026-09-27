@@ -25,6 +25,188 @@ export class AnalyticsService {
 
   constructor(private supabaseService: SupabaseService) {}
 
+  // ===== Rekomendasi publik berdasarkan FP-Growth rules =====
+
+  async getRecommendations(productName: string) {
+    try {
+      if (!productName || productName.trim() === '') {
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      const supabase = this.supabaseService.adminClient;
+      const trimmedName = productName.trim();
+
+      // 1. Cari rules dimana produk ini sebagai product_a (antecedent)
+      const { data: rules, error } = await supabase
+        .from('fp_growth_rules')
+        .select('product_b, support, confidence')
+        .eq('product_a', trimmedName)
+        .order('confidence', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        this.logger.error('Error fetch FP-Growth rules:', error.message);
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      if (!rules || rules.length === 0) {
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      // 2. Ambil data produk (id, nama, varian dengan harga & gambar) untuk setiap rekomendasi
+      const recommendedNames = rules.map((r) => r.product_b);
+
+      const { data: produkData } = await supabase
+        .from('produk')
+        .select('id, nama_produk')
+        .in('nama_produk', recommendedNames);
+
+      if (!produkData || produkData.length === 0) {
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      const produkIds = produkData.map((p) => p.id);
+      const { data: varianData } = await supabase
+        .from('produk_varian')
+        .select('produk_id, price, img')
+        .in('produk_id', produkIds);
+
+      // 3. Gabungkan data: rules + produk + varian
+      const recommendations = rules
+        .map((rule) => {
+          const produk = produkData.find((p) => p.nama_produk === rule.product_b);
+          if (!produk) return null;
+
+          const varian = varianData?.find((v) => v.produk_id === produk.id);
+
+          return {
+            id: produk.id,
+            name: produk.nama_produk,
+            price: varian?.price || 0,
+            image: varian?.img || '/placeholder.png',
+            confidence: rule.confidence,
+            support: rule.support,
+          };
+        })
+        .filter(Boolean);
+
+      return {
+        success: true,
+        recommendations,
+        source: 'fp-growth',
+      };
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Internal Server Error';
+      this.logger.error('Recommendation Exception:', errorMessage);
+      return { success: true, recommendations: [], source: 'none' };
+    }
+  }
+
+  // ===== Rekomendasi batch — untuk halaman cart (multiple produk sekaligus) =====
+
+  async getBatchRecommendations(productNames: string[]) {
+    try {
+      if (!productNames || productNames.length === 0) {
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      const supabase = this.supabaseService.adminClient;
+      const trimmedNames = productNames.map((n) => n.trim()).filter(Boolean);
+
+      // 1. Cari semua rules dimana product_a ada di daftar produk cart
+      const { data: rules, error } = await supabase
+        .from('fp_growth_rules')
+        .select('product_a, product_b, support, confidence')
+        .in('product_a', trimmedNames)
+        .order('confidence', { ascending: false });
+
+      if (error) {
+        this.logger.error('Error fetch batch FP-Growth rules:', error.message);
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      if (!rules || rules.length === 0) {
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      // 2. Filter: hanya rekomendasikan produk yang BELUM ada di cart
+      const cartNameSet = new Set(trimmedNames.map((n) => n.toLowerCase()));
+      const filteredRules = rules.filter(
+        (r) => !cartNameSet.has(r.product_b.trim().toLowerCase()),
+      );
+
+      if (filteredRules.length === 0) {
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      // 3. Deduplikasi: jika product_b sama dari beberapa product_a, ambil confidence tertinggi
+      const bestRuleMap = new Map<string, typeof filteredRules[0]>();
+      filteredRules.forEach((rule) => {
+        const key = rule.product_b.toLowerCase();
+        const existing = bestRuleMap.get(key);
+        if (!existing || rule.confidence > existing.confidence) {
+          bestRuleMap.set(key, rule);
+        }
+      });
+
+      const uniqueRules = Array.from(bestRuleMap.values())
+        .sort((a, b) => b.confidence - a.confidence)
+        .slice(0, 6);
+
+      // 4. Ambil data produk + varian
+      const recommendedNames = uniqueRules.map((r) => r.product_b);
+
+      const { data: produkData } = await supabase
+        .from('produk')
+        .select('id, nama_produk')
+        .in('nama_produk', recommendedNames);
+
+      if (!produkData || produkData.length === 0) {
+        return { success: true, recommendations: [], source: 'none' };
+      }
+
+      const produkIds = produkData.map((p) => p.id);
+      const { data: varianData } = await supabase
+        .from('produk_varian')
+        .select('id, produk_id, price, img, ukuran, stok')
+        .in('produk_id', produkIds);
+
+      // 5. Gabungkan
+      const recommendations = uniqueRules
+        .map((rule) => {
+          const produk = produkData.find((p) => p.nama_produk === rule.product_b);
+          if (!produk) return null;
+
+          const varian = varianData?.find((v) => v.produk_id === produk.id);
+          if (!varian || varian.stok <= 0) return null;
+
+          return {
+            id: produk.id,
+            name: produk.nama_produk,
+            price: varian.price || 0,
+            image: varian.img || '/placeholder.png',
+            variantId: varian.id,
+            ukuran: varian.ukuran || 'Reguler',
+            stok: varian.stok,
+            confidence: rule.confidence,
+            support: rule.support,
+            becauseOf: rule.product_a,
+          };
+        })
+        .filter(Boolean);
+
+      return {
+        success: true,
+        recommendations,
+        source: 'fp-growth',
+      };
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Internal Server Error';
+      this.logger.error('Batch Recommendation Exception:', errorMessage);
+      return { success: true, recommendations: [], source: 'none' };
+    }
+  }
+
   async getDashboardStats() {
     try {
       const supabase = this.supabaseService.adminClient;
@@ -168,7 +350,7 @@ export class AnalyticsService {
         .eq('status', 'delivered');
 
       if (error) throw new Error(`Supabase error: ${error.message}`);
-      if (!orders || orders.length === 0) return { success: true, totalRules: 0 };
+      if (!orders || orders.length === 0) return { success: true, totalRules: 0, processData: null };
 
       const numTransactions = orders.length;
       const minSupportCount = Math.ceil(minSupport * numTransactions);
@@ -187,12 +369,25 @@ export class AnalyticsService {
         });
       });
 
+      // [PROSES] Step 1 — Semua item dengan frekuensi
+      const processStep1_allItems = Object.entries(itemFrequencies)
+        .map(([item, count]) => ({ item, count, support: count / numTransactions }))
+        .sort((a, b) => b.count - a.count);
+
       // 4. Filter item yang memenuhi minimum support
       const frequentItems = Object.entries(itemFrequencies)
         .filter(([, count]) => count >= minSupportCount)
-        .sort((a, b) => b[1] - a[1]); // Urutkan descending berdasarkan frekuensi
+        .sort((a, b) => b[1] - a[1]);
 
-      if (frequentItems.length === 0) return { success: true, totalRules: 0 };
+      if (frequentItems.length === 0) return { success: true, totalRules: 0, processData: null };
+
+      // [PROSES] Step 2 — Item frequent yang lolos min support
+      const processStep2_frequentItems = frequentItems.map(([item, count]) => ({
+        item,
+        count,
+        support: count / numTransactions,
+        passed: true,
+      }));
 
       // Buat mapping item ke urutan prioritas (untuk sorting transaksi)
       const itemOrder = new Map<string, number>();
@@ -209,16 +404,25 @@ export class AnalyticsService {
         headerTable.set(item, { count, head: null });
       });
 
+      // [PROSES] Step 3 — Transaksi yang diurutkan (untuk visualisasi pembangunan tree)
+      const processStep3_orderedTransactions: Array<{ original: string[]; ordered: string[] }> = [];
+
       // Masukkan setiap transaksi ke FP-Tree
       allBaskets.forEach((basket) => {
-        // Filter hanya item frequent, lalu urutkan sesuai frekuensi descending
         const filteredSorted = basket
           .filter((item) => itemOrder.has(item))
           .sort((a, b) => itemOrder.get(a)! - itemOrder.get(b)!);
 
         if (filteredSorted.length === 0) return;
 
-        // Insert ke tree
+        // Simpan max 20 transaksi untuk visualisasi
+        if (processStep3_orderedTransactions.length < 20) {
+          processStep3_orderedTransactions.push({
+            original: basket,
+            ordered: filteredSorted,
+          });
+        }
+
         let currentNode = root;
         filteredSorted.forEach((item) => {
           if (currentNode.children.has(item)) {
@@ -229,7 +433,6 @@ export class AnalyticsService {
             newNode.count = 1;
             currentNode.children.set(item, newNode);
 
-            // Update header table linked list
             const header = headerTable.get(item)!;
             if (header.head === null) {
               header.head = newNode;
@@ -246,14 +449,39 @@ export class AnalyticsService {
         });
       });
 
+      // [PROSES] Step 4 — Struktur FP-Tree (serialized untuk frontend)
+      const serializeTree = (node: FpTreeNode): object => {
+        const children: object[] = [];
+        node.children.forEach((child) => {
+          children.push(serializeTree(child));
+        });
+        return {
+          item: node.item || 'root',
+          count: node.count,
+          children,
+        };
+      };
+      const processStep4_fpTree = serializeTree(root);
+
+      // [PROSES] Step 5 — Header Table
+      const processStep5_headerTable = frequentItems.map(([item, count]) => ({
+        item,
+        count,
+      }));
+
       // 6. Mining frequent itemsets dari FP-Tree
       const frequentItemsets: Array<{ items: string[]; count: number }> = [];
 
-      // Proses setiap item di header table (dari frekuensi terendah ke tertinggi)
       const reversedItems = [...frequentItems].reverse();
 
+      // [PROSES] Step 6 — Conditional Pattern Bases per item
+      const processStep6_conditionalPatterns: Array<{
+        item: string;
+        patterns: Array<{ path: string[]; count: number }>;
+        frequentCondItems: Array<{ item: string; count: number }>;
+      }> = [];
+
       for (const [item] of reversedItems) {
-        // Bangun conditional pattern base
         const conditionalPatternBase: Array<{ path: string[]; count: number }> = [];
         let node = headerTable.get(item)?.head || null;
 
@@ -270,7 +498,6 @@ export class AnalyticsService {
           node = node.next;
         }
 
-        // Bangun conditional FP-Tree
         const condItemFreq: Record<string, number> = {};
         conditionalPatternBase.forEach(({ path, count }) => {
           path.forEach((pathItem) => {
@@ -278,11 +505,16 @@ export class AnalyticsService {
           });
         });
 
-        // Filter item yang memenuhi min support di conditional tree
         const freqCondItems = Object.entries(condItemFreq)
           .filter(([, count]) => count >= minSupportCount);
 
-        // Generate frequent 2-itemsets dari conditional pattern base
+        // Simpan data proses
+        processStep6_conditionalPatterns.push({
+          item,
+          patterns: conditionalPatternBase,
+          frequentCondItems: freqCondItems.map(([condItem, count]) => ({ item: condItem, count })),
+        });
+
         freqCondItems.forEach(([condItem, count]) => {
           frequentItemsets.push({
             items: [condItem, item].sort(),
@@ -291,7 +523,7 @@ export class AnalyticsService {
         });
       }
 
-      // 7. Deduplikasi frequent itemsets (karena bisa muncul duplikat)
+      // 7. Deduplikasi frequent itemsets
       const uniqueItemsets = new Map<string, number>();
       frequentItemsets.forEach(({ items, count }) => {
         const key = items.join('|');
@@ -301,6 +533,12 @@ export class AnalyticsService {
         }
       });
 
+      // [PROSES] Step 7 — Frequent 2-itemsets
+      const processStep7_frequentItemsets = Array.from(uniqueItemsets.entries()).map(([key, count]) => {
+        const [itemA, itemB] = key.split('|');
+        return { itemA, itemB, count, support: count / numTransactions };
+      });
+
       // 8. Generate association rules dari frequent 2-itemsets
       const rules: Array<{ product_a: string; product_b: string; support: number; confidence: number }> = [];
 
@@ -308,18 +546,23 @@ export class AnalyticsService {
         const support = pairCount / numTransactions;
         const [itemA, itemB] = pairKey.split('|');
 
-        // Rule A → B
         const confAB = pairCount / itemFrequencies[itemA];
         if (confAB >= minConfidence) {
           rules.push({ product_a: itemA, product_b: itemB, support, confidence: confAB });
         }
 
-        // Rule B → A
         const confBA = pairCount / itemFrequencies[itemB];
         if (confBA >= minConfidence) {
           rules.push({ product_a: itemB, product_b: itemA, support, confidence: confBA });
         }
       }
+
+      // [PROSES] Step 8 — Rules final
+      const processStep8_rules = rules.map((r) => ({
+        ...r,
+        supportPercent: (r.support * 100).toFixed(2) + '%',
+        confidencePercent: (r.confidence * 100).toFixed(2) + '%',
+      }));
 
       // 9. Simpan hasil ke database
       if (rules.length > 0) {
@@ -328,7 +571,21 @@ export class AnalyticsService {
         if (insertError) throw new Error(insertError.message);
       }
 
-      return { success: true, totalRules: rules.length };
+      return {
+        success: true,
+        totalRules: rules.length,
+        processData: {
+          parameters: { minSupport, minConfidence, minSupportCount, totalTransactions: numTransactions },
+          step1_allItems: processStep1_allItems,
+          step2_frequentItems: processStep2_frequentItems,
+          step3_orderedTransactions: processStep3_orderedTransactions,
+          step4_fpTree: processStep4_fpTree,
+          step5_headerTable: processStep5_headerTable,
+          step6_conditionalPatterns: processStep6_conditionalPatterns,
+          step7_frequentItemsets: processStep7_frequentItemsets,
+          step8_rules: processStep8_rules,
+        },
+      };
     } catch (error: unknown) {
       const errMessage = error instanceof Error ? error.message : 'Terjadi kesalahan';
       this.logger.error('FP-Growth Error:', errMessage);

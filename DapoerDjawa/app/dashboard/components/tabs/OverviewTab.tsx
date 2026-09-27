@@ -17,6 +17,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { supabase } from "@/lib/supabase";
 import toast, { Toaster } from "react-hot-toast";
+import FpGrowthVisualization from "./FpGrowthVisualization";
 
 type TimeFrame = "daily" | "weekly" | "monthly";
 
@@ -99,6 +100,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
   const [isLoadingFpGrowth, setIsLoadingFpGrowth] = useState(false);
   const [currentRulesCount, setCurrentRulesCount] = useState(activeRulesCount);
   const [showFpGrowthResults, setShowFpGrowthResults] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [fpGrowthProcessData, setFpGrowthProcessData] = useState<any>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -189,6 +192,9 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       if (res.success && typeof res.totalRules === "number") {
         setCurrentRulesCount(res.totalRules);
         setShowFpGrowthResults(true);
+        if (res.processData) {
+          setFpGrowthProcessData(res.processData);
+        }
         toast.success(`Berhasil! Ditemukan ${res.totalRules} rekomendasi bundling terbaru.`);
         
         // Refresh data agar rules FP-Growth terbaru muncul di fpGrowthRules
@@ -590,6 +596,9 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
             ))}
           </div>
         </div>
+      )}
+      {showFpGrowthResults && fpGrowthProcessData && (
+        <FpGrowthVisualization processData={fpGrowthProcessData} />
       )}
     </div>
   );

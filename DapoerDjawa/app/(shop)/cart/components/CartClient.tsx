@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import CartList, { CartItem } from "./CartList";
 import CartSummary from "./CartSummary";
+import CartBundlingSuggestion from "./CartBundlingSuggestion";
 import { motion } from "framer-motion";
 
 type CartDatabaseItem = {
@@ -118,6 +119,9 @@ export default function CartClient() {
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.qty, 0);
 
+  // Nama produk unik di cart — untuk rekomendasi bundling FP-Growth
+  const cartProductNames = Array.from(new Set(cartItems.map((item) => item.name)));
+
   const checkoutMutation = useMutation({
     mutationFn: async ({ discountAmount, promoCode }: { discountAmount: number; promoCode: string | null }) => {
       if (!userId) throw new Error("User belum login.");
@@ -180,6 +184,9 @@ export default function CartClient() {
       <div className="flex flex-col items-start gap-8 lg:flex-row">
         <div className="flex w-full flex-col gap-6 lg:w-2/3">
           <CartList items={cartItems} isLoading={isCartLoading} onUpdateQty={(id, delta) => updateQtyMutation.mutate({ id, delta })} onRemoveItem={(id) => removeItemMutation.mutate(id)} />
+          {!isCartLoading && cartItems.length > 0 && (
+            <CartBundlingSuggestion cartProductNames={cartProductNames} userId={userId} />
+          )}
           {!isBannerLoading && bannersData.length > 0 && <div className="hidden lg:block w-full overflow-hidden rounded-2xl shadow-sm"><HeroCarousel banners={bannersData} /></div>}
         </div>
         <div className="w-full lg:w-1/3">

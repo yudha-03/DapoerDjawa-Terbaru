@@ -24,11 +24,10 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   const { id: productId } = await params;
 
   // Optimasi query dengan Promise.all untuk mencegah waterfall request
-  const [produkRes, varianRes, reviewsRes, relatedRes] = await Promise.all([
+  const [produkRes, varianRes, reviewsRes] = await Promise.all([
     supabase.from("produk").select("*").eq("id", productId).single(),
     supabase.from("produk_varian").select("*").eq("produk_id", productId),
     supabase.from("reviews").select("*").eq("produk_id", productId).order("created_at", { ascending: false }),
-    supabase.from("produk").select("id, nama_produk").neq("id", productId).limit(5)
   ]);
 
   if (!produkRes.data) {
@@ -43,20 +42,51 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     variants: varianRes.data || [],
   };
 
-  const relatedIds = (relatedRes.data || []).map(r => r.id);
-  const { data: allVariants } = relatedIds.length > 0 
-    ? await supabase.from("produk_varian").select("produk_id, price, img").in("produk_id", relatedIds)
-    : { data: [] };
+  // === Rekomendasi FP-Growth dari backend API ===
+  let fpGrowthProducts: Array<{ id: string; name: string; price: number; image: string; confidence: number; support: number }> = [];
+  let recommendationSource: string = "none";
 
-  const relatedProducts = (relatedRes.data || []).map(rp => {
-    const variant = allVariants?.find(v => v.produk_id === rp.id);
-    return {
-      id: rp.id,
-      name: rp.nama_produk,
-      price: variant?.price || 0,
-      image: variant?.img || "/placeholder.png"
-    };
-  });
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const recRes = await fetch(
+      `${apiUrl}/analytics/recommendations?product=${encodeURIComponent(product.nama_produk)}`,
+      { cache: "no-store" }
+    );
+    const recData = await recRes.json();
+
+    if (recData.success && recData.recommendations?.length > 0) {
+      fpGrowthProducts = recData.recommendations;
+      recommendationSource = recData.source;
+    }
+  } catch (err) {
+    console.error("Gagal fetch rekomendasi FP-Growth:", err);
+  }
+
+  // === Fallback: produk random jika FP-Growth tidak ada hasil ===
+  let fallbackProducts: Array<{ id: string; name: string; price: number; image: string }> = [];
+
+  if (fpGrowthProducts.length === 0) {
+    const { data: randomRes } = await supabase
+      .from("produk")
+      .select("id, nama_produk")
+      .neq("id", productId)
+      .limit(5);
+
+    const fallbackIds = (randomRes || []).map(r => r.id);
+    const { data: fallbackVariants } = fallbackIds.length > 0
+      ? await supabase.from("produk_varian").select("produk_id, price, img").in("produk_id", fallbackIds)
+      : { data: [] };
+
+    fallbackProducts = (randomRes || []).map(rp => {
+      const variant = fallbackVariants?.find(v => v.produk_id === rp.id);
+      return {
+        id: rp.id,
+        name: rp.nama_produk,
+        price: variant?.price || 0,
+        image: variant?.img || "/placeholder.png"
+      };
+    });
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -80,7 +110,9 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
         <DetailClient 
           product={product} 
           initialReviews={reviewsRes.data || []} 
-          relatedProducts={relatedProducts} 
+          fpGrowthProducts={fpGrowthProducts}
+          fallbackProducts={fallbackProducts}
+          recommendationSource={recommendationSource}
         />
       </main>
       <Footer />

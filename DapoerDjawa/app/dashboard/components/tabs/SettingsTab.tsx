@@ -1087,9 +1087,20 @@ export default function SettingsTab() {
                     Link Tujuan (Klik Banner Menuju)
                   </label>
                   <select
-                    value={bannerForm.link_url}
+                    value={
+                      bannerForm.link_url.startsWith("/product/")
+                        ? bannerForm.link_url
+                        : bannerForm.link_url
+                        ? "__custom__"
+                        : ""
+                    }
                     onChange={(e) => {
-                      setBannerForm({ ...bannerForm, link_url: e.target.value });
+                      const val = e.target.value;
+                      if (val === "__custom__") {
+                        setBannerForm({ ...bannerForm, link_url: "" });
+                      } else {
+                        setBannerForm({ ...bannerForm, link_url: val });
+                      }
                     }}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                   >
@@ -1099,7 +1110,19 @@ export default function SettingsTab() {
                         🛒 {p.nama_produk}
                       </option>
                     ))}
+                    <option value="__custom__">✏️ Custom URL (tulis sendiri)</option>
                   </select>
+                  {(bannerForm.link_url && !bannerForm.link_url.startsWith("/product/")) && (
+                    <input
+                      type="text"
+                      value={bannerForm.link_url}
+                      onChange={(e) =>
+                        setBannerForm({ ...bannerForm, link_url: e.target.value })
+                      }
+                      className="w-full mt-2 p-2.5 border rounded-xl text-sm"
+                      placeholder="Contoh: /products atau https://..."
+                    />
+                  )}
                   {bannerForm.link_url && (
                     <p className="mt-1 text-[11px] text-gray-500">
                       Link: <code className="bg-gray-100 px-1 rounded">{bannerForm.link_url}</code>

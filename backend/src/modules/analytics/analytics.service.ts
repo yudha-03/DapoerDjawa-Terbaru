@@ -1,6 +1,24 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SupabaseService } from '../../config/supabase.config';
 
+// ===== Struktur data FP-Tree =====
+
+class FpTreeNode {
+  item: string | null;
+  count: number;
+  parent: FpTreeNode | null;
+  children: Map<string, FpTreeNode>;
+  next: FpTreeNode | null; // Link ke node dengan item sama di header table
+
+  constructor(item: string | null, parent: FpTreeNode | null) {
+    this.item = item;
+    this.count = 0;
+    this.parent = parent;
+    this.children = new Map();
+    this.next = null;
+  }
+}
+
 @Injectable()
 export class AnalyticsService {
   private readonly logger = new Logger(AnalyticsService.name);
@@ -22,7 +40,7 @@ export class AnalyticsService {
         .eq('status', 'delivered');
 
       const { data: rulesData } = await supabase
-        .from('apriori_rules')
+        .from('fp_growth_rules')
         .select('product_a, product_b, support, confidence')
         .order('confidence', { ascending: false });
 
@@ -44,7 +62,7 @@ export class AnalyticsService {
           chartData: { daily: [], weekly: [], monthly: [] },
           topProducts: [],
           activeRulesCount: 0,
-          aprioriRules: [],
+          fpGrowthRules: [],
         };
       }
 
@@ -114,7 +132,7 @@ export class AnalyticsService {
         .slice(0, 5)
         .map((p) => ({ ...p, gambar: imageMap.get(p.nama.trim().toLowerCase()) }));
 
-      const aprioriRules = (rulesData || []).map((rule) => ({
+      const fpGrowthRules = (rulesData || []).map((rule) => ({
         ...rule,
         image_a: imageMap.get(rule.product_a.trim().toLowerCase()),
         image_b: imageMap.get(rule.product_b.trim().toLowerCase()),
@@ -127,8 +145,8 @@ export class AnalyticsService {
         totalProducts,
         chartData: { daily, weekly, monthly },
         topProducts,
-        activeRulesCount: aprioriRules.length,
-        aprioriRules,
+        activeRulesCount: fpGrowthRules.length,
+        fpGrowthRules,
       };
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Internal Server Error';
@@ -137,11 +155,13 @@ export class AnalyticsService {
     }
   }
 
-  async generateAprioriRules(minSupport = 0.05, minConfidence = 0.3) {
+  // ===== Algoritma FP-Growth =====
+
+  async generateFpGrowthRules(minSupport = 0.05, minConfidence = 0.3) {
     try {
       const supabase = this.supabaseService.adminClient;
 
-      // 1. Tarik data order dan order_items yang sukses
+      // 1. Tarik data order dan order_items yang sudah delivered
       const { data: orders, error } = await supabase
         .from('orders')
         .select('id, order_items(product_name)')
@@ -151,14 +171,15 @@ export class AnalyticsService {
       if (!orders || orders.length === 0) return { success: true, totalRules: 0 };
 
       const numTransactions = orders.length;
+      const minSupportCount = Math.ceil(minSupport * numTransactions);
 
-      // 2. Bentuk "Keranjang Belanja" (Semua order)
-      const allBaskets = orders.map((order) => {
+      // 2. Bentuk keranjang belanja (produk unik per transaksi)
+      const allBaskets: string[][] = orders.map((order) => {
         const items = order.order_items as unknown as Array<{ product_name: string }>;
         return Array.from(new Set(items.map((item) => item.product_name)));
       });
 
-      // 3. Hitung Frekuensi Item Tunggal (Harus dari SEMUA transaksi)
+      // 3. Hitung frekuensi setiap item (1-itemset) dari SEMUA transaksi
       const itemFrequencies: Record<string, number> = {};
       allBaskets.forEach((basket) => {
         basket.forEach((item) => {
@@ -166,54 +187,152 @@ export class AnalyticsService {
         });
       });
 
-      // 4. Hitung Frekuensi Pasangan (Hanya perlu cek keranjang dengan > 1 item)
-      const pairFrequencies: Record<string, number> = {};
-      const validBaskets = allBaskets.filter((basket) => basket.length > 1);
+      // 4. Filter item yang memenuhi minimum support
+      const frequentItems = Object.entries(itemFrequencies)
+        .filter(([, count]) => count >= minSupportCount)
+        .sort((a, b) => b[1] - a[1]); // Urutkan descending berdasarkan frekuensi
 
-      validBaskets.forEach((basket) => {
-        for (let i = 0; i < basket.length; i++) {
-          for (let j = i + 1; j < basket.length; j++) {
-            const pair = [basket[i], basket[j]].sort();
-            const pairKey = `${pair[0]}|${pair[1]}`;
-            pairFrequencies[pairKey] = (pairFrequencies[pairKey] || 0) + 1;
+      if (frequentItems.length === 0) return { success: true, totalRules: 0 };
+
+      // Buat mapping item ke urutan prioritas (untuk sorting transaksi)
+      const itemOrder = new Map<string, number>();
+      frequentItems.forEach(([item], index) => {
+        itemOrder.set(item, index);
+      });
+
+      // 5. Bangun FP-Tree
+      const root = new FpTreeNode(null, null);
+      const headerTable = new Map<string, { count: number; head: FpTreeNode | null }>();
+
+      // Inisialisasi header table
+      frequentItems.forEach(([item, count]) => {
+        headerTable.set(item, { count, head: null });
+      });
+
+      // Masukkan setiap transaksi ke FP-Tree
+      allBaskets.forEach((basket) => {
+        // Filter hanya item frequent, lalu urutkan sesuai frekuensi descending
+        const filteredSorted = basket
+          .filter((item) => itemOrder.has(item))
+          .sort((a, b) => itemOrder.get(a)! - itemOrder.get(b)!);
+
+        if (filteredSorted.length === 0) return;
+
+        // Insert ke tree
+        let currentNode = root;
+        filteredSorted.forEach((item) => {
+          if (currentNode.children.has(item)) {
+            currentNode = currentNode.children.get(item)!;
+            currentNode.count += 1;
+          } else {
+            const newNode = new FpTreeNode(item, currentNode);
+            newNode.count = 1;
+            currentNode.children.set(item, newNode);
+
+            // Update header table linked list
+            const header = headerTable.get(item)!;
+            if (header.head === null) {
+              header.head = newNode;
+            } else {
+              let tail = header.head;
+              while (tail.next !== null) {
+                tail = tail.next;
+              }
+              tail.next = newNode;
+            }
+
+            currentNode = newNode;
           }
+        });
+      });
+
+      // 6. Mining frequent itemsets dari FP-Tree
+      const frequentItemsets: Array<{ items: string[]; count: number }> = [];
+
+      // Proses setiap item di header table (dari frekuensi terendah ke tertinggi)
+      const reversedItems = [...frequentItems].reverse();
+
+      for (const [item] of reversedItems) {
+        // Bangun conditional pattern base
+        const conditionalPatternBase: Array<{ path: string[]; count: number }> = [];
+        let node = headerTable.get(item)?.head || null;
+
+        while (node !== null) {
+          const path: string[] = [];
+          let parent = node.parent;
+          while (parent !== null && parent.item !== null) {
+            path.push(parent.item);
+            parent = parent.parent;
+          }
+          if (path.length > 0) {
+            conditionalPatternBase.push({ path: path.reverse(), count: node.count });
+          }
+          node = node.next;
+        }
+
+        // Bangun conditional FP-Tree
+        const condItemFreq: Record<string, number> = {};
+        conditionalPatternBase.forEach(({ path, count }) => {
+          path.forEach((pathItem) => {
+            condItemFreq[pathItem] = (condItemFreq[pathItem] || 0) + count;
+          });
+        });
+
+        // Filter item yang memenuhi min support di conditional tree
+        const freqCondItems = Object.entries(condItemFreq)
+          .filter(([, count]) => count >= minSupportCount);
+
+        // Generate frequent 2-itemsets dari conditional pattern base
+        freqCondItems.forEach(([condItem, count]) => {
+          frequentItemsets.push({
+            items: [condItem, item].sort(),
+            count,
+          });
+        });
+      }
+
+      // 7. Deduplikasi frequent itemsets (karena bisa muncul duplikat)
+      const uniqueItemsets = new Map<string, number>();
+      frequentItemsets.forEach(({ items, count }) => {
+        const key = items.join('|');
+        const existing = uniqueItemsets.get(key) || 0;
+        if (count > existing) {
+          uniqueItemsets.set(key, count);
         }
       });
 
-      // 5. Hitung Support & Confidence
+      // 8. Generate association rules dari frequent 2-itemsets
       const rules: Array<{ product_a: string; product_b: string; support: number; confidence: number }> = [];
 
-      for (const [pairKey, pairCount] of Object.entries(pairFrequencies)) {
+      for (const [pairKey, pairCount] of uniqueItemsets.entries()) {
         const support = pairCount / numTransactions;
+        const [itemA, itemB] = pairKey.split('|');
 
-        if (support >= minSupport) {
-          const [itemA, itemB] = pairKey.split('|');
+        // Rule A → B
+        const confAB = pairCount / itemFrequencies[itemA];
+        if (confAB >= minConfidence) {
+          rules.push({ product_a: itemA, product_b: itemB, support, confidence: confAB });
+        }
 
-          const confAB = pairCount / itemFrequencies[itemA];
-          if (confAB >= minConfidence) {
-            rules.push({ product_a: itemA, product_b: itemB, support, confidence: confAB });
-          }
-
-          const confBA = pairCount / itemFrequencies[itemB];
-          if (confBA >= minConfidence) {
-            rules.push({ product_a: itemB, product_b: itemA, support, confidence: confBA });
-          }
+        // Rule B → A
+        const confBA = pairCount / itemFrequencies[itemB];
+        if (confBA >= minConfidence) {
+          rules.push({ product_a: itemB, product_b: itemA, support, confidence: confBA });
         }
       }
 
-      // 5. Simpan Hasil ke Database
+      // 9. Simpan hasil ke database
       if (rules.length > 0) {
-        await supabase.from('apriori_rules').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-        const { error: insertError } = await supabase.from('apriori_rules').insert(rules);
+        await supabase.from('fp_growth_rules').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+        const { error: insertError } = await supabase.from('fp_growth_rules').insert(rules);
         if (insertError) throw new Error(insertError.message);
       }
 
       return { success: true, totalRules: rules.length };
     } catch (error: unknown) {
       const errMessage = error instanceof Error ? error.message : 'Terjadi kesalahan';
-      this.logger.error('Apriori Error:', errMessage);
-      return { success: false, error: 'Gagal generate rule apriori' };
+      this.logger.error('FP-Growth Error:', errMessage);
+      return { success: false, error: 'Gagal generate rule FP-Growth' };
     }
   }
 }
-

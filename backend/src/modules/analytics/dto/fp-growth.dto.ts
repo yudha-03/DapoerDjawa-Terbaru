@@ -1,6 +1,6 @@
 import { IsNumber, IsOptional, Max, Min } from 'class-validator';
 
-export class GenerateAprioriDto {
+export class GenerateFpGrowthDto {
   @IsOptional()
   @IsNumber()
   @Min(0.001)
@@ -13,4 +13,3 @@ export class GenerateAprioriDto {
   @Max(1.0)
   minConfidence?: number;
 }
-

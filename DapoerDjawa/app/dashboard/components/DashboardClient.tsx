@@ -21,7 +21,7 @@ export interface DashboardStats {
   };
   topProducts?: { nama: string; terjual: number; harga: string; gambar?: string }[];
   activeRulesCount?: number;
-  aprioriRules?: Array<{
+  fpGrowthRules?: Array<{
     product_a: string;
     product_b: string;
     support: number;

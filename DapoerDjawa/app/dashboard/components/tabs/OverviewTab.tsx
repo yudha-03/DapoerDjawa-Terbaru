@@ -37,7 +37,7 @@ interface OverviewTabProps {
     };
     topProducts?: Array<{ nama: string; terjual: number; harga: string; gambar?: string }>;
     activeRulesCount?: number;
-    aprioriRules?: Array<{
+    fpGrowthRules?: Array<{
       product_a: string;
       product_b: string;
       support: number;
@@ -93,12 +93,12 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     chartData,
     topProducts = [],
     activeRulesCount = 0,
-    aprioriRules = [],
+    fpGrowthRules = [],
   } = stats;
 
-  const [isLoadingApriori, setIsLoadingApriori] = useState(false);
+  const [isLoadingFpGrowth, setIsLoadingFpGrowth] = useState(false);
   const [currentRulesCount, setCurrentRulesCount] = useState(activeRulesCount);
-  const [showAprioriResults, setShowAprioriResults] = useState(false);
+  const [showFpGrowthResults, setShowFpGrowthResults] = useState(false);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -152,7 +152,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     {
       title: "Aturan Bundling",
       value: currentRulesCount.toString(),
-      subtext: "Pola paket Apriori",
+      subtext: "Pola paket FP-Growth",
       icon: Package,
       color: "text-amber-600",
       bgColor: "bg-amber-50",
@@ -173,11 +173,11 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     },
   ];
 
-  const handleRunApriori = async () => {
-    setIsLoadingApriori(true);
+  const handleRunFpGrowth = async () => {
+    setIsLoadingFpGrowth(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/apriori`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/fp-growth`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -188,10 +188,10 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       const res = await response.json();
       if (res.success && typeof res.totalRules === "number") {
         setCurrentRulesCount(res.totalRules);
-        setShowAprioriResults(true);
+        setShowFpGrowthResults(true);
         toast.success(`Berhasil! Ditemukan ${res.totalRules} rekomendasi bundling terbaru.`);
         
-        // Refresh the page data so the newly generated rules appear in aprioriRules
+        // Refresh data agar rules FP-Growth terbaru muncul di fpGrowthRules
         const statsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/dashboard`, {
           headers: {
             ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
@@ -207,7 +207,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     } catch {
       toast.error("Terjadi kesalahan saat memproses data.");
     } finally {
-      setIsLoadingApriori(false);
+      setIsLoadingFpGrowth(false);
     }
   };
 
@@ -337,8 +337,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       },
     });
 
-    // Apriori Rules
-    if (aprioriRules.length > 0) {
+    // FP-Growth Rules
+    if (fpGrowthRules.length > 0) {
       finalY = (doc as JsPDFCustom).lastAutoTable.finalY + 15;
       
       if (finalY > pageHeight - 60) {
@@ -351,7 +351,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       doc.setFont("helvetica", "bold");
       doc.text("Rekomendasi Bundling (Berdasarkan Pola Belanja)", 14, finalY);
 
-      const aprioriData = aprioriRules.slice(0, 10).map((r, i) => [
+      const fpGrowthData = fpGrowthRules.slice(0, 10).map((r, i) => [
         `Paket ${i + 1}`,
         `${r.product_a}  +  ${r.product_b}`,
         `${(r.confidence * 100).toFixed(0)}%`,
@@ -361,7 +361,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       autoTable(doc, {
         startY: finalY + 5,
         head: [["ID Paket", "Kombinasi Produk (Item A + Item B)", "Tingkat Keyakinan", "Porsi Transaksi"]],
-        body: aprioriData,
+        body: fpGrowthData,
         theme: "grid",
         styles: { fontSize: 10, cellPadding: 5, lineColor: [226, 232, 240], lineWidth: 0.1 },
         headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold", halign: "center" },
@@ -386,16 +386,16 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-gray-900">Ringkasan Bisnis</h2>
-          <p className="text-sm text-gray-500">Pantau performa penjualan dan hasil rekomendasi algoritma Apriori.</p>
+          <p className="text-sm text-gray-500">Pantau performa penjualan dan hasil rekomendasi algoritma FP-Growth.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={handleRunApriori}
-            disabled={isLoadingApriori}
+            onClick={handleRunFpGrowth}
+            disabled={isLoadingFpGrowth}
             className="flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-50 active:scale-95"
           >
-            {isLoadingApriori ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {isLoadingApriori ? "Memproses..." : "Rekomendasi Bundling"}
+            {isLoadingFpGrowth ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {isLoadingFpGrowth ? "Memproses..." : "Rekomendasi Bundling"}
           </button>
           
           <div className="relative" ref={dropdownRef}>
@@ -545,19 +545,19 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         </div>
       </div>
 
-      {showAprioriResults && aprioriRules.length > 0 && (
+      {showFpGrowthResults && fpGrowthRules.length > 0 && (
         <div className="rounded-2xl border border-amber-100 bg-white p-6 shadow-xs">
           <div className="mb-5 flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Rekomendasi Bundling Aktif (Hasil Apriori)</h3>
+              <h3 className="text-lg font-bold text-gray-900">Rekomendasi Bundling Aktif (Hasil FP-Growth)</h3>
               <p className="text-xs text-gray-500">Strategi paket produk otomatis dari riwayat transaksi</p>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {aprioriRules.slice(0, 6).map((rule, idx) => (
+            {fpGrowthRules.slice(0, 6).map((rule, idx) => (
               <div key={idx} className="rounded-xl border border-amber-100 bg-amber-50/40 p-4 transition-all hover:border-amber-200 hover:bg-amber-50">
                 <div className="text-xs font-bold tracking-wide text-amber-700 uppercase">Paket Bundling #{idx + 1}</div>
                 <div className="my-3 flex items-center gap-3">

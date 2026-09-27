@@ -18,7 +18,7 @@ async function fetchDashboardStats() {
       chartData: { daily: [], weekly: [], monthly: [] },
       topProducts: [],
       activeRulesCount: 0,
-      aprioriRules: [],
+      fpGrowthRules: [],
     };
   } catch {
     return {
@@ -29,7 +29,7 @@ async function fetchDashboardStats() {
       chartData: { daily: [], weekly: [], monthly: [] },
       topProducts: [],
       activeRulesCount: 0,
-      aprioriRules: [],
+      fpGrowthRules: [],
     };
   }
 }

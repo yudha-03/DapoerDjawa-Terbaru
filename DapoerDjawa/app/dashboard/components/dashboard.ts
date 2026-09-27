@@ -32,7 +32,7 @@ export async function getDashboardStats() {
       .eq("status", "delivered");
 
     const { data: rulesData } = await adminSupabase
-      .from("apriori_rules")
+      .from("fp_growth_rules")
       .select("product_a, product_b, support, confidence")
       .order("confidence", { ascending: false });
 
@@ -54,7 +54,7 @@ export async function getDashboardStats() {
         chartData: { daily: [], weekly: [], monthly: [] },
         topProducts: [],
         activeRulesCount: 0,
-        aprioriRules: [],
+        fpGrowthRules: [],
       };
     }
 
@@ -124,7 +124,7 @@ export async function getDashboardStats() {
       .slice(0, 5)
       .map((p) => ({ ...p, gambar: imageMap.get(p.nama.trim().toLowerCase()) }));
 
-    const aprioriRules = (rulesData || []).map((rule) => ({
+    const fpGrowthRules = (rulesData || []).map((rule) => ({
       ...rule,
       image_a: imageMap.get(rule.product_a.trim().toLowerCase()),
       image_b: imageMap.get(rule.product_b.trim().toLowerCase()),
@@ -137,8 +137,8 @@ export async function getDashboardStats() {
       totalProducts,
       chartData: { daily, weekly, monthly },
       topProducts,
-      activeRulesCount: aprioriRules.length,
-      aprioriRules,
+      activeRulesCount: fpGrowthRules.length,
+      fpGrowthRules,
     };
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : "Internal Server Error";

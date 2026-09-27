@@ -15,14 +15,18 @@ export interface DashboardStats {
   totalOrders?: number;
   totalProducts?: number;
   chartData?: {
+    today?: { name: string; revenue: number; orders?: number }[];
     daily?: { name: string; revenue: number; orders?: number }[];
     weekly?: { name: string; revenue: number; orders?: number }[];
     monthly?: { name: string; revenue: number; orders?: number }[];
+    yearly?: { name: string; revenue: number; orders?: number }[];
   };
   periodStats?: {
+    today?: { revenue: number; orders: number };
     daily?: { revenue: number; orders: number };
     weekly?: { revenue: number; orders: number };
     monthly?: { revenue: number; orders: number };
+    yearly?: { revenue: number; orders: number };
   };
   todayStats?: {
     revenue: number;

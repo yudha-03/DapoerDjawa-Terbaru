@@ -241,11 +241,13 @@ export class AnalyticsService {
           totalRevenue: 0,
           totalOrders: 0,
           totalProducts,
-          chartData: { daily: [], weekly: [], monthly: [] },
+          chartData: { today: [], daily: [], weekly: [], monthly: [], yearly: [] },
           periodStats: {
+            today: { revenue: 0, orders: 0 },
             daily: { revenue: 0, orders: 0 },
             weekly: { revenue: 0, orders: 0 },
             monthly: { revenue: 0, orders: 0 },
+            yearly: { revenue: 0, orders: 0 },
           },
           todayStats: { revenue: 0, orders: 0, topProduct: null, date: new Date().toISOString().split('T')[0] },
           topProducts: [],
@@ -275,6 +277,7 @@ export class AnalyticsService {
       const dailyMap = new Map<string, { dateLabel: string; revenue: number; orders: number; rawDate: Date }>();
       const weeklyMap = new Map<string, { label: string; revenue: number; orders: number; rawDate: Date }>();
       const monthlyMap = new Map<string, { label: string; revenue: number; orders: number; rawDate: Date }>();
+      const yearlyMap = new Map<string, { label: string; revenue: number; orders: number; rawDate: Date }>();
       const productCounts: Record<string, { nama: string; terjual: number; harga: string }> = {};
 
       // Rekap hari ini
@@ -321,6 +324,12 @@ export class AnalyticsService {
         monthlyMap.get(monthKey)!.revenue += revenue;
         monthlyMap.get(monthKey)!.orders += 1;
 
+        const yearKey = `${date.getFullYear()}`;
+        const yearLabel = `${date.getFullYear()}`;
+        if (!yearlyMap.has(yearKey)) yearlyMap.set(yearKey, { label: yearLabel, revenue: 0, orders: 0, rawDate: date });
+        yearlyMap.get(yearKey)!.revenue += revenue;
+        yearlyMap.get(yearKey)!.orders += 1;
+
         const items = order.order_items as unknown as Array<{ product_name: string; price: number | string; qty: number }>;
         if (Array.isArray(items)) {
           items.forEach((item) => {
@@ -337,6 +346,11 @@ export class AnalyticsService {
       const daily = Array.from(dailyMap.values()).sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime()).map((i) => ({ name: i.dateLabel, revenue: i.revenue, orders: i.orders }));
       const weekly = Array.from(weeklyMap.values()).sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime()).map((i) => ({ name: i.label, revenue: i.revenue, orders: i.orders }));
       const monthly = Array.from(monthlyMap.values()).sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime()).map((i) => ({ name: i.label, revenue: i.revenue, orders: i.orders }));
+      const yearly = Array.from(yearlyMap.values()).sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime()).map((i) => ({ name: i.label, revenue: i.revenue, orders: i.orders }));
+
+      // Today chart data — single entry
+      const todayLabel = `${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+      const today = [{ name: todayLabel, revenue: todayRevenue, orders: todayOrders }];
 
       const topProducts = Object.values(productCounts)
         .sort((a, b) => b.terjual - a.terjual)
@@ -357,9 +371,11 @@ export class AnalyticsService {
       };
 
       const periodStats = {
+        today: { revenue: todayRevenue, orders: todayOrders },
         daily: calcPeriodStats(daily),
         weekly: calcPeriodStats(weekly),
         monthly: calcPeriodStats(monthly),
+        yearly: calcPeriodStats(yearly),
       };
 
       // Rekap hari ini — produk terlaris hari ini
@@ -380,7 +396,7 @@ export class AnalyticsService {
         totalRevenue,
         totalOrders: orders.length,
         totalProducts,
-        chartData: { daily, weekly, monthly },
+        chartData: { today, daily, weekly, monthly, yearly },
         periodStats,
         todayStats,
         topProducts,

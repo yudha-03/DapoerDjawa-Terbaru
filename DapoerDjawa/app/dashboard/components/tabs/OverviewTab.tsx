@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { TrendingUp, ShoppingBag, Package, Box, Download, Sparkles, RefreshCw, ArrowUpRight, ChevronDown, CalendarDays } from "lucide-react";
+import { TrendingUp, ShoppingBag, Package, Box, Download, Sparkles, RefreshCw, ArrowUpRight, ChevronDown } from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -19,7 +19,7 @@ import { supabase } from "@/lib/supabase";
 import toast, { Toaster } from "react-hot-toast";
 import FpGrowthVisualization from "./FpGrowthVisualization";
 
-type TimeFrame = "daily" | "weekly" | "monthly";
+type TimeFrame = "today" | "daily" | "weekly" | "monthly" | "yearly";
 
 interface ChartDataItem {
   name: string;
@@ -45,14 +45,18 @@ interface OverviewTabProps {
     totalOrders?: number;
     totalProducts?: number;
     chartData?: {
+      today?: ChartDataItem[];
       daily?: ChartDataItem[];
       weekly?: ChartDataItem[];
       monthly?: ChartDataItem[];
+      yearly?: ChartDataItem[];
     };
     periodStats?: {
+      today?: PeriodStats;
       daily?: PeriodStats;
       weekly?: PeriodStats;
       monthly?: PeriodStats;
+      yearly?: PeriodStats;
     };
     todayStats?: TodayStats;
     topProducts?: Array<{ nama: string; terjual: number; harga: string; gambar?: string }>;
@@ -112,7 +116,6 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     totalProducts = 0,
     chartData,
     periodStats,
-    todayStats,
     topProducts = [],
     activeRulesCount = 0,
     fpGrowthRules = [],
@@ -151,9 +154,11 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
   };
 
   const periodLabels: Record<TimeFrame, string> = {
+    today: "Hari Ini",
     daily: "Harian",
     weekly: "Mingguan",
     monthly: "Bulanan",
+    yearly: "Tahunan",
   };
 
   // Ambil stats sesuai periode terpilih
@@ -263,9 +268,11 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     }).format(new Date());
 
     const periodLabelMap: Record<TimeFrame, string> = {
+      today: "Hari Ini",
       daily: "Harian",
       weekly: "Mingguan",
-      monthly: "Bulanan"
+      monthly: "Bulanan",
+      yearly: "Tahunan",
     };
     const periodText = periodLabelMap[mode];
 
@@ -421,46 +428,6 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     y += cardHeight + 14;
 
     // ═══════════════════════════════════════════
-    // REKAP HARI INI
-    // ═══════════════════════════════════════════
-
-    y = checkPageBreak(y, 35);
-    y = drawSectionTitle("Rekap Hari Ini", y);
-
-    const todayDateFormatted = todayStats?.date
-      ? new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(todayStats.date))
-      : "-";
-
-    autoTable(doc, {
-      startY: y,
-      head: [["Tanggal", "Pendapatan Hari Ini", "Pesanan Hari Ini", "Produk Terlaris"]],
-      body: [[
-        todayDateFormatted,
-        formatRupiah(todayStats?.revenue ?? 0),
-        `${todayStats?.orders ?? 0} order`,
-        todayStats?.topProduct ? `${todayStats.topProduct.nama} (${todayStats.topProduct.terjual} pcs)` : "-",
-      ]],
-      theme: "plain",
-      styles: {
-        fontSize: 9,
-        cellPadding: { top: 5, bottom: 5, left: 6, right: 6 },
-        font: "helvetica",
-        lineColor: COLORS.line,
-        lineWidth: 0.2,
-      },
-      headStyles: {
-        fillColor: [37, 99, 235],
-        textColor: COLORS.white,
-        fontStyle: "bold",
-        fontSize: 8,
-        halign: "center",
-      },
-      bodyStyles: { textColor: COLORS.dark, fontStyle: "bold", halign: "center" },
-    });
-
-    y = (doc as JsPDFCustom).lastAutoTable.finalY + 14;
-
-    // ═══════════════════════════════════════════
     // RINCIAN TRANSAKSI
     // ═══════════════════════════════════════════
 
@@ -479,9 +446,11 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
 
       autoTable(doc, {
         startY: y,
-        head: [["No", mode === "daily" ? "Tanggal" : mode === "weekly" ? "Minggu" : "Bulan", "Pendapatan"]],
+        head: [["No", mode === "today" ? "Hari Ini" : mode === "daily" ? "Tanggal" : mode === "weekly" ? "Minggu" : mode === "yearly" ? "Tahun" : "Bulan", "Pendapatan"]],
         body: chartRows,
         theme: "plain",
+        showHead: "everyPage",
+        margin: { left: margin, right: margin, bottom: 22 },
         styles: {
           fontSize: 9,
           cellPadding: { top: 4, bottom: 4, left: 6, right: 6 },
@@ -537,6 +506,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         head: [["#", "Nama Produk", "Terjual", "Harga Satuan"]],
         body: topProductsData,
         theme: "plain",
+        showHead: "everyPage",
+        margin: { left: margin, right: margin, bottom: 22 },
         styles: {
           fontSize: 9,
           cellPadding: { top: 4, bottom: 4, left: 6, right: 6 },
@@ -596,6 +567,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         head: [["No", "Produk A", "Produk B", "Confidence", "Support"]],
         body: fpGrowthData,
         theme: "plain",
+        showHead: "everyPage",
+        margin: { left: margin, right: margin, bottom: 22 },
         styles: {
           fontSize: 9,
           cellPadding: { top: 4, bottom: 4, left: 6, right: 6 },
@@ -680,8 +653,14 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
             </button>
 
             {showExportMenu && (
-              <div className="absolute right-0 top-full mt-2 w-40 origin-top-right overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg outline-none z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 top-full mt-2 w-44 origin-top-right overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg outline-none z-50 animate-in fade-in zoom-in-95 duration-100">
                 <div className="px-2 py-1.5 text-[10px] font-bold tracking-wider text-gray-400 uppercase">Pilih Periode</div>
+                <button 
+                  onClick={() => handleExportPDF("today")} 
+                  className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
+                >
+                  Laporan Hari Ini
+                </button>
                 <button 
                   onClick={() => handleExportPDF("daily")} 
                   className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
@@ -699,6 +678,12 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                   className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
                 >
                   Laporan Bulanan
+                </button>
+                <button 
+                  onClick={() => handleExportPDF("yearly")} 
+                  className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
+                >
+                  Laporan Tahunan
                 </button>
               </div>
             )}
@@ -730,52 +715,6 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         })}
       </div>
 
-      {/* REKAP HARI INI */}
-      <div className="rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 sm:p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
-              <CalendarDays className="h-4 w-4 text-white" />
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold text-gray-900">Rekap Hari Ini</h3>
-              <p className="text-[10px] sm:text-xs text-gray-500">
-                {todayStats?.date
-                  ? new Date(todayStats.date).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-                  : new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-              </p>
-            </div>
-          </div>
-          {(todayStats?.orders ?? 0) > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700 w-fit">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
-              Ada transaksi hari ini
-            </span>
-          )}
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl bg-white p-3 sm:p-4 border border-blue-100">
-            <p className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase mb-1">Pendapatan Hari Ini</p>
-            <p className="text-lg sm:text-xl font-bold text-gray-900">{formatRupiah(todayStats?.revenue ?? 0)}</p>
-          </div>
-          <div className="rounded-xl bg-white p-3 sm:p-4 border border-blue-100">
-            <p className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase mb-1">Pesanan Hari Ini</p>
-            <p className="text-lg sm:text-xl font-bold text-gray-900">{todayStats?.orders ?? 0} <span className="text-sm font-normal text-gray-500">order</span></p>
-          </div>
-          <div className="rounded-xl bg-white p-3 sm:p-4 border border-blue-100">
-            <p className="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase mb-1">Produk Terlaris Hari Ini</p>
-            {todayStats?.topProduct ? (
-              <p className="text-lg sm:text-xl font-bold text-gray-900 truncate">
-                {todayStats.topProduct.nama}
-                <span className="text-sm font-normal text-gray-500 ml-1">({todayStats.topProduct.terjual} pcs)</span>
-              </p>
-            ) : (
-              <p className="text-base font-medium text-gray-400 italic">Belum ada</p>
-            )}
-          </div>
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-gray-100 bg-white p-3 sm:p-6 shadow-xs lg:col-span-2">
           <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -784,7 +723,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
               <p className="text-xs text-gray-500">Tren statistik pemasukan berdasarkan rentang waktu terpilih</p>
             </div>
             <div className="inline-flex rounded-xl bg-gray-100 p-0.5 sm:p-1">
-              {(["daily", "weekly", "monthly"] as const).map((mode) => (
+              {(["today", "daily", "weekly", "monthly", "yearly"] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setTimeFrame(mode)}
@@ -792,7 +731,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                     timeFrame === mode ? "bg-white text-amber-700 shadow-xs" : "text-gray-500 hover:text-gray-900"
                   }`}
                 >
-                  {mode === "daily" ? "Harian" : mode === "weekly" ? "Mingguan" : "Bulanan"}
+                  {periodLabels[mode]}
                 </button>
               ))}
             </div>

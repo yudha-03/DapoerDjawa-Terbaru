@@ -4,8 +4,9 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { type Session } from "@supabase/supabase-js"; // Tambahan import tipe Session
-import { motion } from "framer-motion";
+import { type Session } from "@supabase/supabase-js";
+import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 
 // =========================================================
 // TYPES
@@ -58,6 +59,7 @@ export default function Navbar() {
   const [auth, setAuth] = useState({ isLoggedIn: false, canAccessDashboard: false });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -72,9 +74,14 @@ export default function Navbar() {
     // Perbaikan: Mengganti (session: any) menjadi (session: Session | null)
     const updateAuth = async (session: Session | null) => {
       if (!session?.user) {
-        if (isMounted) setAuth({ isLoggedIn: false, canAccessDashboard: false });
+        if (isMounted) {
+          setAuth({ isLoggedIn: false, canAccessDashboard: false });
+          setUserId(null);
+        }
         return;
       }
+
+      if (isMounted) setUserId(session.user.id);
 
       try {
         const { data, error } = await supabase
@@ -110,6 +117,21 @@ export default function Navbar() {
       subscription.unsubscribe();
     };
   }, []);
+
+  const { data: cartCount = 0 } = useQuery({
+    queryKey: ["cartCount", userId],
+    queryFn: async () => {
+      if (!userId) return 0;
+      const { data, error } = await supabase
+        .from("cart_items")
+        .select("qty")
+        .eq("user_id", userId);
+      if (error) return 0;
+      return (data || []).reduce((total, item) => total + (item.qty || 0), 0);
+    },
+    enabled: !!userId,
+    refetchInterval: 5000,
+  });
 
   return (
     <nav id="header" className={`fixed top-0 z-50 w-full bg-white/95 backdrop-blur-lg transition-all duration-300 ${scrolled ? "py-2 shadow-md" : "py-3 md:py-5 shadow-sm"}`}>
@@ -183,12 +205,25 @@ export default function Navbar() {
             </svg>
           </Link>
 
-          <Link href="/cart" className="rounded-full p-2.5 text-gray-600 transition-all hover:bg-gray-100 hover:text-black active:scale-95" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+          <Link href="/cart" className="relative rounded-full p-2.5 text-gray-600 transition-all hover:bg-gray-100 hover:text-black active:scale-95" title="Keranjang Belanja" aria-label="Keranjang Belanja">
             <svg className="fill-current" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21,7H7.462L5.91,3.586C5.748,3.229,5.392,3,5,3H2v2h2.356L9.09,15.414C9.252,15.771,9.608,16,10,16h8c.4,0 .762-.238 .919-.606l3-7c.133-.309 .101-.663-.084-.944C21.649,7.169,21.336,7,21,7zM17.341,14h-6.697L8.371,9h11.112L17.341,14z" />
               <circle cx="10.5" cy="18.5" r="1.5" />
               <circle cx="17.5" cy="18.5" r="1.5" />
             </svg>
+            <AnimatePresence>
+              {cartCount > 0 && (
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm"
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </Link>
           
         </div>

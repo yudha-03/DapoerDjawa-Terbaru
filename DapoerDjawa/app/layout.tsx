@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Geist } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
-import FloatingCart from "@/components/layout/FloatingCart";
+
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
 import QueryProvider from "@/components/providers/QueryProvider";
@@ -34,7 +34,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <QueryProvider>
           <Navbar /> 
           {children}
-          <FloatingCart />
           <BackToTop />
           <Toaster /> 
         </QueryProvider>

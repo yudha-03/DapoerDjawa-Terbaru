@@ -19,7 +19,7 @@ import { supabase } from "@/lib/supabase";
 import toast, { Toaster } from "react-hot-toast";
 import FpGrowthVisualization from "./FpGrowthVisualization";
 
-type TimeFrame = "today" | "daily" | "weekly" | "monthly" | "yearly";
+type TimeFrame = "today" | "last7" | "last30" | "thisMonth" | "thisYear";
 
 interface ChartDataItem {
   name: string;
@@ -32,13 +32,6 @@ interface PeriodStats {
   orders: number;
 }
 
-interface TodayStats {
-  revenue: number;
-  orders: number;
-  topProduct: { nama: string; terjual: number } | null;
-  date: string;
-}
-
 interface OverviewTabProps {
   initialStats: {
     totalRevenue?: number;
@@ -46,19 +39,18 @@ interface OverviewTabProps {
     totalProducts?: number;
     chartData?: {
       today?: ChartDataItem[];
-      daily?: ChartDataItem[];
-      weekly?: ChartDataItem[];
-      monthly?: ChartDataItem[];
-      yearly?: ChartDataItem[];
+      last7?: ChartDataItem[];
+      last30?: ChartDataItem[];
+      thisMonth?: ChartDataItem[];
+      thisYear?: ChartDataItem[];
     };
     periodStats?: {
       today?: PeriodStats;
-      daily?: PeriodStats;
-      weekly?: PeriodStats;
-      monthly?: PeriodStats;
-      yearly?: PeriodStats;
+      last7?: PeriodStats;
+      last30?: PeriodStats;
+      thisMonth?: PeriodStats;
+      thisYear?: PeriodStats;
     };
-    todayStats?: TodayStats;
     topProducts?: Array<{ nama: string; terjual: number; harga: string; gambar?: string }>;
     activeRulesCount?: number;
     fpGrowthRules?: Array<{
@@ -80,7 +72,7 @@ interface JsPDFCustom extends jsPDF {
 
 export default function OverviewTab({ initialStats }: OverviewTabProps) {
   const router = useRouter();
-  const [timeFrame, setTimeFrame] = useState<TimeFrame>("monthly");
+  const [timeFrame, setTimeFrame] = useState<TimeFrame>("last30");
   const [showExportMenu, setShowExportMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -155,10 +147,10 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
 
   const periodLabels: Record<TimeFrame, string> = {
     today: "Hari Ini",
-    daily: "Harian",
-    weekly: "Mingguan",
-    monthly: "Bulanan",
-    yearly: "Tahunan",
+    last7: "7 Hari",
+    last30: "30 Hari",
+    thisMonth: "Bulan Ini",
+    thisYear: "Tahun Ini",
   };
 
   // Ambil stats sesuai periode terpilih
@@ -269,10 +261,10 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
 
     const periodLabelMap: Record<TimeFrame, string> = {
       today: "Hari Ini",
-      daily: "Harian",
-      weekly: "Mingguan",
-      monthly: "Bulanan",
-      yearly: "Tahunan",
+      last7: "7 Hari Terakhir",
+      last30: "30 Hari Terakhir",
+      thisMonth: "Bulan Ini",
+      thisYear: "Tahun Ini",
     };
     const periodText = periodLabelMap[mode];
 
@@ -446,7 +438,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
 
       autoTable(doc, {
         startY: y,
-        head: [["No", mode === "today" ? "Hari Ini" : mode === "daily" ? "Tanggal" : mode === "weekly" ? "Minggu" : mode === "yearly" ? "Tahun" : "Bulan", "Pendapatan"]],
+        head: [["No", mode === "today" ? "Jam" : mode === "thisYear" ? "Bulan" : "Tanggal", "Pendapatan"]],
         body: chartRows,
         theme: "plain",
         showHead: "everyPage",
@@ -653,7 +645,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
             </button>
 
             {showExportMenu && (
-              <div className="absolute right-0 top-full mt-2 w-44 origin-top-right overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg outline-none z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 top-full mt-2 w-48 origin-top-right overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg outline-none z-50 animate-in fade-in zoom-in-95 duration-100">
                 <div className="px-2 py-1.5 text-[10px] font-bold tracking-wider text-gray-400 uppercase">Pilih Periode</div>
                 <button 
                   onClick={() => handleExportPDF("today")} 
@@ -662,28 +654,28 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                   Laporan Hari Ini
                 </button>
                 <button 
-                  onClick={() => handleExportPDF("daily")} 
+                  onClick={() => handleExportPDF("last7")} 
                   className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
                 >
-                  Laporan Harian
+                  Laporan 7 Hari Terakhir
                 </button>
                 <button 
-                  onClick={() => handleExportPDF("weekly")} 
+                  onClick={() => handleExportPDF("last30")} 
                   className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
                 >
-                  Laporan Mingguan
+                  Laporan 30 Hari Terakhir
                 </button>
                 <button 
-                  onClick={() => handleExportPDF("monthly")} 
+                  onClick={() => handleExportPDF("thisMonth")} 
                   className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
                 >
-                  Laporan Bulanan
+                  Laporan Bulan Ini
                 </button>
                 <button 
-                  onClick={() => handleExportPDF("yearly")} 
+                  onClick={() => handleExportPDF("thisYear")} 
                   className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700"
                 >
-                  Laporan Tahunan
+                  Laporan Tahun Ini
                 </button>
               </div>
             )}
@@ -723,7 +715,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
               <p className="text-xs text-gray-500">Tren statistik pemasukan berdasarkan rentang waktu terpilih</p>
             </div>
             <div className="inline-flex rounded-xl bg-gray-100 p-0.5 sm:p-1">
-              {(["today", "daily", "weekly", "monthly", "yearly"] as const).map((mode) => (
+              {(["today", "last7", "last30", "thisMonth", "thisYear"] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setTimeFrame(mode)}

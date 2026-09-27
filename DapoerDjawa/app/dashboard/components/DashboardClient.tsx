@@ -16,23 +16,17 @@ export interface DashboardStats {
   totalProducts?: number;
   chartData?: {
     today?: { name: string; revenue: number; orders?: number }[];
-    daily?: { name: string; revenue: number; orders?: number }[];
-    weekly?: { name: string; revenue: number; orders?: number }[];
-    monthly?: { name: string; revenue: number; orders?: number }[];
-    yearly?: { name: string; revenue: number; orders?: number }[];
+    last7?: { name: string; revenue: number; orders?: number }[];
+    last30?: { name: string; revenue: number; orders?: number }[];
+    thisMonth?: { name: string; revenue: number; orders?: number }[];
+    thisYear?: { name: string; revenue: number; orders?: number }[];
   };
   periodStats?: {
     today?: { revenue: number; orders: number };
-    daily?: { revenue: number; orders: number };
-    weekly?: { revenue: number; orders: number };
-    monthly?: { revenue: number; orders: number };
-    yearly?: { revenue: number; orders: number };
-  };
-  todayStats?: {
-    revenue: number;
-    orders: number;
-    topProduct: { nama: string; terjual: number } | null;
-    date: string;
+    last7?: { revenue: number; orders: number };
+    last30?: { revenue: number; orders: number };
+    thisMonth?: { revenue: number; orders: number };
+    thisYear?: { revenue: number; orders: number };
   };
   topProducts?: { nama: string; terjual: number; harga: string; gambar?: string }[];
   activeRulesCount?: number;

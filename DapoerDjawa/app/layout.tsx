@@ -6,6 +6,7 @@ import FloatingCart from "@/components/layout/FloatingCart";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
 import QueryProvider from "@/components/providers/QueryProvider";
+import BackToTop from "@/components/layout/BackToTop";
 import { STORE_NAME, STORE_DESCRIPTION, STORE_DOMAIN } from "@/lib/store-defaults";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
@@ -27,14 +28,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html 
       lang="en" 
       suppressHydrationWarning 
-      className={cn("font-sans", geist.variable)}
-      data-scroll-behavior="smooth" 
+      className={cn("font-sans", geist.variable)} 
     >
       <body className={`${inter.className} font-normal text-gray-800 antialiased overflow-y-scroll`} suppressHydrationWarning>
         <QueryProvider>
           <Navbar /> 
           {children}
           <FloatingCart />
+          <BackToTop />
           <Toaster /> 
         </QueryProvider>
       </body>

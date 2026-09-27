@@ -131,7 +131,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
           </motion.div>
         ) : (
           <div className="flex flex-col items-center justify-center bg-gray-50/50 border border-dashed border-gray-200 rounded-3xl py-16 px-4 text-center">
-            <div className="text-5xl mb-4">🍩</div>
+            <div className="text-5xl mb-4 animate-[float_3s_ease-in-out_infinite]">🍩</div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">Produk tidak ditemukan</h3>
             <p className="text-gray-500 mb-6 max-w-md">Maaf, kami tidak dapat menemukan produk yang cocok dengan pencarian <strong>&quot;{searchQuery}&quot;</strong>.</p>
             <Button onClick={() => { setShowSearch(false); setSearchQuery(""); }} className="rounded-xl px-6">Hapus Pencarian</Button>

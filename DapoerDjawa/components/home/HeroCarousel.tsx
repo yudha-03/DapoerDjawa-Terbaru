@@ -46,7 +46,7 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
           const safeLink = c.link && isValidInternalOrHttps(c.link) ? c.link : null;
 
           return (
-            <div key={c.id} className={`w-full transition-opacity duration-700 ${isActive ? "relative opacity-100 z-10" : "absolute top-0 left-0 opacity-0 z-0 pointer-events-none"}`}>
+            <div key={c.id} className={`w-full transition-all duration-700 ease-in-out ${isActive ? "relative opacity-100 z-10 scale-100" : "absolute top-0 left-0 opacity-0 z-0 pointer-events-none scale-[1.02]"}`}>
               {safeLink ? <Link href={safeLink} className="w-full block">{ImageElement}</Link> : <div className="w-full block">{ImageElement}</div>}
             </div>
           );

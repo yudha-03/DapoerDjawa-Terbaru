@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Sparkles, ShoppingCart, Loader2, TrendingUp } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
-import { trackImpressions, trackRecommendation } from "@/lib/trackRecommendation";
 
 interface BundlingSuggestion {
   id: string;
@@ -32,7 +31,6 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
   const [suggestions, setSuggestions] = useState<BundlingSuggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [addingItemId, setAddingItemId] = useState<string | null>(null);
-  const impressionTracked = useRef(false);
 
   useEffect(() => {
     if (cartProductNames.length === 0) {
@@ -53,19 +51,6 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
 
         if (data.success && data.recommendations?.length > 0) {
           setSuggestions(data.recommendations);
-          // Track impressions
-          if (!impressionTracked.current) {
-            impressionTracked.current = true;
-            trackImpressions(
-              "cart",
-              data.recommendations.map((r: BundlingSuggestion) => ({
-                productA: r.becauseOf,
-                productB: r.name,
-                confidence: r.confidence,
-                support: r.support,
-              }))
-            );
-          }
         } else {
           setSuggestions([]);
         }
@@ -114,16 +99,6 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
 
       await queryClient.invalidateQueries({ queryKey: ["cart"] });
       toast.add({ type: "success", title: "Ditambahkan!", description: `${suggestion.name} berhasil ditambahkan ke keranjang.` });
-
-      // Track conversion
-      trackRecommendation({
-        eventType: "conversion",
-        source: "cart",
-        productA: suggestion.becauseOf,
-        productB: suggestion.name,
-        confidence: suggestion.confidence,
-        support: suggestion.support,
-      });
 
       // Hapus dari saran setelah ditambahkan
       setSuggestions((prev) => prev.filter((s) => s.variantId !== suggestion.variantId));

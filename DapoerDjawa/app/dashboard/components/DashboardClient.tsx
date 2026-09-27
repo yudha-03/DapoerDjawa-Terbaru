@@ -8,7 +8,6 @@ import OverviewTab from "./tabs/OverviewTab";
 import ProductsTab from "./tabs/ProductsTab";
 import OrdersTab from "./tabs/OrdersTab";
 import SettingsTab from "./tabs/SettingsTab";
-import AnalysisFpGrowthTab from "./tabs/AnalysisFpGrowthTab";
 
 export interface DashboardStats {
   success: boolean;
@@ -48,7 +47,7 @@ interface DashboardClientProps {
 
 type Role = "admin" | "owner";
 
-type Tab = "overview" | "products" | "orders" | "settings" | "analysis";
+type Tab = "overview" | "products" | "orders" | "settings";
 
 export default function DashboardClient({ initialStats }: DashboardClientProps) {
   const router = useRouter();
@@ -131,8 +130,7 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
         requestedTab === "overview" ||
         requestedTab === "products" ||
         requestedTab === "orders" ||
-        requestedTab === "settings" ||
-        requestedTab === "analysis"
+        requestedTab === "settings"
       ) {
         setActiveTab(requestedTab);
         return;
@@ -165,7 +163,6 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
         {activeTab === "products" && (role === "owner" || role === "admin") && <ProductsTab />}
         {activeTab === "orders" && (role === "owner" || role === "admin") && <OrdersTab />}
         {activeTab === "settings" && role === "owner" && <SettingsTab />}
-        {activeTab === "analysis" && role === "owner" && <AnalysisFpGrowthTab />}
       </div>
     </div>
   );

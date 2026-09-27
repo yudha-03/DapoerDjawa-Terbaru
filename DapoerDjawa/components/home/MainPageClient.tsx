@@ -4,6 +4,7 @@ import React from "react";
 import HeroCarousel, { Banner } from "./HeroCarousel";
 import ProductGrid, { Product } from "./ProductGrid";
 import { Footer } from "../layout/Navbar";
+import { motion } from "framer-motion";
 import { supabase } from "@/lib/supabase";
 import { useQuery } from "@tanstack/react-query";
 
@@ -90,22 +91,48 @@ export default function MainPageClient() {
   return (
     <section className="bg-gray-50 text-gray-800 work-sans pt-24 min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd }} />
-      <style>{`html { scroll-behavior: smooth; }`}</style>
 
       <HeroCarousel banners={banners} />
       <ProductGrid products={products} />
 
-      <section id="about" className="bg-white py-12 border-t border-gray-200 scroll-mt-20">
+      <motion.section 
+        id="about" 
+        className="bg-white py-12 border-t border-gray-200 scroll-mt-20"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      >
         <div className="container mx-auto px-5 max-w-4xl text-center md:text-left">
-          <h2 className="uppercase font-bold text-gray-900 text-xl mb-4">About Us</h2>
-          <p className="text-gray-600 text-base leading-relaxed mb-4 text-justify">
+          <motion.h2 
+            className="uppercase font-bold text-gray-900 text-xl mb-4"
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            About Us
+          </motion.h2>
+          <motion.p 
+            className="text-gray-600 text-base leading-relaxed mb-4 text-justify"
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
             Dapoer Djawa adalah UMKM rumahan yang bermula di Perum BDS 2, Balikpapan, pada awal 2020. Tanpa pabrik atau mesin canggih, operasional kami jalankan dengan ketekunan dalam menimbang, menguleni, dan memanggang adonan secara manual setiap hari.
-          </p>
-          <p className="text-gray-600 text-base leading-relaxed text-justify">
+          </motion.p>
+          <motion.p 
+            className="text-gray-600 text-base leading-relaxed text-justify"
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
             Kini, pesanan telah meluas menjangkau lebih banyak pelanggan secara online. Pertumbuhan ini mendorong kami untuk terus bertransformasi menjadi lebih profesional dalam melayani Anda.
-          </p>
+          </motion.p>
         </div>
-      </section>
+      </motion.section>
       <Footer />
     </section>
   );

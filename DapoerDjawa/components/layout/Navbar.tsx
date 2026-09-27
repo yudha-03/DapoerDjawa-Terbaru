@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { type Session } from "@supabase/supabase-js"; // Tambahan import tipe Session
+import { motion } from "framer-motion";
 
 // =========================================================
 // TYPES
@@ -27,7 +28,13 @@ const socialLinks = [
 ];
 
 export const Footer = () => (
-  <footer className="mt-auto w-full border-t border-gray-200 bg-gray-50 py-10">
+  <motion.footer 
+    className="mt-auto w-full border-t border-gray-200 bg-gray-50 py-10"
+    initial={{ opacity: 0 }}
+    whileInView={{ opacity: 1 }}
+    viewport={{ once: true, margin: "-40px" }}
+    transition={{ duration: 0.5 }}
+  >
     <div className="container mx-auto flex flex-col items-center justify-between px-6 md:flex-row">
       <p className="mb-4 text-center text-sm text-gray-600 md:mb-0 md:text-left">
         &copy; 2026 DapoerDjawa. All rights reserved.
@@ -40,7 +47,7 @@ export const Footer = () => (
         ))}
       </div>
     </div>
-  </footer>
+  </motion.footer>
 );
 
 // =========================================================
@@ -50,6 +57,14 @@ export const Footer = () => (
 export default function Navbar() {
   const [auth, setAuth] = useState({ isLoggedIn: false, canAccessDashboard: false });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -97,7 +112,7 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav id="header" className="fixed top-0 z-50 w-full bg-white/95 py-3 md:py-5 shadow-sm backdrop-blur-lg transition-all duration-300">
+    <nav id="header" className={`fixed top-0 z-50 w-full bg-white/95 backdrop-blur-lg transition-all duration-300 ${scrolled ? "py-2 shadow-md" : "py-3 md:py-5 shadow-sm"}`}>
       <div className="container relative mx-auto flex w-full flex-wrap items-center justify-between px-4 md:px-6">
 
         {/* KIRI: HAMBURGER & MENU */}
@@ -145,7 +160,7 @@ export default function Navbar() {
         {/* TENGAH: LOGO */}
         <div className="absolute left-1/2 top-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
           <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95">
-            <Image src="/logo.png" alt="Logo DapoerDjawa" width={40} height={40} priority className="h-9 w-auto md:h-11 drop-shadow-sm" />
+            <Image src="/logo.png" alt="Logo DapoerDjawa" width={40} height={40} priority className={`w-auto drop-shadow-sm transition-all duration-300 ${scrolled ? "h-7 md:h-9" : "h-9 md:h-11"}`} />
             <span className="hidden whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-900 sm:block md:text-2xl">DapoerDjawa</span>
           </Link>
         </div>

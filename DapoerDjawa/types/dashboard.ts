@@ -1,5 +1,5 @@
 export type Role = "admin" | "owner";
-export type Tab = "overview" | "products" | "orders" | "settings" | "analysis";
+export type Tab = "overview" | "products" | "orders" | "settings";
 
 export interface UserProfile {
   id_user: string;

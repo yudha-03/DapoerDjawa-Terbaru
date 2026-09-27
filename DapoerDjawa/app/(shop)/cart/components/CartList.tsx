@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, X, ShoppingBag } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { motion } from "framer-motion";
 
 export type CartItem = { id: string; variant_id: string; name: string; ukuran: string; img: string; price: number; qty: number; };
 
@@ -38,7 +39,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center bg-white border border-gray-100 rounded-3xl shadow-sm py-12 md:py-16 px-4 text-center">
-        <div className="w-20 h-20 md:w-24 md:h-24 bg-gray-50 rounded-full flex items-center justify-center mb-4"><ShoppingBag className="w-8 h-8 md:w-10 md:h-10 text-gray-300" /></div>
+        <div className="w-20 h-20 md:w-24 md:h-24 bg-gray-50 rounded-full flex items-center justify-center mb-4 animate-[float_3s_ease-in-out_infinite]"><ShoppingBag className="w-8 h-8 md:w-10 md:h-10 text-gray-300" /></div>
         <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Keranjang Belanja Kosong</h3>
         <p className="text-sm md:text-base text-gray-500 mb-6">Yuk, mulai pilih kue favoritmu sekarang!</p>
         <Link href="/#shop" className="bg-black text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-800 transition">Mulai Belanja</Link>
@@ -55,9 +56,24 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
           <div className="flex items-center justify-end gap-4 w-auto md:w-44"><div className="text-right flex-1 md:w-32">Total Harga</div><div className="w-10 shrink-0" /></div>
         </div>
       </div>
-      <div className="space-y-4">
+      <motion.div 
+        className="space-y-4"
+        initial="hidden"
+        animate="visible"
+        variants={{
+          hidden: { opacity: 0 },
+          visible: { opacity: 1, transition: { staggerChildren: 0.06 } }
+        }}
+      >
         {items.map((item) => (
-          <div key={item.id} className="flex flex-col md:flex-row md:items-center p-4 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-md transition-shadow gap-4 md:gap-0">
+          <motion.div 
+            key={item.id} 
+            className="flex flex-col md:flex-row md:items-center p-4 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-md transition-shadow gap-4 md:gap-0"
+            variants={{
+              hidden: { opacity: 0, x: -20 },
+              visible: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+            }}
+          >
             <div className="flex items-center gap-4 md:gap-5 flex-1">
               <div className="relative w-20 h-20 md:w-24 md:h-24 bg-gray-50 rounded-2xl overflow-hidden shrink-0 border border-gray-100">
                 <Image src={item.img} alt={item.name} fill sizes="(max-width: 768px) 80px, 96px" className="object-cover hover:scale-105 transition-transform duration-500" />
@@ -87,9 +103,9 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
                 <button onClick={() => onRemoveItem(item.id)} className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors shrink-0 active:scale-95" title="Hapus Produk"><X className="w-5 h-5" /></button>
               </div>
             </div>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }

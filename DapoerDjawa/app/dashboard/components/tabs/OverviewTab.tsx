@@ -223,6 +223,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 14;
+    const contentWidth = pageWidth - margin * 2;
     
     const printDate = new Intl.DateTimeFormat("id-ID", {
       dateStyle: "full",
@@ -241,144 +243,334 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       ? periodChartData.reduce((acc, curr) => acc + (curr.revenue || 0), 0)
       : totalRevenue;
 
-    // Header Background
-    doc.setFillColor(30, 41, 59); // Slate-800 for a more professional look
-    doc.rect(0, 0, pageWidth, 35, "F");
-    
-    // Header Text
-    doc.setTextColor(255, 255, 255);
+    // ─── WARNA TEMA ───
+    const COLORS = {
+      dark: [15, 23, 42] as [number, number, number],
+      slate700: [51, 65, 85] as [number, number, number],
+      slate500: [100, 116, 139] as [number, number, number],
+      amber600: [217, 119, 6] as [number, number, number],
+      amber50: [255, 251, 235] as [number, number, number],
+      emerald600: [5, 150, 105] as [number, number, number],
+      blue600: [37, 99, 235] as [number, number, number],
+      white: [255, 255, 255] as [number, number, number],
+      line: [226, 232, 240] as [number, number, number],
+      bgLight: [248, 250, 252] as [number, number, number],
+    };
+
+    // ─── HELPER: GARIS DEKORATIF ───
+    const drawAccentLine = (y: number) => {
+      doc.setDrawColor(...COLORS.amber600);
+      doc.setLineWidth(0.8);
+      doc.line(margin, y, margin + 40, y);
+      doc.setDrawColor(...COLORS.line);
+      doc.setLineWidth(0.2);
+      doc.line(margin + 42, y, pageWidth - margin, y);
+    };
+
+    // ─── HELPER: SECTION TITLE ───
+    const drawSectionTitle = (title: string, y: number): number => {
+      drawAccentLine(y);
+      doc.setTextColor(...COLORS.dark);
+      doc.setFontSize(13);
+      doc.setFont("helvetica", "bold");
+      doc.text(title, margin, y + 8);
+      return y + 14;
+    };
+
+    // ─── HELPER: FOOTER ───
+    const drawFooter = (pageNum: number, totalPagesPlaceholder?: string) => {
+      doc.setDrawColor(...COLORS.line);
+      doc.setLineWidth(0.3);
+      doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+      
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(...COLORS.slate500);
+      doc.text("Dokumen ini digenerate otomatis oleh sistem DapoerDjawa", margin, pageHeight - 10);
+      doc.text(
+        `Halaman ${pageNum}${totalPagesPlaceholder ? ` dari ${totalPagesPlaceholder}` : ""}`,
+        pageWidth - margin,
+        pageHeight - 10,
+        { align: "right" }
+      );
+    };
+
+    // ─── HELPER: CEK PAGE BREAK ───
+    const checkPageBreak = (y: number, needed: number): number => {
+      if (y + needed > pageHeight - 25) {
+        drawFooter(doc.getNumberOfPages());
+        doc.addPage();
+        return 20;
+      }
+      return y;
+    };
+
+    // ═══════════════════════════════════════════
+    // HALAMAN 1 — HEADER
+    // ═══════════════════════════════════════════
+
+    // Background header utama
+    doc.setFillColor(...COLORS.dark);
+    doc.rect(0, 0, pageWidth, 44, "F");
+
+    // Accent strip amber
+    doc.setFillColor(...COLORS.amber600);
+    doc.rect(0, 44, pageWidth, 3, "F");
+
+    // Judul
+    doc.setTextColor(...COLORS.white);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(22);
-    doc.text(`LAPORAN KINERJA DAPOER DJAWA`, 14, 20);
+    doc.setFontSize(20);
+    doc.text("LAPORAN KINERJA", margin, 18);
     
-    doc.setFontSize(11);
+    doc.setFontSize(24);
+    doc.text("DAPOER DJAWA", margin, 28);
+
+    // Badge periode
+    doc.setFillColor(...COLORS.amber600);
+    doc.roundedRect(pageWidth - margin - 52, 10, 52, 12, 2, 2, "F");
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...COLORS.white);
+    doc.text(`PERIODE ${periodText.toUpperCase()}`, pageWidth - margin - 26, 17.5, { align: "center" });
+
+    // Tanggal cetak
+    doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
-    doc.setTextColor(200, 200, 200);
-    doc.text(`Periode: ${periodText} | Dicetak: ${printDate}`, 14, 28);
+    doc.setTextColor(180, 190, 200);
+    doc.text(`Dicetak: ${printDate}`, margin, 38);
 
-    // Summary Section
-    doc.setTextColor(30, 41, 59);
-    doc.setFontSize(14);
+    // ═══════════════════════════════════════════
+    // RINGKASAN EKSEKUTIF — CARD LAYOUT
+    // ═══════════════════════════════════════════
+
+    let y = 58;
+    
+    doc.setTextColor(...COLORS.dark);
+    doc.setFontSize(13);
     doc.setFont("helvetica", "bold");
-    doc.text("Ringkasan Eksekutif", 14, 48);
+    doc.text("Ringkasan Eksekutif", margin, y);
+    y += 6;
 
-    autoTable(doc, {
-      startY: 52,
-      theme: "grid",
-      head: [["Total Pendapatan", "Pesanan Sukses", "Total Varian Produk", "Bundling Aktif"]],
-      body: [[
-        formatRupiah(periodRevenue),
-        `${totalOrders} Transaksi`,
-        `${totalProducts} Item`,
-        `${currentRulesCount} Paket`
-      ]],
-      styles: { fontSize: 11, cellPadding: 6, font: "helvetica", halign: "center", lineColor: [226, 232, 240], lineWidth: 0.5 },
-      headStyles: { fillColor: [241, 245, 249], textColor: [71, 85, 105], fontStyle: "bold" },
-      bodyStyles: { textColor: [15, 23, 42], fontStyle: "bold", fontSize: 12 },
+    const cardWidth = (contentWidth - 9) / 4;
+    const cardHeight = 28;
+    const cardData = [
+      { label: "Total Pendapatan", value: formatRupiah(periodRevenue), accent: COLORS.emerald600 },
+      { label: "Pesanan Sukses", value: `${totalOrders}`, accent: COLORS.blue600 },
+      { label: "Varian Produk", value: `${totalProducts}`, accent: COLORS.amber600 },
+      { label: "Bundling Aktif", value: `${currentRulesCount}`, accent: COLORS.dark },
+    ];
+
+    cardData.forEach((card, i) => {
+      const x = margin + i * (cardWidth + 3);
+      
+      // Card background
+      doc.setFillColor(...COLORS.bgLight);
+      doc.roundedRect(x, y, cardWidth, cardHeight, 2, 2, "F");
+      
+      // Top accent line
+      doc.setFillColor(...(card.accent as [number, number, number]));
+      doc.rect(x, y, cardWidth, 2, "F");
+      
+      // Label
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(...COLORS.slate500);
+      doc.text(card.label.toUpperCase(), x + cardWidth / 2, y + 10, { align: "center" });
+      
+      // Value
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(...COLORS.dark);
+      doc.text(card.value, x + cardWidth / 2, y + 20, { align: "center" });
     });
 
-    let finalY = (doc as JsPDFCustom).lastAutoTable.finalY + 15;
+    y += cardHeight + 14;
 
-    // Rincian Transaksi
+    // ═══════════════════════════════════════════
+    // RINCIAN TRANSAKSI
+    // ═══════════════════════════════════════════
+
     if (periodChartData.length > 0) {
-      doc.setTextColor(30, 41, 59);
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "bold");
-      doc.text(`Rincian Transaksi (${periodText})`, 14, finalY);
+      y = checkPageBreak(y, 60);
+      y = drawSectionTitle(`Rincian Pendapatan — ${periodText}`, y);
 
-      const chartRows = periodChartData.map((item) => [
+      const chartRows = periodChartData.map((item, idx) => [
+        `${idx + 1}`,
         item.name,
         formatRupiah(item.revenue),
       ]);
 
+      // Total row
+      chartRows.push(["", "TOTAL", formatRupiah(periodRevenue)]);
+
       autoTable(doc, {
-        startY: finalY + 5,
-        head: [[mode === "daily" ? "Tanggal" : mode === "weekly" ? "Minggu" : "Bulan", "Pendapatan Bersih"]],
+        startY: y,
+        head: [["No", mode === "daily" ? "Tanggal" : mode === "weekly" ? "Minggu" : "Bulan", "Pendapatan"]],
         body: chartRows,
-        theme: "grid",
-        styles: { fontSize: 10, cellPadding: 5, lineColor: [226, 232, 240], lineWidth: 0.1 },
-        headStyles: { fillColor: [217, 119, 6], textColor: [255, 255, 255], fontStyle: "bold", halign: "center" },
-        bodyStyles: { textColor: [51, 65, 85] },
+        theme: "plain",
+        styles: {
+          fontSize: 9,
+          cellPadding: { top: 4, bottom: 4, left: 6, right: 6 },
+          font: "helvetica",
+          lineColor: COLORS.line,
+          lineWidth: 0.2,
+        },
+        headStyles: {
+          fillColor: COLORS.dark,
+          textColor: COLORS.white,
+          fontStyle: "bold",
+          fontSize: 8,
+          halign: "center",
+        },
+        bodyStyles: { textColor: COLORS.slate700 },
+        alternateRowStyles: { fillColor: COLORS.bgLight },
         columnStyles: {
-          0: { cellWidth: 100 },
-          1: { fontStyle: "bold", halign: "right", textColor: [5, 150, 105] },
+          0: { cellWidth: 16, halign: "center", fontStyle: "bold" },
+          1: { cellWidth: "auto" },
+          2: { cellWidth: 55, halign: "right", fontStyle: "bold", textColor: COLORS.emerald600 },
+        },
+        didParseCell: (data) => {
+          // Style total row
+          if (data.row.index === chartRows.length - 1) {
+            data.cell.styles.fillColor = COLORS.amber50;
+            data.cell.styles.fontStyle = "bold";
+            data.cell.styles.textColor = COLORS.dark;
+            data.cell.styles.fontSize = 10;
+          }
         },
       });
 
-      finalY = (doc as JsPDFCustom).lastAutoTable.finalY + 15;
+      y = (doc as JsPDFCustom).lastAutoTable.finalY + 14;
     }
 
-    // Peringkat Produk Terlaris
-    if (finalY > pageHeight - 60) {
-      doc.addPage();
-      finalY = 20;
-    }
+    // ═══════════════════════════════════════════
+    // PRODUK TERLARIS
+    // ═══════════════════════════════════════════
 
-    doc.setTextColor(30, 41, 59);
-    doc.setFontSize(14);
-    doc.setFont("helvetica", "bold");
-    doc.text("Peringkat Produk Terlaris (Top 5)", 14, finalY);
+    y = checkPageBreak(y, 60);
+    y = drawSectionTitle("Produk Terlaris — Top 5", y);
 
-    const topProductsData = topProducts.map((p, index) => [
-      `#${index + 1}`,
-      p.nama,
-      `${p.terjual} pcs`,
-      p.harga,
-    ]);
-
-    autoTable(doc, {
-      startY: finalY + 5,
-      head: [["Peringkat", "Nama Produk", "Total Terjual", "Harga Satuan"]],
-      body: topProductsData,
-      theme: "grid",
-      styles: { fontSize: 10, cellPadding: 5, lineColor: [226, 232, 240], lineWidth: 0.1 },
-      headStyles: { fillColor: [37, 99, 235], textColor: [255, 255, 255], fontStyle: "bold", halign: "center" },
-      bodyStyles: { textColor: [51, 65, 85] },
-      alternateRowStyles: { fillColor: [248, 250, 252] },
-      columnStyles: {
-        0: { fontStyle: "bold", halign: "center", cellWidth: 30 },
-        1: { cellWidth: "auto" },
-        2: { fontStyle: "bold", halign: "center", cellWidth: 40 },
-        3: { halign: "right", cellWidth: 45 },
-      },
-    });
-
-    // FP-Growth Rules
-    if (fpGrowthRules.length > 0) {
-      finalY = (doc as JsPDFCustom).lastAutoTable.finalY + 15;
-      
-      if (finalY > pageHeight - 60) {
-        doc.addPage();
-        finalY = 20;
-      }
-
-      doc.setTextColor(30, 41, 59);
-      doc.setFontSize(14);
-      doc.setFont("helvetica", "bold");
-      doc.text("Rekomendasi Bundling (Berdasarkan Pola Belanja)", 14, finalY);
-
-      const fpGrowthData = fpGrowthRules.slice(0, 10).map((r, i) => [
-        `Paket ${i + 1}`,
-        `${r.product_a}  +  ${r.product_b}`,
-        `${(r.confidence * 100).toFixed(0)}%`,
-        `${(r.support * 100).toFixed(1)}%`
+    if (topProducts.length > 0) {
+      const topProductsData = topProducts.map((p, index) => [
+        `${index + 1}`,
+        p.nama,
+        `${p.terjual} pcs`,
+        p.harga,
       ]);
 
       autoTable(doc, {
-        startY: finalY + 5,
-        head: [["ID Paket", "Kombinasi Produk (Item A + Item B)", "Tingkat Keyakinan", "Porsi Transaksi"]],
-        body: fpGrowthData,
-        theme: "grid",
-        styles: { fontSize: 10, cellPadding: 5, lineColor: [226, 232, 240], lineWidth: 0.1 },
-        headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: "bold", halign: "center" },
-        bodyStyles: { textColor: [51, 65, 85] },
+        startY: y,
+        head: [["#", "Nama Produk", "Terjual", "Harga Satuan"]],
+        body: topProductsData,
+        theme: "plain",
+        styles: {
+          fontSize: 9,
+          cellPadding: { top: 4, bottom: 4, left: 6, right: 6 },
+          font: "helvetica",
+          lineColor: COLORS.line,
+          lineWidth: 0.2,
+        },
+        headStyles: {
+          fillColor: COLORS.amber600,
+          textColor: COLORS.white,
+          fontStyle: "bold",
+          fontSize: 8,
+          halign: "center",
+        },
+        bodyStyles: { textColor: COLORS.slate700 },
+        alternateRowStyles: { fillColor: COLORS.bgLight },
         columnStyles: {
-          0: { fontStyle: "bold", cellWidth: 30, halign: "center" },
-          1: { cellWidth: "auto" },
-          2: { fontStyle: "bold", halign: "center", textColor: [5, 150, 105], cellWidth: 45 },
-          3: { halign: "center", cellWidth: 40 },
+          0: { cellWidth: 14, halign: "center", fontStyle: "bold", textColor: COLORS.amber600 },
+          1: { cellWidth: "auto", fontStyle: "bold" },
+          2: { cellWidth: 32, halign: "center" },
+          3: { cellWidth: 45, halign: "right", textColor: COLORS.emerald600 },
         },
       });
+
+      y = (doc as JsPDFCustom).lastAutoTable.finalY + 14;
+    }
+
+    // ═══════════════════════════════════════════
+    // REKOMENDASI BUNDLING FP-GROWTH
+    // ═══════════════════════════════════════════
+
+    if (fpGrowthRules.length > 0) {
+      y = checkPageBreak(y, 60);
+      y = drawSectionTitle("Rekomendasi Bundling — Algoritma FP-Growth", y);
+
+      // Keterangan
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "italic");
+      doc.setTextColor(...COLORS.slate500);
+      doc.text(
+        "Association rules digenerate otomatis dari pola belanja pelanggan menggunakan algoritma FP-Growth.",
+        margin,
+        y
+      );
+      y += 6;
+
+      const fpGrowthData = fpGrowthRules.slice(0, 10).map((r, i) => [
+        `${i + 1}`,
+        r.product_a,
+        r.product_b,
+        `${(r.confidence * 100).toFixed(0)}%`,
+        `${(r.support * 100).toFixed(1)}%`,
+      ]);
+
+      autoTable(doc, {
+        startY: y,
+        head: [["No", "Produk A", "Produk B", "Confidence", "Support"]],
+        body: fpGrowthData,
+        theme: "plain",
+        styles: {
+          fontSize: 9,
+          cellPadding: { top: 4, bottom: 4, left: 6, right: 6 },
+          font: "helvetica",
+          lineColor: COLORS.line,
+          lineWidth: 0.2,
+        },
+        headStyles: {
+          fillColor: COLORS.dark,
+          textColor: COLORS.white,
+          fontStyle: "bold",
+          fontSize: 8,
+          halign: "center",
+        },
+        bodyStyles: { textColor: COLORS.slate700 },
+        alternateRowStyles: { fillColor: COLORS.bgLight },
+        columnStyles: {
+          0: { cellWidth: 14, halign: "center", fontStyle: "bold" },
+          1: { cellWidth: "auto", fontStyle: "bold" },
+          2: { cellWidth: "auto", fontStyle: "bold" },
+          3: { cellWidth: 30, halign: "center", fontStyle: "bold", textColor: COLORS.emerald600 },
+          4: { cellWidth: 28, halign: "center", textColor: COLORS.blue600 },
+        },
+      });
+
+      y = (doc as JsPDFCustom).lastAutoTable.finalY + 6;
+
+      // Legend box
+      y = checkPageBreak(y, 20);
+      doc.setFillColor(...COLORS.bgLight);
+      doc.roundedRect(margin, y, contentWidth, 16, 2, 2, "F");
+      
+      doc.setFontSize(7);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(...COLORS.dark);
+      doc.text("Keterangan:", margin + 4, y + 5);
+      
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(...COLORS.slate500);
+      doc.text("Confidence = Persentase pembeli Produk A yang juga membeli Produk B", margin + 4, y + 10);
+      doc.text("Support = Persentase kemunculan kombinasi dari total seluruh transaksi", margin + 4, y + 14);
+    }
+
+    // ─── FOOTER SEMUA HALAMAN ───
+    const totalPagesCount = doc.getNumberOfPages();
+    for (let p = 1; p <= totalPagesCount; p++) {
+      doc.setPage(p);
+      drawFooter(p, `${totalPagesCount}`);
     }
 
     doc.save(`Laporan_DapoerDjawa_${periodText}_${new Date().getTime()}.pdf`);

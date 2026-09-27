@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import ProductInfo, { ProductDisplay, ProductVariant } from "./ProductInfo";
 import ReviewSection, { Review } from "./ReviewSection";
 import RelatedProducts, { RelatedProduct, FpGrowthProduct } from "./RelatedProducts";
+import RecommendationTracker from "./RecommendationTracker";
 
 interface DetailClientProps {
   product: ProductDisplay;
@@ -248,12 +249,17 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
         handleSubmitReply={handleSubmitReply}
         isSubmittingReply={isSubmittingReply}
       />
-      <RelatedProducts 
-        fpGrowthProducts={fpGrowthProducts} 
-        fallbackProducts={fallbackProducts} 
-        recommendationSource={recommendationSource}
+      <RecommendationTracker
         currentProductName={product.nama_produk}
-      />
+        products={recommendationSource === "fp-growth" ? fpGrowthProducts.map(p => ({ name: p.name, confidence: p.confidence, support: p.support })) : []}
+      >
+        <RelatedProducts 
+          fpGrowthProducts={fpGrowthProducts} 
+          fallbackProducts={fallbackProducts} 
+          recommendationSource={recommendationSource}
+          currentProductName={product.nama_produk}
+        />
+      </RecommendationTracker>
 
       {/* GENERAL MODAL */}
       {modalConfig.isOpen && (

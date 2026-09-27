@@ -32,6 +32,34 @@ export class AnalyticsController {
   @UseGuards(AuthGuard)
   @Roles('admin', 'owner')
   async generateFpGrowthRules(@Body() dto: GenerateFpGrowthDto) {
-    return this.analyticsService.generateFpGrowthRules(dto?.minSupport, dto?.minConfidence);
+    return this.analyticsService.generateFpGrowthRules(dto?.minSupport, dto?.minConfidence, false);
+  }
+
+  @Post('fp-growth/test')
+  @UseGuards(AuthGuard)
+  @Roles('admin', 'owner')
+  async testFpGrowthRules(@Body() dto: GenerateFpGrowthDto) {
+    return this.analyticsService.generateFpGrowthRules(dto?.minSupport, dto?.minConfidence, true);
+  }
+
+  // === Tracking rekomendasi (publik — customer perlu track) ===
+  @Post('track')
+  async trackRecommendationEvent(@Body() body: {
+    eventType: string;
+    source: string;
+    productA: string;
+    productB: string;
+    confidence: number;
+    support: number;
+  }) {
+    return this.analyticsService.trackEvent(body);
+  }
+
+  // === Efektivitas rekomendasi (admin) ===
+  @Get('effectiveness')
+  @UseGuards(AuthGuard)
+  @Roles('admin', 'owner')
+  async getEffectiveness() {
+    return this.analyticsService.getRecommendationEffectiveness();
   }
 }

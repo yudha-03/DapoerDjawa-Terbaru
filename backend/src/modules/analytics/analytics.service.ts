@@ -442,7 +442,8 @@ export class AnalyticsService {
 
   // ===== Algoritma FP-Growth =====
 
-  async generateFpGrowthRules(minSupport = 0.05, minConfidence = 0.3) {
+  async generateFpGrowthRules(minSupport = 0.05, minConfidence = 0.3, dryRun = false) {
+    const startTime = Date.now();
     try {
       const supabase = this.supabaseService.adminClient;
 
@@ -667,16 +668,19 @@ export class AnalyticsService {
         confidencePercent: (r.confidence * 100).toFixed(2) + '%',
       }));
 
-      // 9. Simpan hasil ke database
-      if (rules.length > 0) {
+      // 9. Simpan hasil ke database (skip jika dry run / pengujian)
+      if (!dryRun && rules.length > 0) {
         await supabase.from('fp_growth_rules').delete().neq('id', '00000000-0000-0000-0000-000000000000');
         const { error: insertError } = await supabase.from('fp_growth_rules').insert(rules);
         if (insertError) throw new Error(insertError.message);
       }
 
+      const executionTimeMs = Date.now() - startTime;
+
       return {
         success: true,
         totalRules: rules.length,
+        executionTimeMs,
         processData: {
           parameters: { minSupport, minConfidence, minSupportCount, totalTransactions: numTransactions },
           step1_allItems: processStep1_allItems,
@@ -693,6 +697,122 @@ export class AnalyticsService {
       const errMessage = error instanceof Error ? error.message : 'Terjadi kesalahan';
       this.logger.error('FP-Growth Error:', errMessage);
       return { success: false, error: 'Gagal generate rule FP-Growth' };
+    }
+  }
+
+  // ===== Tracking Rekomendasi =====
+
+  async trackEvent(event: {
+    eventType: string;
+    source: string;
+    productA: string;
+    productB: string;
+    confidence: number;
+    support: number;
+  }) {
+    try {
+      const supabase = this.supabaseService.adminClient;
+      const { error } = await supabase.from('recommendation_events').insert({
+        event_type: event.eventType,
+        source: event.source,
+        product_a: event.productA,
+        product_b: event.productB,
+        confidence: event.confidence,
+        support: event.support,
+      });
+      if (error) {
+        this.logger.error('Track event error:', error.message);
+        return { success: false };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  }
+
+  async getRecommendationEffectiveness() {
+    try {
+      const supabase = this.supabaseService.adminClient;
+
+      // Ambil semua events
+      const { data: events, error } = await supabase
+        .from('recommendation_events')
+        .select('event_type, source, product_a, product_b, confidence, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) throw new Error(error.message);
+      if (!events || events.length === 0) {
+        return {
+          success: true,
+          totalImpressions: 0,
+          totalConversions: 0,
+          conversionRate: 0,
+          bySource: {},
+          topConverted: [],
+          dailyTrend: [],
+        };
+      }
+
+      const impressions = events.filter((e) => e.event_type === 'impression');
+      const conversions = events.filter((e) => e.event_type === 'conversion');
+
+      const totalImpressions = impressions.length;
+      const totalConversions = conversions.length;
+      const conversionRate = totalImpressions > 0 ? totalConversions / totalImpressions : 0;
+
+      // Per source
+      const bySource: Record<string, { impressions: number; conversions: number; rate: number }> = {};
+      for (const source of ['product_detail', 'cart']) {
+        const srcImp = impressions.filter((e) => e.source === source).length;
+        const srcConv = conversions.filter((e) => e.source === source).length;
+        bySource[source] = {
+          impressions: srcImp,
+          conversions: srcConv,
+          rate: srcImp > 0 ? srcConv / srcImp : 0,
+        };
+      }
+
+      // Top converted products
+      const conversionCounts: Record<string, { product: string; count: number; avgConfidence: number; confidenceSum: number }> = {};
+      conversions.forEach((e) => {
+        const key = e.product_b;
+        if (!conversionCounts[key]) {
+          conversionCounts[key] = { product: key, count: 0, avgConfidence: 0, confidenceSum: 0 };
+        }
+        conversionCounts[key].count += 1;
+        conversionCounts[key].confidenceSum += Number(e.confidence) || 0;
+      });
+      const topConverted = Object.values(conversionCounts)
+        .map((c) => ({ ...c, avgConfidence: c.count > 0 ? c.confidenceSum / c.count : 0 }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 10);
+
+      // Daily trend (last 30 days)
+      const now = new Date();
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+      const dailyTrend: Array<{ date: string; impressions: number; conversions: number }> = [];
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(now.getTime() - i * 86400000);
+        const dateKey = d.toISOString().split('T')[0];
+        const label = `${d.getDate()} ${monthNames[d.getMonth()]}`;
+        const dayImp = impressions.filter((e) => e.created_at?.startsWith(dateKey)).length;
+        const dayConv = conversions.filter((e) => e.created_at?.startsWith(dateKey)).length;
+        dailyTrend.push({ date: label, impressions: dayImp, conversions: dayConv });
+      }
+
+      return {
+        success: true,
+        totalImpressions,
+        totalConversions,
+        conversionRate,
+        bySource,
+        topConverted,
+        dailyTrend,
+      };
+    } catch (err: unknown) {
+      const errMessage = err instanceof Error ? err.message : 'Error';
+      this.logger.error('Effectiveness error:', errMessage);
+      return { success: false, error: 'Gagal memuat data efektivitas' };
     }
   }
 }

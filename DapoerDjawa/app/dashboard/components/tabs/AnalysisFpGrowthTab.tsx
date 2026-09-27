@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   BarChart3,
   BookOpen,
@@ -19,6 +19,12 @@ import { supabase } from "@/lib/supabase";
 import toast, { Toaster } from "react-hot-toast";
 
 // ===== Types =====
+
+interface JsPDFCustom extends jsPDF {
+  lastAutoTable: {
+    finalY: number;
+  };
+}
 
 interface EffectivenessData {
   totalImpressions: number;
@@ -58,8 +64,40 @@ export default function AnalysisFpGrowthTab() {
   const [isRunningTest, setIsRunningTest] = useState(false);
   const [activeMinSupport] = useState(0.05);
   const [activeMinConfidence] = useState(0.3);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   // ===== Handlers =====
+
+  // Single FP-Growth run untuk export PDF (tanpa harus jalankan 24 pengujian)
+  const handleGenerateForExport = async () => {
+    setIsGenerating(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/fp-growth/test`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ minSupport: activeMinSupport, minConfidence: activeMinConfidence }),
+      });
+      const res = await response.json();
+      if (res.success && res.processData) {
+        setFpGrowthProcessData(res.processData);
+        setCurrentRulesCount(res.totalRules || 0);
+        if (typeof res.executionTimeMs === "number") {
+          setFpGrowthExecutionTime(res.executionTimeMs);
+        }
+        toast.success("Data proses FP-Growth berhasil dimuat. Silakan export PDF.");
+      } else {
+        toast.error("Gagal generate data proses.");
+      }
+    } catch {
+      toast.error("Gagal menjalankan FP-Growth.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   const handleFetchEffectiveness = async () => {
     setIsLoadingEffectiveness(true);
@@ -167,14 +205,14 @@ export default function AnalysisFpGrowthTab() {
       doc.text("Laporan Proses Algoritma FP-Growth", margin, 14);
       doc.setFontSize(9);
       doc.setFont("helvetica", "normal");
-      doc.text("DapoerDjawa — Sistem Rekomendasi Bundling Produk", margin, 21);
+      doc.text("DapoerDjawa - Sistem Rekomendasi Bundling Produk", margin, 21);
       const pdfNow = new Date();
       doc.text(`Digenerate: ${pdfNow.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })} ${pdfNow.toLocaleTimeString("id-ID")}`, margin, 27);
       doc.setTextColor(0, 0, 0);
       y = 40;
 
       // Parameter Info
-      const params = fpGrowthProcessData.parameters;
+      const params = fpGrowthProcessData.parameters || {};
       doc.setFillColor(248, 250, 252);
       doc.roundedRect(margin, y, pageW - 2 * margin, 22, 3, 3, "F");
       doc.setFontSize(10);
@@ -182,8 +220,8 @@ export default function AnalysisFpGrowthTab() {
       doc.text("Parameter", margin + 4, y + 6);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
-      doc.text(`Min Support: ${params.minSupport}  |  Min Confidence: ${params.minConfidence}  |  Min Support Count: ${params.minSupportCount}`, margin + 4, y + 12);
-      doc.text(`Total Transaksi: ${params.totalTransactions}  |  Waktu Eksekusi: ${fpGrowthExecutionTime != null ? `${fpGrowthExecutionTime} ms` : "-"}`, margin + 4, y + 18);
+      doc.text(`Min Support: ${params.minSupport ?? "-"}  |  Min Confidence: ${params.minConfidence ?? "-"}  |  Min Support Count: ${params.minSupportCount ?? "-"}`, margin + 4, y + 12);
+      doc.text(`Total Transaksi: ${params.totalTransactions ?? "-"}  |  Waktu Eksekusi: ${fpGrowthExecutionTime != null ? `${fpGrowthExecutionTime} ms` : "-"}`, margin + 4, y + 18);
       y += 28;
 
       // Step 1: Semua Item
@@ -203,7 +241,7 @@ export default function AnalysisFpGrowthTab() {
           headStyles: { fillColor: [79, 70, 229], textColor: 255 },
           alternateRowStyles: { fillColor: [248, 250, 252] },
         });
-        y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+        y = (doc as JsPDFCustom).lastAutoTable.finalY + 6;
       }
 
       // Step 2: Frequent Items
@@ -211,7 +249,7 @@ export default function AnalysisFpGrowthTab() {
         if (y > 250) { doc.addPage(); y = 15; }
         doc.setFontSize(11);
         doc.setFont("helvetica", "bold");
-        doc.text("Step 2: Item Frekuen (≥ min support)", margin, y);
+        doc.text("Step 2: Item Frekuen (>= min support)", margin, y);
         y += 4;
         autoTable(doc, {
           startY: y,
@@ -224,7 +262,7 @@ export default function AnalysisFpGrowthTab() {
           headStyles: { fillColor: [34, 197, 94], textColor: 255 },
           alternateRowStyles: { fillColor: [240, 253, 244] },
         });
-        y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+        y = (doc as JsPDFCustom).lastAutoTable.finalY + 6;
       }
 
       // Step 6: Conditional Pattern Bases
@@ -247,7 +285,7 @@ export default function AnalysisFpGrowthTab() {
           headStyles: { fillColor: [234, 179, 8], textColor: 0 },
           alternateRowStyles: { fillColor: [254, 252, 232] },
         });
-        y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+        y = (doc as JsPDFCustom).lastAutoTable.finalY + 6;
       }
 
       // Step 8: Association Rules
@@ -272,7 +310,7 @@ export default function AnalysisFpGrowthTab() {
           headStyles: { fillColor: [79, 70, 229], textColor: 255 },
           alternateRowStyles: { fillColor: [248, 250, 252] },
         });
-        y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
+        y = (doc as JsPDFCustom).lastAutoTable.finalY + 6;
       }
 
       // Execution Time Footer
@@ -293,12 +331,13 @@ export default function AnalysisFpGrowthTab() {
         doc.setFontSize(7);
         doc.setTextColor(150);
         doc.text(`Halaman ${i} / ${totalPages}`, pageW - margin, doc.internal.pageSize.getHeight() - 7, { align: "right" });
-        doc.text("DapoerDjawa — Laporan Proses FP-Growth", margin, doc.internal.pageSize.getHeight() - 7);
+        doc.text("DapoerDjawa - Laporan Proses FP-Growth", margin, doc.internal.pageSize.getHeight() - 7);
       }
 
       doc.save(`Laporan-Proses-FP-Growth-${pdfNow.toISOString().split("T")[0]}.pdf`);
       toast.success("Laporan proses FP-Growth berhasil di-export!");
-    } catch {
+    } catch (err) {
+      console.error("Export PDF error:", err);
       toast.error("Gagal export PDF proses FP-Growth.");
     } finally {
       setIsExportingProcess(false);
@@ -560,14 +599,26 @@ export default function AnalysisFpGrowthTab() {
               <p className="text-xs text-gray-500">Export laporan proses ke PDF & lihat perbandingan waktu eksekusi</p>
             </div>
           </div>
-          <button
-            onClick={handleExportProcessPDF}
-            disabled={isExportingProcess || !fpGrowthProcessData}
-            className="flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 disabled:opacity-50 active:scale-95"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export PDF Proses
-          </button>
+          <div className="flex items-center gap-2">
+            {!fpGrowthProcessData && (
+              <button
+                onClick={handleGenerateForExport}
+                disabled={isGenerating}
+                className="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50 active:scale-95"
+              >
+                {isGenerating ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                {isGenerating ? "Memproses..." : "Generate Data"}
+              </button>
+            )}
+            <button
+              onClick={handleExportProcessPDF}
+              disabled={isExportingProcess || !fpGrowthProcessData}
+              className="flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 disabled:opacity-50 active:scale-95"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export PDF Proses
+            </button>
+          </div>
         </div>
 
         {/* Waktu Eksekusi */}

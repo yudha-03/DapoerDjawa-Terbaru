@@ -14,6 +14,7 @@ const NAV_ITEMS: { id: Tab; label: string; roles: Role[] }[] = [
   { id: "overview", label: "Ringkasan", roles: ["owner"] },
   { id: "orders", label: "Pesanan", roles: ["owner", "admin"] },
   { id: "products", label: "Katalog Produk", roles: ["owner", "admin"] },
+  { id: "analysis", label: "Analisis FP-Growth", roles: ["owner"] },
   { id: "settings", label: "Pengaturan Toko", roles: ["owner"] },
 ];
 

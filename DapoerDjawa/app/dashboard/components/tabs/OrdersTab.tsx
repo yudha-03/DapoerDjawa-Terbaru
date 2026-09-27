@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
-import { Eye, Package, Truck, MapPin, Loader2, Clock } from "lucide-react";
+import { Eye, Package, Truck, MapPin, Loader2, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -63,6 +63,8 @@ export default function OrdersTab() {
   const [isProcessingPickup, setIsProcessingPickup] = useState(false);
   const [isTracking, setIsTracking] = useState(false);
   const [trackingData, setTrackingData] = useState<TrackingHistory[] | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -86,6 +88,7 @@ export default function OrdersTab() {
 
       if (!error && data) {
         setOrders(data as Order[]);
+        setCurrentPage(1);
       } else if (error) {
         console.error("Gagal memuat pesanan:", error.message);
       }
@@ -208,6 +211,12 @@ export default function OrdersTab() {
     return s === "paid" || s === "lunas" || s === "settlement";
   };
 
+  const totalPages = Math.max(1, Math.ceil(orders.length / ITEMS_PER_PAGE));
+  const paginatedOrders = orders.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
   return (
     <div className="bg-white rounded-xl shadow-sm border p-6 relative">
       <div className="flex justify-between items-center mb-6">
@@ -241,7 +250,7 @@ export default function OrdersTab() {
                 </TableCell>
               </TableRow>
             ) : (
-              orders.map((order) => (
+              paginatedOrders.map((order) => (
                 <TableRow key={order.id} className="hover:bg-gray-50/50">
                   <TableCell className="text-sm">
                     {new Date(order.created_at).toLocaleDateString("id-ID", {
@@ -274,6 +283,57 @@ export default function OrdersTab() {
           </TableBody>
         </Table>
       </div>
+
+      {/* PAGINATION */}
+      {!isLoading && orders.length > ITEMS_PER_PAGE && (
+        <div className="flex items-center justify-between border-t pt-4 mt-4">
+          <p className="text-sm text-gray-500">
+            Menampilkan {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, orders.length)} dari {orders.length} pesanan
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft className="h-4 w-4" /> Sebelumnya
+            </button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((page) => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1)
+                .reduce<(number | string)[]>((acc, page, idx, arr) => {
+                  if (idx > 0 && page - (arr[idx - 1] as number) > 1) acc.push("...");
+                  acc.push(page);
+                  return acc;
+                }, [])
+                .map((page, idx) =>
+                  typeof page === "string" ? (
+                    <span key={`dots-${idx}`} className="px-2 text-gray-400">…</span>
+                  ) : (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`h-8 w-8 rounded-lg text-sm font-medium transition-colors ${
+                        currentPage === page
+                          ? "bg-amber-600 text-white"
+                          : "text-gray-600 hover:bg-gray-100"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  )
+                )}
+            </div>
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Selanjutnya <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {isModalOpen && selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">

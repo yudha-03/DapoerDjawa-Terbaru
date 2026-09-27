@@ -62,14 +62,17 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     console.error("Gagal fetch rekomendasi FP-Growth:", err);
   }
 
-  // === Fallback: produk random jika FP-Growth tidak ada hasil ===
+  // === Fallback: produk lainnya (selalu fetch, akan difilter di frontend agar tidak duplikat) ===
   let fallbackProducts: Array<{ id: string; name: string; price: number; image: string }> = [];
 
-  if (fpGrowthProducts.length === 0) {
+  {
+    const fpGrowthIds = fpGrowthProducts.map(p => p.id);
+    const excludeIds = [productId, ...fpGrowthIds];
+
     const { data: randomRes } = await supabase
       .from("produk")
       .select("id, nama_produk")
-      .neq("id", productId)
+      .not("id", "in", `(${excludeIds.join(",")})`)
       .limit(5);
 
     const fallbackIds = (randomRes || []).map(r => r.id);

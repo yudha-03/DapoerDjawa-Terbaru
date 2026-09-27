@@ -218,12 +218,12 @@ export default function OrdersTab() {
   );
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border p-6 relative">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Daftar Pesanan</h2>
+    <div className="bg-white rounded-xl shadow-sm border p-3 sm:p-6 relative">
+      <div className="flex justify-between items-center mb-4 sm:mb-6">
+        <h2 className="text-lg sm:text-2xl font-bold text-gray-800">Daftar Pesanan</h2>
       </div>
 
-      <div className="border rounded-md overflow-hidden">
+      <div className="border rounded-md overflow-hidden overflow-x-auto">
         <Table>
           <TableHeader className="bg-gray-50">
             <TableRow>
@@ -286,17 +286,17 @@ export default function OrdersTab() {
 
       {/* PAGINATION */}
       {!isLoading && orders.length > ITEMS_PER_PAGE && (
-        <div className="flex items-center justify-between border-t pt-4 mt-4">
-          <p className="text-sm text-gray-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t pt-4 mt-4">
+          <p className="text-xs sm:text-sm text-gray-500">
             Menampilkan {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, orders.length)} dari {orders.length} pesanan
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg border px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <ChevronLeft className="h-4 w-4" /> Sebelumnya
+              <ChevronLeft className="h-4 w-4" /> <span className="hidden sm:inline">Sebelumnya</span>
             </button>
             <div className="flex items-center gap-1">
               {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -308,12 +308,12 @@ export default function OrdersTab() {
                 }, [])
                 .map((page, idx) =>
                   typeof page === "string" ? (
-                    <span key={`dots-${idx}`} className="px-2 text-gray-400">…</span>
+                    <span key={`dots-${idx}`} className="px-1 sm:px-2 text-gray-400">…</span>
                   ) : (
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`h-8 w-8 rounded-lg text-sm font-medium transition-colors ${
+                      className={`h-8 w-8 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                         currentPage === page
                           ? "bg-amber-600 text-white"
                           : "text-gray-600 hover:bg-gray-100"
@@ -327,32 +327,32 @@ export default function OrdersTab() {
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg border px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Selanjutnya <ChevronRight className="h-4 w-4" />
+              <span className="hidden sm:inline">Selanjutnya</span> <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
       )}
 
       {isModalOpen && selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
           <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl">
             
-            <div className="p-6 border-b flex justify-between items-center bg-gray-50 rounded-t-2xl">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                  <Package className="w-5 h-5 text-gray-500" />
+            <div className="p-4 sm:p-6 border-b flex justify-between items-center bg-gray-50 rounded-t-2xl">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base sm:text-lg font-bold text-gray-900 flex items-center gap-2">
+                  <Package className="w-5 h-5 text-gray-500 shrink-0" />
                   Detail Pesanan
                 </h3>
-                <p className="text-xs text-gray-500 mt-1 font-mono">ID: {selectedOrder.id}</p>
+                <p className="text-[10px] sm:text-xs text-gray-500 mt-1 font-mono truncate">ID: {selectedOrder.id}</p>
               </div>
               <Badge className={`${getStatusColor(selectedOrder.status)} text-white px-3 py-1 text-sm`}>
                 {selectedOrder.status.toUpperCase()}
               </Badge>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-6">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6">
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-xl border">
                 <div>
@@ -371,16 +371,18 @@ export default function OrdersTab() {
                 </div>
               </div>
 
-              <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="bg-blue-50/50 p-3 sm:p-4 rounded-xl border border-blue-100 flex flex-col gap-3 sm:gap-4">
                 <div>
                   <h4 className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1 flex items-center gap-1">
                     <Truck className="w-3 h-3" /> Ekspedisi
                   </h4>
                   <p className="font-bold text-blue-900 uppercase">{selectedOrder.shipping_courier || "Belum dipilih"}</p>
                   {selectedOrder.tracking_number && (
-                    <p className="text-sm font-mono text-blue-700 mt-1">Resi: {selectedOrder.tracking_number}</p>
+                    <p className="text-sm font-mono text-blue-700 mt-1 break-all">Resi: {selectedOrder.tracking_number}</p>
                   )}
                 </div>
+
+                <div className="flex flex-wrap gap-2">
 
                 {isOrderPaid(selectedOrder.status) && (
                   <Button 
@@ -404,6 +406,7 @@ export default function OrdersTab() {
                     Lacak Paket
                   </Button>
                 )}
+                </div>
               </div>
 
               {selectedOrder.order_items && selectedOrder.order_items.length > 0 && (
@@ -411,7 +414,7 @@ export default function OrdersTab() {
                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Item Produk</h4>
                   <div className="divide-y">
                     {selectedOrder.order_items.map((item) => (
-                      <div key={item.id} className="py-3 flex justify-between items-center text-sm">
+                      <div key={item.id} className="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-sm">
                         
                         <div className="flex items-center gap-3">
                           <div className="relative w-12 h-12 rounded-md bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden shrink-0">
@@ -434,7 +437,7 @@ export default function OrdersTab() {
                           </div>
                         </div>
 
-                        <div className="text-right">
+                        <div className="text-right sm:text-right">
                           <p className="font-semibold text-gray-900">{item.qty} x Rp {item.price.toLocaleString("id-ID")}</p>
                         </div>
                       </div>

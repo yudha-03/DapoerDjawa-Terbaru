@@ -21,14 +21,14 @@ export default function Sidebar({ role, activeTab, setActiveTab }: SidebarProps)
   return (
     // Penambahan `h-fit` dan `self-start` mengunci tinggi sidebar sebatas kontennya
     // dan mencegah flexbox parent memanjangkannya ke bawah secara otomatis.
-    <aside className="h-fit self-start w-full md:w-64 flex-shrink-0 bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+    <aside className="h-fit self-start w-full md:w-64 flex-shrink-0 bg-white border border-gray-200 rounded-xl p-3 sm:p-4 shadow-sm">
       {/* Informasi role aktif pengguna */}
-      <div className="mb-4 px-3 py-2 bg-gray-50 rounded-lg">
+      <div className="mb-3 sm:mb-4 px-3 py-2 bg-gray-50 rounded-lg">
         <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Role Sesi</p>
         <p className="text-sm font-bold text-gray-800 capitalize">{role}</p>
       </div>
 
-      <nav className="flex md:flex-col gap-1 overflow-x-auto">
+      <nav className="flex md:flex-col gap-1 overflow-x-auto scrollbar-hide">
         {/* Filtering menu UI di client-side sesuai dengan role pengguna yang aktif */}
         {NAV_ITEMS
           .filter((item) => item.roles.includes(role))
@@ -38,7 +38,7 @@ export default function Sidebar({ role, activeTab, setActiveTab }: SidebarProps)
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap text-left px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-black text-white"
                     : "text-gray-600 hover:bg-gray-100"

@@ -103,37 +103,37 @@ export default function FpGrowthVisualization({ processData }: Props) {
   return (
     <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-6 py-5">
+      <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500">
-            <Zap className="h-5 w-5 text-white" />
+          <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-amber-500 shrink-0">
+            <Zap className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
           </div>
-          <div>
-            <h3 className="text-lg font-bold text-white">Visualisasi Proses FP-Growth</h3>
-            <p className="text-xs text-gray-400">Langkah-langkah algoritma FP-Growth dari data transaksi hingga association rules</p>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-lg font-bold text-white">Visualisasi Proses FP-Growth</h3>
+            <p className="text-[10px] sm:text-xs text-gray-400">Langkah-langkah algoritma FP-Growth dari data transaksi hingga association rules</p>
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="rounded-lg bg-white/10 px-3 py-2">
+        <div className="mt-3 sm:mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
+          <div className="rounded-lg bg-white/10 px-2 sm:px-3 py-2">
             <p className="text-[10px] text-gray-400 uppercase font-bold">Total Transaksi</p>
-            <p className="text-lg font-bold text-white">{p.totalTransactions}</p>
+            <p className="text-base sm:text-lg font-bold text-white">{p.totalTransactions}</p>
           </div>
-          <div className="rounded-lg bg-white/10 px-3 py-2">
+          <div className="rounded-lg bg-white/10 px-2 sm:px-3 py-2">
             <p className="text-[10px] text-gray-400 uppercase font-bold">Min Support</p>
-            <p className="text-lg font-bold text-white">{(p.minSupport * 100).toFixed(1)}%</p>
+            <p className="text-base sm:text-lg font-bold text-white">{(p.minSupport * 100).toFixed(1)}%</p>
           </div>
-          <div className="rounded-lg bg-white/10 px-3 py-2">
+          <div className="rounded-lg bg-white/10 px-2 sm:px-3 py-2">
             <p className="text-[10px] text-gray-400 uppercase font-bold">Min Confidence</p>
-            <p className="text-lg font-bold text-white">{(p.minConfidence * 100).toFixed(0)}%</p>
+            <p className="text-base sm:text-lg font-bold text-white">{(p.minConfidence * 100).toFixed(0)}%</p>
           </div>
-          <div className="rounded-lg bg-white/10 px-3 py-2">
+          <div className="rounded-lg bg-white/10 px-2 sm:px-3 py-2">
             <p className="text-[10px] text-gray-400 uppercase font-bold">Min Support Count</p>
-            <p className="text-lg font-bold text-white">≥ {p.minSupportCount} txn</p>
+            <p className="text-base sm:text-lg font-bold text-white">≥ {p.minSupportCount} txn</p>
           </div>
         </div>
       </div>
 
-      <div className="p-4 md:p-6 space-y-3">
+      <div className="p-3 sm:p-4 md:p-6 space-y-3">
         {/* Step 1: Scan 1 — Hitung frekuensi semua item */}
         <div>
           <StepHeader step={1} title="Scan 1 — Hitung Frekuensi Setiap Item" icon={Database} isOpen={openSteps.has(1)} onToggle={() => toggleStep(1)} badge={`${processData.step1_allItems.length} item`} />

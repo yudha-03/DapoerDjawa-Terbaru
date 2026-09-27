@@ -391,14 +391,14 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-gray-900">Ringkasan Bisnis</h2>
-          <p className="text-sm text-gray-500">Pantau performa penjualan dan hasil rekomendasi algoritma FP-Growth.</p>
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900">Ringkasan Bisnis</h2>
+          <p className="text-xs sm:text-sm text-gray-500">Pantau performa penjualan dan hasil rekomendasi algoritma FP-Growth.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
           <button
             onClick={handleRunFpGrowth}
             disabled={isLoadingFpGrowth}
-            className="flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-50 active:scale-95"
+            className="flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-50 active:scale-95"
           >
             {isLoadingFpGrowth ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {isLoadingFpGrowth ? "Memproses..." : "Rekomendasi Bundling"}
@@ -407,7 +407,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setShowExportMenu(!showExportMenu)}
-              className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-95"
+              className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-95 w-full sm:w-auto"
             >
               <Download className="h-4 w-4" />
               Cetak PDF
@@ -466,18 +466,18 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-xs lg:col-span-2">
+        <div className="rounded-2xl border border-gray-100 bg-white p-3 sm:p-6 shadow-xs lg:col-span-2">
           <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <h3 className="text-lg font-bold text-gray-900">Grafik Pendapatan Penjualan</h3>
               <p className="text-xs text-gray-500">Tren statistik pemasukan berdasarkan rentang waktu terpilih</p>
             </div>
-            <div className="inline-flex rounded-xl bg-gray-100 p-1">
+            <div className="inline-flex rounded-xl bg-gray-100 p-0.5 sm:p-1">
               {(["daily", "weekly", "monthly"] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setTimeFrame(mode)}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  className={`rounded-lg px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold transition-all ${
                     timeFrame === mode ? "bg-white text-amber-700 shadow-xs" : "text-gray-500 hover:text-gray-900"
                   }`}
                 >
@@ -486,9 +486,9 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
               ))}
             </div>
           </div>
-          <div className="h-72 w-full">
+          <div className="h-56 sm:h-72 w-full -ml-2 sm:ml-0">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={activeChart} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+              <AreaChart data={activeChart} margin={{ top: 10, right: 5, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorPendapatan" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#d97706" stopOpacity={0.3} />
@@ -496,13 +496,13 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#64748b" }} dy={10} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#64748b" }} dy={10} />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                  tickFormatter={(val) => (Number(val) >= 1000000 ? `Rp${Number(val) / 1000000}M` : `Rp${Number(val) / 1000}k`)}
-                  dx={-5}
+                  tick={{ fontSize: 10, fill: "#64748b" }}
+                  tickFormatter={(val) => (Number(val) >= 1000000 ? `${Number(val) / 1000000}M` : `${Number(val) / 1000}k`)}
+                  width={45}
                 />
                 <Tooltip
                   formatter={(value) => [formatRupiah(Number(value ?? 0)), "Pendapatan"]}
@@ -515,7 +515,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-xs">
+        <div className="rounded-2xl border border-gray-100 bg-white p-3 sm:p-6 shadow-xs">
           <h3 className="mb-1 text-lg font-bold text-gray-900">Produk Terlaris</h3>
           <p className="mb-6 text-xs text-gray-500">Peringkat 5 kue favorit pembeli</p>
           <div className="space-y-5">
@@ -552,13 +552,13 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       </div>
 
       {showFpGrowthResults && fpGrowthRules.length > 0 && (
-        <div className="rounded-2xl border border-amber-100 bg-white p-6 shadow-xs">
-          <div className="mb-5 flex items-center gap-2">
+        <div className="rounded-2xl border border-amber-100 bg-white p-3 sm:p-6 shadow-xs">
+          <div className="mb-4 sm:mb-5 flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
               <Sparkles className="h-4 w-4" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-gray-900">Rekomendasi Bundling Aktif (Hasil FP-Growth)</h3>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-gray-900">Rekomendasi Bundling Aktif (Hasil FP-Growth)</h3>
               <p className="text-xs text-gray-500">Strategi paket produk otomatis dari riwayat transaksi</p>
             </div>
           </div>

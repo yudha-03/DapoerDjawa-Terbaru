@@ -142,14 +142,14 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
   }
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 md:px-6 pt-24 md:pt-32 pb-16 flex flex-col md:flex-row gap-4 md:gap-8">
+    <div className="container mx-auto max-w-7xl px-3 sm:px-4 md:px-6 pt-20 sm:pt-24 md:pt-32 pb-16 flex flex-col md:flex-row gap-4 md:gap-8">
       <Sidebar
         role={role}
         activeTab={activeTab}
         setActiveTab={handleSetActiveTab}
       />
 
-      <div className="flex-1 flex flex-col min-h-0 w-full">
+      <div className="flex-1 flex flex-col min-h-0 min-w-0 w-full">
         {activeTab === "overview" && role === "owner" && <OverviewTab initialStats={initialStats} />}
         {activeTab === "products" && (role === "owner" || role === "admin") && <ProductsTab />}
         {activeTab === "orders" && (role === "owner" || role === "admin") && <OrdersTab />}

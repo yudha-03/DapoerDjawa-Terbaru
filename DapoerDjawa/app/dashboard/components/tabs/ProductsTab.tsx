@@ -768,17 +768,17 @@ export default function ProductsTab() {
 
       {/* PAGINATION */}
       {!isLoading && filteredProducts.length > ITEMS_PER_PAGE && (
-        <div className="flex items-center justify-between border-t pt-4">
-          <p className="text-sm text-gray-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t pt-4">
+          <p className="text-xs sm:text-sm text-gray-500">
             Menampilkan {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)} dari {filteredProducts.length} produk
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg border px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <ChevronLeft className="h-4 w-4" /> Sebelumnya
+              <ChevronLeft className="h-4 w-4" /> <span className="hidden sm:inline">Sebelumnya</span>
             </button>
             <div className="flex items-center gap-1">
               {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -790,12 +790,12 @@ export default function ProductsTab() {
                 }, [])
                 .map((page, idx) =>
                   typeof page === "string" ? (
-                    <span key={`dots-${idx}`} className="px-2 text-gray-400">…</span>
+                    <span key={`dots-${idx}`} className="px-1 sm:px-2 text-gray-400">…</span>
                   ) : (
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`h-8 w-8 rounded-lg text-sm font-medium transition-colors ${
+                      className={`h-8 w-8 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                         currentPage === page
                           ? "bg-amber-600 text-white"
                           : "text-gray-600 hover:bg-gray-100"
@@ -809,9 +809,9 @@ export default function ProductsTab() {
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg border px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Selanjutnya <ChevronRight className="h-4 w-4" />
+              <span className="hidden sm:inline">Selanjutnya</span> <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -819,7 +819,7 @@ export default function ProductsTab() {
 
       {/* MODAL FORM PRODUK */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4 backdrop-blur-sm">
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-xl">
             {/* MODAL HEADER */}
             <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-6 py-4">

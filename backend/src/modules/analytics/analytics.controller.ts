@@ -12,14 +12,12 @@ export class AnalyticsController {
   constructor(private analyticsService: AnalyticsService) {}
 
   @Get('recommendations')
-  @UseGuards(AuthGuard)
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   async getRecommendations(@Query('product') productName: string) {
     return this.analyticsService.getRecommendations(productName);
   }
 
   @Post('recommendations/batch')
-  @UseGuards(AuthGuard)
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   async getBatchRecommendations(@Body() dto: BatchRecommendationDto) {
     return this.analyticsService.getBatchRecommendations(dto.productNames || []);

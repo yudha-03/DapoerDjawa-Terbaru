@@ -14,6 +14,52 @@ export class OrdersService {
     private shippingService: ShippingService,
   ) {}
 
+  async validatePromo(code: string, subtotal: number) {
+    if (!code?.trim()) throw new BadRequestException('Kode promo harus diisi.');
+    const supabase = this.supabaseService.adminClient;
+    const { data: promo, error } = await supabase
+      .from('promo_codes')
+      .select('code, discount_type, discount_value, max_discount, min_order_value, usage_limit, used_count, is_active, start_date, end_date')
+      .eq('code', code.toUpperCase().trim())
+      .maybeSingle();
+
+    if (error) {
+      this.logger.error('Promo validation error:', error.message);
+      throw new BadRequestException('Gagal memvalidasi promo.');
+    }
+    if (!promo) throw new BadRequestException('Kode promo tidak ditemukan.');
+    if (!promo.is_active) throw new BadRequestException('Kode promo sudah tidak aktif.');
+
+    const now = new Date();
+    if (promo.start_date && new Date(promo.start_date) > now)
+      throw new BadRequestException('Kode promo belum bisa digunakan saat ini.');
+    if (promo.end_date && new Date(promo.end_date) < now)
+      throw new BadRequestException('Kode promo sudah kadaluarsa.');
+    if (promo.usage_limit !== null && (promo.used_count || 0) >= promo.usage_limit)
+      throw new BadRequestException('Kuota promo sudah habis.');
+    if (promo.min_order_value && subtotal < promo.min_order_value)
+      throw new BadRequestException(`Minimal belanja untuk promo ini adalah Rp${promo.min_order_value.toLocaleString('id-ID')}`);
+
+    let discountAmount: number;
+    if (promo.discount_type === 'nominal') {
+      discountAmount = promo.discount_value;
+    } else {
+      discountAmount = subtotal * (promo.discount_value / 100);
+      if (promo.max_discount && discountAmount > promo.max_discount) {
+        discountAmount = promo.max_discount;
+      }
+    }
+
+    return {
+      valid: true,
+      code: promo.code,
+      discount_type: promo.discount_type,
+      discount_value: promo.discount_value,
+      max_discount: promo.max_discount,
+      discount_amount: discountAmount,
+    };
+  }
+
   async checkout(userId: string, promoCode?: string) {
     const supabase = this.supabaseService.adminClient;
 

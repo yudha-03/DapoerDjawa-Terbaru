@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Param, Patch, Post, Query, Get, UseGuards } from '@nestjs/common';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
@@ -10,6 +10,14 @@ import { OrdersService } from './orders.service';
 @UseGuards(AuthGuard)
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
+
+  @Get('validate-promo')
+  async validatePromo(
+    @Query('code') code: string,
+    @Query('subtotal') subtotal: string,
+  ) {
+    return this.ordersService.validatePromo(code, Number(subtotal) || 0);
+  }
 
   @Post('checkout')
   async checkout(@Body() dto: CheckoutDto, @CurrentUser() user: any) {

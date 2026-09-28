@@ -13,7 +13,7 @@ const promoSchema = z.object({
   code: z.string().min(3, 'Kode promo minimal 3 karakter').regex(/^[a-zA-Z0-9]+$/, 'Kode promo tidak boleh mengandung spasi atau simbol'),
 });
 
-type AppliedPromo = { code: string; type: 'fixed' | 'percentage'; value: number; maxDiscount?: number | null };
+type AppliedPromo = { code: string; type: 'fixed' | 'percentage'; value: number; maxDiscount?: number | null; discountAmount: number };
 
 interface CartSummaryProps {
   subtotal: number;
@@ -30,16 +30,17 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
 
   const checkPromoMutation = useMutation({
     mutationFn: async (code: string) => {
-      const { data, error } = await supabase.from('promo_codes').select('*').eq('code', code.toUpperCase()).maybeSingle();
-      if (error) throw new Error('Terjadi kesalahan sistem saat mengecek promo');
-      if (!data) throw new Error('Maaf, kode promo tidak ditemukan.');
-      if (!data.is_active) throw new Error('Maaf, kode promo ini sudah tidak aktif.');
-      const now = new Date();
-      if (data.start_date && new Date(data.start_date) > now) throw new Error('Maaf, kode promo belum bisa digunakan saat ini.');
-      if (data.end_date && new Date(data.end_date) < now) throw new Error('Maaf, kode promo sudah kadaluarsa!');
-      if (data.usage_limit !== null && (data.used_count || 0) >= data.usage_limit) throw new Error('Maaf, kuota batas penggunaan kode promo ini sudah habis.');
-      if (data.min_order_value && subtotal < data.min_order_value) throw new Error(`Minimal belanja untuk promo ini adalah Rp${data.min_order_value.toLocaleString('id-ID')}`);
-      return data;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error('Silakan login terlebih dahulu.');
+
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+      const res = await fetch(
+        `${apiUrl}/orders/validate-promo?code=${encodeURIComponent(code)}&subtotal=${subtotal}`,
+        { headers: { Authorization: `Bearer ${session.access_token}` } },
+      );
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Gagal memvalidasi promo.');
+      return result;
     },
     onSuccess: (data) => {
       setAppliedPromo({
@@ -47,6 +48,7 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
         type: data.discount_type === 'nominal' ? 'fixed' : 'percentage',
         value: data.discount_value,
         maxDiscount: data.max_discount,
+        discountAmount: data.discount_amount,
       });
       setPromoError('');
       toast.add({ type: 'success', title: 'Hore!', description: `Kode promo ${data.code} berhasil diterapkan.` });
@@ -74,11 +76,7 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
     setPromoError('');
   };
 
-  const discountAmount = appliedPromo
-    ? appliedPromo.type === 'percentage'
-      ? Math.min(subtotal * (appliedPromo.value / 100), appliedPromo.maxDiscount || Infinity)
-      : appliedPromo.value
-    : 0;
+  const discountAmount = appliedPromo?.discountAmount || 0;
 
   const grandTotal = Math.max(0, subtotal - discountAmount);
 

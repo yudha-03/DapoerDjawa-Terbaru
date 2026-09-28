@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: request.headers } });
 
   const supabase = createServerClient(
@@ -28,6 +28,8 @@ export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/dashboard')) {
     if (!user) return NextResponse.redirect(new URL('/login', request.url));
 
+    // SECURITY: RLS policy on 'users' table MUST prevent users from updating their own 'role' column.
+    // If RLS allows self-update of role, users could escalate to admin. Verify in Supabase dashboard.
     const { data: profile } = await supabase
       .from('users')
       .select('role')

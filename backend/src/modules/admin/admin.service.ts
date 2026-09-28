@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
@@ -7,6 +7,8 @@ const ADMIN_FIELDS = 'id_user, nama_user, no_hp, alamat, created_at, role, email
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
+
   constructor(
     private supabaseService: SupabaseService,
     private configService: ConfigService,
@@ -60,9 +62,22 @@ export class AdminService {
       };
     }
 
-    const { data: authUsersData, error: listError } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listError) throw listError;
-    let authUserId = authUsersData?.users.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
+    // Fetch all auth users (paginated to handle >1000 users)
+    let allAuthUsers: any[] = [];
+    let currentPage = 1;
+    const perPage = 1000;
+    let hasMore = true;
+    while (hasMore) {
+      const { data: pageData, error: listError } = await supabaseAdmin.auth.admin.listUsers({
+        page: currentPage,
+        perPage,
+      });
+      if (listError) throw new ConflictException('Gagal mengambil data pengguna');
+      allAuthUsers = allAuthUsers.concat(pageData.users || []);
+      hasMore = (pageData.users || []).length === perPage;
+      currentPage++;
+    }
+    let authUserId = allAuthUsers.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
 
     const invitationMetadata = { nama_user: finalNama, role: 'admin', invitation_type: 'admin_invitation' };
 
@@ -98,7 +113,10 @@ export class AdminService {
     };
   }
 
-  async changeUserRole(userId: string, newRole: string) {
+  async changeUserRole(userId: string, newRole: string, callingUserId: string) {
+    if (userId === callingUserId) {
+      throw new ConflictException('Tidak dapat mengubah role sendiri.');
+    }
     if (!['admin', 'user'].includes(newRole)) {
       throw new ConflictException('Role tidak valid.');
     }
@@ -109,7 +127,10 @@ export class AdminService {
       .eq('role', 'admin')
       .select('id_user, role')
       .single();
-    if (error) throw new ConflictException(`Gagal mengubah role: ${error.message}`);
+    if (error) {
+      this.logger.error('Failed to change user role:', error.message);
+      throw new ConflictException('Gagal mengubah role');
+    }
     return { success: true, user: data };
   }
 }

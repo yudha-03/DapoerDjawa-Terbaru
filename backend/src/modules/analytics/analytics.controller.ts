@@ -1,8 +1,10 @@
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { AnalyticsService } from './analytics.service';
+import { BatchRecommendationDto } from './dto/batch-recommendation.dto';
 import { GenerateFpGrowthDto } from './dto/fp-growth.dto';
 
 @Controller('analytics')
@@ -10,13 +12,17 @@ export class AnalyticsController {
   constructor(private analyticsService: AnalyticsService) {}
 
   @Get('recommendations')
+  @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   async getRecommendations(@Query('product') productName: string) {
     return this.analyticsService.getRecommendations(productName);
   }
 
   @Post('recommendations/batch')
-  async getBatchRecommendations(@Body() body: { productNames: string[] }) {
-    return this.analyticsService.getBatchRecommendations(body.productNames || []);
+  @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  async getBatchRecommendations(@Body() dto: BatchRecommendationDto) {
+    return this.analyticsService.getBatchRecommendations(dto.productNames || []);
   }
 
   @Get('dashboard')

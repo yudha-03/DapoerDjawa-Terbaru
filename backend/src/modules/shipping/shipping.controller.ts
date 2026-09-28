@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { RatesDto } from './dto/rates.dto';
@@ -15,6 +16,8 @@ export class ShippingController {
   }
 
   @Get('areas')
+  @UseGuards(AuthGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   async searchAreas(@Query('search') search: string) {
     return this.shippingService.searchAreas(search?.trim());
   }

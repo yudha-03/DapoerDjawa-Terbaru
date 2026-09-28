@@ -2,6 +2,10 @@ import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nes
 
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
+import { CreateBannerDto } from './dto/create-banner.dto';
+import { CreatePromoDto } from './dto/create-promo.dto';
+import { UpdateBannerDto } from './dto/update-banner.dto';
+import { UpdatePromoDto } from './dto/update-promo.dto';
 import { SettingsService } from './settings.service';
 
 @Controller('settings')
@@ -16,13 +20,13 @@ export class SettingsController {
   }
 
   @Post('banners')
-  createBanner(@Body() payload: any) {
-    return this.settingsService.createBanner(payload);
+  createBanner(@Body() dto: CreateBannerDto) {
+    return this.settingsService.createBanner(dto);
   }
 
   @Put('banners/:id')
-  updateBanner(@Param('id') id: string, @Body() payload: any) {
-    return this.settingsService.updateBanner(id, payload);
+  updateBanner(@Param('id') id: string, @Body() dto: UpdateBannerDto) {
+    return this.settingsService.updateBanner(id, dto);
   }
 
   @Delete('banners/:id')
@@ -36,13 +40,13 @@ export class SettingsController {
   }
 
   @Post('promos')
-  createPromo(@Body() payload: any) {
-    return this.settingsService.createPromo(payload);
+  createPromo(@Body() dto: CreatePromoDto) {
+    return this.settingsService.createPromo(dto);
   }
 
   @Put('promos/:id')
-  updatePromo(@Param('id') id: string, @Body() payload: any) {
-    return this.settingsService.updatePromo(id, payload);
+  updatePromo(@Param('id') id: string, @Body() dto: UpdatePromoDto) {
+    return this.settingsService.updatePromo(id, dto);
   }
 
   @Delete('promos/:id')

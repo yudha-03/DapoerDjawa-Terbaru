@@ -1,8 +1,11 @@
-import { Body, Controller, ForbiddenException, Get, Headers, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import * as crypto from 'crypto';
+
+import { Body, Controller, ForbiddenException, Get, Headers, HttpCode, HttpStatus, Logger, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SkipThrottle } from '@nestjs/throttler';
 
 import { Roles } from '../../common/decorators/roles.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { BiteshipService } from './biteship.service';
 import { CreateBiteshipOrderDto } from './dto/create-order.dto';
@@ -24,9 +27,11 @@ export class BiteshipController {
 
   @Post('tracking')
   @UseGuards(AuthGuard)
-  async trackPackage(@Body() dto: TrackingDto) {
-    return this.biteshipService.trackPackage(dto.resi, dto.courier);
+  async trackPackage(@Body() dto: TrackingDto, @CurrentUser() user: any) {
+    return this.biteshipService.trackPackage(dto.resi, dto.courier, user.id);
   }
+
+  private readonly logger = new Logger(BiteshipController.name);
 
   @Post('webhook')
   @SkipThrottle()
@@ -36,7 +41,13 @@ export class BiteshipController {
     @Headers('x-biteship-signature') signature?: string,
   ) {
     const webhookSecret = this.configService.get<string>('BITESHIP_WEBHOOK_SECRET');
-    if (webhookSecret && (!signature || signature !== webhookSecret)) {
+    if (!webhookSecret) {
+      this.logger.error('BITESHIP_WEBHOOK_SECRET is not configured — rejecting all webhooks');
+      throw new ForbiddenException('Webhook tidak dikonfigurasi');
+    }
+    const sig = String(signature || '');
+    if (!sig || sig.length !== webhookSecret.length ||
+        !crypto.timingSafeEqual(Buffer.from(sig, 'utf8'), Buffer.from(webhookSecret, 'utf8'))) {
       throw new ForbiddenException('Webhook signature tidak valid');
     }
     return this.biteshipService.handleWebhook(body);

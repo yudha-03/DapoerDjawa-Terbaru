@@ -283,9 +283,29 @@ export class BiteshipService {
     };
   }
 
-  async trackPackage(resi: string, courier?: string) {
+  async trackPackage(resi: string, courier?: string, userId?: string) {
     const biteshipApiKey = this.configService.getOrThrow<string>('BITESHIP_API_KEY');
     const safeResi = encodeURIComponent(resi.trim());
+
+    if (userId) {
+      const { data: ownerCheck } = await this.supabaseService.adminClient
+        .from('orders')
+        .select('id')
+        .eq('tracking_number', resi.trim())
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (!ownerCheck) {
+        const { data: adminCheck } = await this.supabaseService.adminClient
+          .from('users')
+          .select('role')
+          .eq('id_user', userId)
+          .single();
+        if (!adminCheck || !['admin', 'owner'].includes(adminCheck.role)) {
+          throw new BadRequestException('Anda tidak memiliki akses untuk melacak resi ini');
+        }
+      }
+    }
+
     const safeCourier = (typeof courier === 'string' ? courier : 'jne')
       .toLowerCase()
       .split(' ')[0]
@@ -339,15 +359,23 @@ export class BiteshipService {
       return { success: true, message: 'Status unmapped', biteship_status: biteshipStatus };
     }
 
+    const TERMINAL_STATUSES = ['delivered', 'cancelled', 'returned'];
+
     const updateData: { status: string; tracking_number?: string } = { status: newOrderStatus };
     if (waybillId) updateData.tracking_number = waybillId;
 
-    const { error: updateError } = await supabaseAdmin
+    const { data: updatedRows, error: updateError } = await supabaseAdmin
       .from('orders')
       .update(updateData)
-      .eq('id', order.id);
+      .eq('id', order.id)
+      .not('status', 'in', `(${TERMINAL_STATUSES.join(',')})`)
+      .select('id');
 
     if (updateError) throw updateError;
+
+    if (!updatedRows?.length) {
+      return { success: true, message: 'Order sudah dalam status terminal', order_id: order.id };
+    }
 
     return {
       success: true,

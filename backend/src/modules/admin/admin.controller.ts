@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { AdminService } from './admin.service';
@@ -33,7 +34,7 @@ export class AdminController {
   }
 
   @Patch(':id/role')
-  async changeRole(@Param('id') userId: string, @Body('role') role: string) {
-    return this.adminService.changeUserRole(userId, role);
+  async changeRole(@Param('id') userId: string, @Body('role') role: string, @CurrentUser() user: any) {
+    return this.adminService.changeUserRole(userId, role, user.id);
   }
 }

@@ -44,29 +44,22 @@ export class OrdersService {
 
     let discountAmount = 0;
     if (promoCode) {
-      const { data: promo, error: promoError } = await supabase
-        .from('promo_codes')
-        .select('*')
-        .eq('code', promoCode.toUpperCase())
-        .maybeSingle();
+      const { data: claimed, error: claimError } = await supabase.rpc(
+        'claim_promo_if_available',
+        { p_promo_code: promoCode.toUpperCase(), p_subtotal: subtotal },
+      );
 
-      if (promoError) throw new BadRequestException('Gagal memvalidasi promo.');
-      if (!promo) throw new BadRequestException('Kode promo tidak ditemukan.');
-      if (!promo.is_active) throw new BadRequestException('Kode promo sudah tidak aktif.');
+      if (claimError) {
+        this.logger.error('Promo claim RPC error:', claimError.message);
+        throw new BadRequestException('Gagal memvalidasi promo.');
+      }
+      if (!claimed?.length) throw new BadRequestException('Kode promo tidak valid atau sudah habis.');
 
-      const now = new Date();
-      if (promo.start_date && new Date(promo.start_date) > now) throw new BadRequestException('Kode promo belum bisa digunakan.');
-      if (promo.end_date && new Date(promo.end_date) < now) throw new BadRequestException('Kode promo sudah kadaluarsa.');
-      if (promo.usage_limit !== null && (promo.used_count || 0) >= promo.usage_limit) throw new BadRequestException('Kuota promo sudah habis.');
-      if (promo.min_order_value && subtotal < promo.min_order_value) throw new BadRequestException(`Minimal belanja untuk promo ini adalah Rp${promo.min_order_value}`);
-
-      discountAmount = promo.discount_type === 'nominal'
-        ? promo.discount_value
-        : (promo.max_discount ? Math.min(subtotal * (promo.discount_value / 100), promo.max_discount) : subtotal * (promo.discount_value / 100));
+      discountAmount = Number(claimed[0].discount_amount) || 0;
     }
 
     const grandTotal = Math.max(0, subtotal - discountAmount);
-    const invoiceNumber = `INV-${Date.now()}-${crypto.randomInt(100, 999)}`;
+    const invoiceNumber = `INV-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
 
     const { data: orderData, error: orderError } = await supabase
       .from('orders')
@@ -104,9 +97,7 @@ export class OrdersService {
 
     if (clearCartError) this.logger.warn(`Gagal menghapus cart_items untuk user ${userId}`);
 
-    if (promoCode) {
-      await supabase.rpc('increment_promo_usage', { p_promo_code: promoCode.toUpperCase() });
-    }
+    // Promo usage already incremented atomically in claim_promo_if_available
 
     return { success: true, order_id: orderData.id };
   }

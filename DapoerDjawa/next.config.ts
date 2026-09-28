@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
           {
             key: 'Content-Security-Policy',
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' https://app.midtrans.com https://snap-assets.midtrans.com https://app.sandbox.midtrans.com https://snap-assets.sandbox.midtrans.com https://*.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://venfarpomhxvaaimvoqc.supabase.co wss://venfarpomhxvaaimvoqc.supabase.co https://app.midtrans.com https://app.sandbox.midtrans.com https://*.google.com https://static.cloudflareinsights.com; frame-src 'self' https://app.midtrans.com https://app.sandbox.midtrans.com;",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' https://app.midtrans.com https://snap-assets.midtrans.com https://app.sandbox.midtrans.com https://snap-assets.sandbox.midtrans.com https://*.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://venfarpomhxvaaimvoqc.supabase.co wss://venfarpomhxvaaimvoqc.supabase.co https://dapoerdjawa.onrender.com https://app.midtrans.com https://app.sandbox.midtrans.com https://*.google.com https://static.cloudflareinsights.com; frame-src 'self' https://app.midtrans.com https://app.sandbox.midtrans.com;",
           },
           {
             key: 'X-Content-Type-Options',

@@ -4,3 +4,9 @@ Penting/
 *.env.*
 !*.env.example
 
+# Security reports & migrations (keep local only)
+PENTEST_REPORT*.md
+SECURITY_AUDIT_REPORT*.md
+pentest_*.md
+backend/supabase_migration_*.sql
+

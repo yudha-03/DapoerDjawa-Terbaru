@@ -113,6 +113,56 @@ export class AdminService {
     };
   }
 
+  async updateAdminName(userId: string, name: string) {
+    const { data, error } = await this.supabaseService.adminClient
+      .from('users')
+      .update({ nama_user: name })
+      .eq('id_user', userId)
+      .eq('role', 'admin')
+      .select(ADMIN_FIELDS)
+      .single();
+    if (error) {
+      this.logger.error('Failed to update admin name:', error.message);
+      throw new ConflictException('Gagal memperbarui nama admin');
+    }
+    return { success: true, data };
+  }
+
+  async getAllOrders() {
+    const { data, error } = await this.supabaseService.adminClient
+      .from('orders')
+      .select(`
+        *,
+        order_items (
+          id,
+          qty,
+          price,
+          product_name,
+          ukuran,
+          produk_varian (
+            img
+          )
+        )
+      `)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return { data: data ?? [] };
+  }
+
+  async updateOrderStatus(orderId: string, status: string) {
+    const { data, error } = await this.supabaseService.adminClient
+      .from('orders')
+      .update({ status })
+      .eq('id', orderId)
+      .select('id, status')
+      .single();
+    if (error) {
+      this.logger.error('Failed to update order status:', error.message);
+      throw new ConflictException('Gagal mengubah status pesanan');
+    }
+    return { success: true, order: data };
+  }
+
   async changeUserRole(userId: string, newRole: string, callingUserId: string) {
     if (userId === callingUserId) {
       throw new ConflictException('Tidak dapat mengubah role sendiri.');

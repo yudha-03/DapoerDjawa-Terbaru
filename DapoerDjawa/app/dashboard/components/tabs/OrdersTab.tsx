@@ -68,26 +68,17 @@ export default function OrdersTab() {
   useEffect(() => {
     const fetchOrders = async () => {
       setIsLoading(true);
-      const { data, error } = await supabase
-        .from('orders')
-        .select(`
-          *,
-          order_items (
-            id,
-            qty,
-            price,
-            product_name,
-            ukuran,
-            produk_varian (
-              img
-            )
-          )
-        `)
-        .order('created_at', { ascending: false });
-
-      if (!error && data) {
-        setOrders(data as Order[]);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/orders`, {
+          headers: { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+        });
+        if (!res.ok) throw new Error('Gagal memuat pesanan');
+        const result = await res.json();
+        setOrders((result.data ?? []) as Order[]);
         setCurrentPage(1);
+      } catch {
+        setOrders([]);
       }
       setIsLoading(false);
     };
@@ -169,11 +160,13 @@ export default function OrdersTab() {
         (item.status || '').toLowerCase() === 'delivered'
       );
       if (isDelivered && selectedOrder.status.toLowerCase() !== 'delivered') {
-        const { error } = await supabase
-          .from('orders')
-          .update({ status: 'delivered' })
-          .eq('id', selectedOrder.id);
-        if (!error) {
+        const { data: { session: statusSession } } = await supabase.auth.getSession();
+        const statusRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/orders/${selectedOrder.id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', ...(statusSession?.access_token ? { Authorization: `Bearer ${statusSession.access_token}` } : {}) },
+          body: JSON.stringify({ status: 'delivered' }),
+        });
+        if (statusRes.ok) {
           toast.add({ type: 'success', title: 'Yeay! Paket ini terdeteksi sudah sampai (Delivered).' });
           setSelectedOrder((prev) => prev ? { ...prev, status: 'delivered' } : null);
           setOrders((prev) =>

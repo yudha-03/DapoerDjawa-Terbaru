@@ -33,6 +33,11 @@ export class AdminController {
     );
   }
 
+  @Patch(':id/name')
+  async updateName(@Param('id') userId: string, @Body('nama_user') namaUser: string) {
+    return this.adminService.updateAdminName(userId, namaUser);
+  }
+
   @Patch(':id/role')
   async changeRole(@Param('id') userId: string, @Body('role') role: string, @CurrentUser() user: any) {
     return this.adminService.changeUserRole(userId, role, user.id);

@@ -127,7 +127,11 @@ export default function SettingsTab() {
 
   const fetchData = useCallback(async () => {
     try {
-      const [resBanners, resPromos, resAdmins, resProducts] = await Promise.all([
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+
+      const [resBanners, resPromos, resAdminsRaw, resProducts] = await Promise.all([
         supabase
           .from('hero_banners')
           .select('*')
@@ -136,11 +140,9 @@ export default function SettingsTab() {
           .from('promo_codes')
           .select('*')
           .order('created_at', { ascending: false }),
-        supabase
-          .from('users')
-          .select('id_user, nama_user, email, role, no_hp, alamat, created_at')
-          .eq('role', 'admin')
-          .order('created_at', { ascending: false }),
+        fetch(`${apiUrl}/admin/users`, {
+          headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        }),
         supabase
           .from('produk')
           .select('id, nama_produk')
@@ -148,7 +150,10 @@ export default function SettingsTab() {
       ]);
       if (resBanners.data) setBanners(resBanners.data);
       if (resPromos.data) setPromos(resPromos.data);
-      if (resAdmins.data) setAdmins(resAdmins.data);
+      if (resAdminsRaw.ok) {
+        const adminsJson = await resAdminsRaw.json();
+        if (adminsJson.data) setAdmins(adminsJson.data);
+      }
       if (resProducts.data) setProductList(resProducts.data);
     } finally {
       setLoading(false);
@@ -371,12 +376,20 @@ export default function SettingsTab() {
     if (editingItem && 'id_user' in editingItem && editingItem.id_user) {
       try {
         setSavingAdmin(true);
-        const { error } = await supabase
-          .from('users')
-          .update({ nama_user: namaUser })
-          .eq('id_user', editingItem.id_user);
-        if (error) {
-          toast.add({ type: 'error', title: `Gagal memperbarui admin: ${error.message}` });
+        const { data: { session } } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+        const res = await fetch(`${apiUrl}/admin/users/${editingItem.id_user}/name`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ nama_user: namaUser }),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          toast.add({ type: 'error', title: `Gagal memperbarui admin: ${err.message || res.status}` });
           return;
         }
         toast.add({ type: 'success', title: 'Data admin berhasil diperbarui.' });

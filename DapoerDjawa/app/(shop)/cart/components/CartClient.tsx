@@ -1,18 +1,19 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
-import { toast } from "@/components/ui/toast";
-import { History, X } from "lucide-react";
-import HeroCarousel, { Banner } from "@/components/home/HeroCarousel";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import CartList, { CartItem } from "./CartList";
-import CartSummary from "./CartSummary";
-import CartBundlingSuggestion from "./CartBundlingSuggestion";
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { History, X } from 'lucide-react';
+
+import { supabase } from '@/lib/supabase';
+import { toast } from '@/components/ui/toast';
+import HeroCarousel, { Banner } from '@/components/home/HeroCarousel';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import CartBundlingSuggestion from './CartBundlingSuggestion';
+import CartList, { CartItem } from './CartList';
+import CartSummary from './CartSummary';
 
 type CartDatabaseItem = {
   id: string;
@@ -27,7 +28,6 @@ export default function CartClient() {
   const [userId, setUserId] = useState<string | null>(null);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
 
-  // Gunakan listener session agar state user tersinkronisasi realtime
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUserId(session?.user?.id || null);
@@ -43,23 +43,23 @@ export default function CartClient() {
   }, []);
 
   const { data: cartItems = [], isLoading: isCartLoading } = useQuery<CartItem[]>({
-    queryKey: ["cart", userId],
+    queryKey: ['cart', userId],
     queryFn: async () => {
       if (!userId) return [];
       const { data, error } = await supabase
-        .from("cart_items")
+        .from('cart_items')
         .select(`id, qty, variant_id, produk_varian (price, ukuran, img, foto_2, produk (nama_produk, deskripsi))`)
-        .eq("user_id", userId);
+        .eq('user_id', userId);
 
       if (error) throw error;
       return ((data as unknown as CartDatabaseItem[]) ?? []).map((item) => {
         const variant = item.produk_varian;
         return {
           id: item.id,
-          variant_id: item.variant_id ?? "",
-          name: variant?.produk?.nama_produk ?? "Produk",
-          ukuran: variant?.ukuran ?? "Reguler",
-          img: variant?.img || "/placeholder.jpg",
+          variant_id: item.variant_id ?? '',
+          name: variant?.produk?.nama_produk ?? 'Produk',
+          ukuran: variant?.ukuran ?? 'Reguler',
+          img: variant?.img || '/placeholder.jpg',
           price: Number(variant?.price ?? 0),
           qty: Number(item.qty ?? 1),
         };
@@ -69,99 +69,90 @@ export default function CartClient() {
   });
 
   const { data: bannersData = [], isLoading: isBannerLoading } = useQuery<Banner[]>({
-    queryKey: ["hero-banners"],
+    queryKey: ['hero-banners'],
     queryFn: async () => {
-      const { data, error } = await supabase.from("hero_banners").select("id, image_url, title, link_url, is_active, sort_order, created_at").eq("is_active", true).order("sort_order", { ascending: true });
-      if (error) return toast.add({ type: "error", title: "Gagal Memuat Banner", description: "Banner promosi gagal dimuat." }), [];
-      return data.map((item) => ({ id: item.id, img: item.image_url, alt: item.title || "Promo", link: item.link_url || "#" }));
+      const { data, error } = await supabase.from('hero_banners').select('id, image_url, title, link_url, is_active, sort_order, created_at').eq('is_active', true).order('sort_order', { ascending: true });
+      if (error) return toast.add({ type: 'error', title: 'Gagal Memuat Banner', description: 'Banner promosi gagal dimuat.' }), [];
+      return data.map((item) => ({ id: item.id, img: item.image_url, alt: item.title || 'Promo', link: item.link_url || '#' }));
     },
-    staleTime: 300000, // 5 menit
+    staleTime: 300000,
   });
 
   const updateQtyMutation = useMutation({
     mutationFn: async ({ id, delta }: { id: string; delta: number }) => {
       const item = cartItems.find((c) => c.id === id);
       if (!item || item.qty + delta < 1) return;
-      const { error } = await supabase.from("cart_items").update({ qty: item.qty + delta }).eq("id", id).eq("user_id", userId);
+      const { error } = await supabase.from('cart_items').update({ qty: item.qty + delta }).eq('id', id).eq('user_id', userId);
       if (error) throw error;
     },
     onMutate: async ({ id, delta }) => {
-      await queryClient.cancelQueries({ queryKey: ["cart", userId] });
-      const previousCart = queryClient.getQueryData<CartItem[]>(["cart", userId]);
-      queryClient.setQueryData<CartItem[]>(["cart", userId], (old = []) => 
+      await queryClient.cancelQueries({ queryKey: ['cart', userId] });
+      const previousCart = queryClient.getQueryData<CartItem[]>(['cart', userId]);
+      queryClient.setQueryData<CartItem[]>(['cart', userId], (old = []) =>
         old.map((item) => item.id === id ? { ...item, qty: Math.max(1, item.qty + delta) } : item)
       );
       return { previousCart };
     },
     onError: (_, __, context) => {
-      if (context?.previousCart) queryClient.setQueryData(["cart", userId], context.previousCart);
-      toast.add({ type: "error", title: "Gagal Mengubah Jumlah", description: "Pastikan koneksi internet stabil." });
+      if (context?.previousCart) queryClient.setQueryData(['cart', userId], context.previousCart);
+      toast.add({ type: 'error', title: 'Gagal Mengubah Jumlah', description: 'Pastikan koneksi internet stabil.' });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["cart", userId] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['cart', userId] }),
   });
 
   const removeItemMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("cart_items").delete().eq("id", id).eq("user_id", userId);
+      const { error } = await supabase.from('cart_items').delete().eq('id', id).eq('user_id', userId);
       if (error) throw error;
     },
-    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ["cart", userId] }), toast.add({ type: "success", title: "Produk Dihapus" })),
-    onError: () => toast.add({ type: "error", title: "Gagal Menghapus Produk" }),
+    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ['cart', userId] }), toast.add({ type: 'success', title: 'Produk Dihapus' })),
+    onError: () => toast.add({ type: 'error', title: 'Gagal Menghapus Produk' }),
   });
 
   const clearCartMutation = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("cart_items").delete().eq("user_id", userId);
+      const { error } = await supabase.from('cart_items').delete().eq('user_id', userId);
       if (error) throw error;
     },
-    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ["cart", userId] }), toast.add({ type: "success", title: "Keranjang Dikosongkan" })),
+    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ['cart', userId] }), toast.add({ type: 'success', title: 'Keranjang Dikosongkan' })),
   });
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.qty, 0);
-
-  // Nama produk unik di cart — untuk rekomendasi bundling FP-Growth
   const cartProductNames = Array.from(new Set(cartItems.map((item) => item.name)));
 
   const checkoutMutation = useMutation({
     mutationFn: async ({ discountAmount, promoCode }: { discountAmount: number; promoCode: string | null }) => {
-      if (!userId) throw new Error("User belum login.");
-
+      if (!userId) throw new Error('User belum login.');
       const sessionData = await supabase.auth.getSession();
       const token = sessionData.data.session?.access_token;
-      
-      if (!token) throw new Error("Akses tidak sah. Silakan login kembali.");
+      if (!token) throw new Error('Akses tidak sah. Silakan login kembali.');
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/orders/checkout`, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          promoCode: promoCode || undefined,
-        }),
+        body: JSON.stringify({ promoCode: promoCode || undefined }),
       });
 
       const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.message || "Gagal membuat pesanan");
-      }
-
+      if (!response.ok) throw new Error(result.message || 'Gagal membuat pesanan');
       return result.order_id;
     },
     onSuccess: (newOrderId) => {
-      queryClient.invalidateQueries({ queryKey: ["cart", userId] });
-      toast.add({ type: "success", title: "Pesanan Disiapkan", description: "Mengarahkan ke pembayaran..." });
+      queryClient.invalidateQueries({ queryKey: ['cart', userId] });
+      toast.add({ type: 'success', title: 'Pesanan Disiapkan', description: 'Mengarahkan ke pembayaran...' });
       router.push(`/checkout?order_id=${newOrderId}`);
     },
-    onError: () => toast.add({ type: "error", title: "Gagal Memproses Checkout" }),
+    onError: () => toast.add({ type: 'error', title: 'Gagal Memproses Checkout' }),
   });
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 10 }} 
-      animate={{ opacity: 1, y: 0 }} 
-      transition={{ duration: 0.4 }} 
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
       className="mx-auto w-full max-w-7xl px-4 py-6 md:py-12 sm:px-6 lg:px-8"
     >
       <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
@@ -170,12 +161,12 @@ export default function CartClient() {
           <p className="mt-1 text-gray-500">Anda memiliki <span className="font-semibold text-gray-700">{cartItems.length}</span> produk</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-          <Button variant="outline" onClick={() => router.push("/orders")} className="flex-1 sm:flex-none gap-2 rounded-2xl shadow-sm">
+          <Button variant="outline" onClick={() => router.push('/orders')} className="flex-1 sm:flex-none gap-2 rounded-2xl shadow-sm">
             <History className="h-4 w-4" /> Riwayat Belanja
           </Button>
           {cartItems.length > 0 && (
             <Button variant="outline" onClick={() => clearCartMutation.mutate()} disabled={clearCartMutation.isPending} className="flex-1 sm:flex-none gap-2 rounded-2xl text-gray-500 shadow-sm hover:border-red-500 hover:text-red-600">
-              <X className="h-4 w-4" /> {clearCartMutation.isPending ? "Menghapus..." : "Kosongkan Keranjang"}
+              <X className="h-4 w-4" /> {clearCartMutation.isPending ? 'Menghapus...' : 'Kosongkan Keranjang'}
             </Button>
           )}
         </div>
@@ -203,7 +194,7 @@ export default function CartClient() {
             <DialogDescription>Silakan login terlebih dahulu untuk melihat keranjang belanja Anda.</DialogDescription>
           </DialogHeader>
           <DialogFooter className="sm:justify-start">
-            <Button type="button" onClick={() => router.push("/login")} className="w-full">Menuju Halaman Login</Button>
+            <Button type="button" onClick={() => router.push('/login')} className="w-full">Menuju Halaman Login</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

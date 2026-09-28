@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Patch, Param, Body, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthGuard } from '../../common/guards/auth.guard';
 import { AdminService } from './admin.service';
 import { InviteAdminDto } from './dto/invite-admin.dto';
-import { AuthGuard } from '../../common/guards/auth.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
 
 @Controller('admin/users')
 @UseGuards(AuthGuard)
@@ -22,13 +23,13 @@ export class AdminController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async inviteAdmin(@Body() dto: InviteAdminDto) {
-    const email = dto.email.trim().toLowerCase();
-    const namaUser = (dto.nama_user || dto.name || '').trim();
-    const noHp = dto.no_hp ? dto.no_hp.trim() : null;
-    const alamat = dto.alamat ? dto.alamat.trim() : null;
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
-
-    return this.adminService.inviteAdmin(email, namaUser, noHp, alamat, frontendUrl);
+    return this.adminService.inviteAdmin(
+      dto.email.trim().toLowerCase(),
+      (dto.nama_user || dto.name || '').trim(),
+      dto.no_hp?.trim() ?? null,
+      dto.alamat?.trim() ?? null,
+      this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
+    );
   }
 
   @Patch(':id/role')
@@ -36,4 +37,3 @@ export class AdminController {
     return this.adminService.changeUserRole(userId, role);
   }
 }
-

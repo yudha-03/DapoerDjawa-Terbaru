@@ -1,19 +1,16 @@
-import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+
 import { SupabaseService } from '../../config/supabase.config';
 
 @Injectable()
 export class SettingsService {
-  private readonly logger = new Logger(SettingsService.name);
-
   constructor(private supabaseService: SupabaseService) {}
 
-  // Hero Banners
   async getBanners() {
     const { data, error } = await this.supabaseService.adminClient
       .from('hero_banners')
       .select('*')
       .order('sort_order', { ascending: true });
-    
     if (error) throw new BadRequestException(error.message);
     return data;
   }
@@ -24,7 +21,6 @@ export class SettingsService {
       .insert([payload])
       .select()
       .single();
-    
     if (error) throw new BadRequestException(error.message);
     return data;
   }
@@ -36,7 +32,6 @@ export class SettingsService {
       .eq('id', id)
       .select()
       .single();
-    
     if (error) throw new BadRequestException(error.message);
     return data;
   }
@@ -46,18 +41,15 @@ export class SettingsService {
       .from('hero_banners')
       .delete()
       .eq('id', id);
-    
     if (error) throw new BadRequestException(error.message);
     return { success: true };
   }
 
-  // Promo Codes
   async getPromos() {
     const { data, error } = await this.supabaseService.adminClient
       .from('promo_codes')
       .select('*')
       .order('created_at', { ascending: false });
-    
     if (error) throw new BadRequestException(error.message);
     return data;
   }
@@ -68,7 +60,6 @@ export class SettingsService {
       .insert([payload])
       .select()
       .single();
-    
     if (error) throw new BadRequestException(error.message);
     return data;
   }
@@ -80,7 +71,6 @@ export class SettingsService {
       .eq('id', id)
       .select()
       .single();
-    
     if (error) throw new BadRequestException(error.message);
     return data;
   }
@@ -90,9 +80,7 @@ export class SettingsService {
       .from('promo_codes')
       .delete()
       .eq('id', id);
-    
     if (error) throw new BadRequestException(error.message);
     return { success: true };
   }
 }
-

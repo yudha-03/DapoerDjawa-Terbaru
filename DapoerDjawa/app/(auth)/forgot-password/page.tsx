@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
-import ForgotPassForm from "@/app/(auth)/forgot-password/components/ForgotPassForm";
-import { Footer } from "@/components/layout/Navbar";
-import { STORE_NAME } from "@/lib/store-defaults";
+import type { Metadata } from 'next';
+
+import ForgotPassForm from '@/app/(auth)/forgot-password/components/ForgotPassForm';
+import { Footer } from '@/components/layout/Navbar';
+import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
   title: `Reset Password | ${STORE_NAME}`,

@@ -1,9 +1,10 @@
-"use client";
+'use client';
 
-import React from "react";
-import Link from "next/link";
-import { Star, CheckCircle, User, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React from 'react';
+import Link from 'next/link';
+import { CheckCircle, Loader2, Star, User } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
 
 export interface ProductVariant { id: string; ukuran: string; }
 export interface ProductDisplay { id: string; variants: ProductVariant[]; }
@@ -40,13 +41,11 @@ export default function ReviewSection({
   isSubmittingReview, handleSubmitReview, setConfirmDeleteId,
   replyingTo, setReplyingTo, replyText, setReplyText, handleSubmitReply, isSubmittingReply
 }: ReviewSectionProps) {
-  
   return (
     <div className="mb-12 md:mb-20">
       <h2 className="mb-6 md:mb-8 text-xl md:text-2xl font-bold text-[#111111]">Ulasan Pelanggan</h2>
 
       <div className="flex flex-col lg:flex-row gap-8 md:gap-12">
-        {/* FORM TAMBAH ULASAN */}
         <div className="w-full lg:w-1/3 bg-gray-50 p-5 md:p-8 rounded-2xl md:rounded-[2rem] h-fit border border-gray-100">
           <h3 className="font-bold text-base md:text-lg mb-4 md:mb-6 text-black">Tulis Ulasan Anda</h3>
 
@@ -76,7 +75,7 @@ export default function ReviewSection({
                     <label className="block text-xs md:text-sm font-semibold text-gray-700 mb-2">Penilaian</label>
                     <div className="flex gap-2">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <button key={star} type="button" onClick={() => setNewRating(star)} className={`transition-colors ${star <= newRating ? "text-[#FACC15]" : "text-gray-200 hover:text-gray-300"}`}>
+                        <button key={star} type="button" onClick={() => setNewRating(star)} className={`transition-colors ${star <= newRating ? 'text-[#FACC15]' : 'text-gray-200 hover:text-gray-300'}`}>
                           <Star className="w-6 h-6 md:w-8 md:h-8 fill-current" />
                         </button>
                       ))}
@@ -96,7 +95,7 @@ export default function ReviewSection({
                   </div>
 
                   <Button type="submit" disabled={isSubmittingReview || !reviewVariantId} className="w-full bg-[#111111] text-white h-12 md:h-14 rounded-xl font-bold hover:bg-black disabled:bg-gray-300 text-sm">
-                    {isSubmittingReview ? <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" /> : "Kirim Ulasan"}
+                    {isSubmittingReview ? <Loader2 className="w-4 h-4 md:w-5 md:h-5 animate-spin" /> : 'Kirim Ulasan'}
                   </Button>
                 </form>
               )}
@@ -112,7 +111,6 @@ export default function ReviewSection({
           )}
         </div>
 
-        {/* DAFTAR ULASAN */}
         <div className="w-full lg:w-2/3 flex flex-col gap-4 md:gap-6 max-h-125 md:max-h-150 overflow-y-auto pr-2 md:pr-4 custom-scrollbar">
           {reviews.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 md:py-20 text-center bg-gray-50 rounded-2xl md:rounded-[2rem] border border-gray-100">
@@ -135,12 +133,12 @@ export default function ReviewSection({
                       <div>
                         <p className="font-bold text-gray-900 text-xs md:text-sm">{rev.user_name}</p>
                         <p className="text-[10px] md:text-xs text-gray-400 mt-0.5">
-                          {new Date(rev.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
+                          {new Date(rev.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                         </p>
                       </div>
                       <div className="flex text-[#FACC15]">
                         {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`w-3 h-3 md:w-4 md:h-4 ${i < rev.rating ? "fill-current" : "text-gray-200"}`} />
+                          <Star key={i} className={`w-3 h-3 md:w-4 md:h-4 ${i < rev.rating ? 'fill-current' : 'text-gray-200'}`} />
                         ))}
                       </div>
                     </div>
@@ -161,12 +159,12 @@ export default function ReviewSection({
                           type="button"
                           disabled={isSubmittingReply}
                           onClick={() => {
-                            if (isReplying) { setReplyingTo(null); setReplyText(""); return; }
-                            setReplyingTo(rev.id); setReplyText(rev.reply || "");
+                            if (isReplying) { setReplyingTo(null); setReplyText(''); return; }
+                            setReplyingTo(rev.id); setReplyText(rev.reply || '');
                           }}
                           className="text-[10px] md:text-xs font-semibold text-blue-600 hover:text-blue-800 transition disabled:opacity-50"
                         >
-                          {isReplying ? "Tutup" : rev.reply ? "Edit Balasan" : "Balas"}
+                          {isReplying ? 'Tutup' : rev.reply ? 'Edit Balasan' : 'Balas'}
                         </button>
                       </div>
                     )}
@@ -183,9 +181,9 @@ export default function ReviewSection({
                           placeholder="Tulis balasan admin..."
                         />
                         <div className="mt-2 md:mt-3 flex justify-end gap-2">
-                          <Button type="button" disabled={isSubmittingReply} onClick={() => { setReplyingTo(null); setReplyText(""); }} className="h-8 md:h-10 text-xs md:text-sm rounded-lg md:rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-100">Batal</Button>
+                          <Button type="button" disabled={isSubmittingReply} onClick={() => { setReplyingTo(null); setReplyText(''); }} className="h-8 md:h-10 text-xs md:text-sm rounded-lg md:rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-100">Batal</Button>
                           <Button type="button" disabled={isSubmittingReply || !replyText.trim()} onClick={() => handleSubmitReply(rev.id)} className="h-8 md:h-10 text-xs md:text-sm rounded-lg md:rounded-xl bg-blue-600 text-white hover:bg-blue-700 min-w-20 md:min-w-25">
-                            {isSubmittingReply ? <Loader2 className="w-3 h-3 md:w-4 md:h-4 animate-spin mr-1 md:mr-2" /> : rev.reply ? "Simpan" : "Kirim"}
+                            {isSubmittingReply ? <Loader2 className="w-3 h-3 md:w-4 md:h-4 animate-spin mr-1 md:mr-2" /> : rev.reply ? 'Simpan' : 'Kirim'}
                           </Button>
                         </div>
                       </div>

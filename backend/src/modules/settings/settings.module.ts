@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
+
+import { SupabaseModule } from '../../config/supabase.config';
 import { SettingsController } from './settings.controller';
 import { SettingsService } from './settings.service';
-import { SupabaseModule } from '../../config/supabase.config';
 
 @Module({
   imports: [SupabaseModule],
@@ -9,4 +10,3 @@ import { SupabaseModule } from '../../config/supabase.config';
   providers: [SettingsService],
 })
 export class SettingsModule {}
-

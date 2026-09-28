@@ -1,10 +1,8 @@
-import { MetadataRoute } from 'next'
-import { supabase } from '@/lib/supabase'
+import { MetadataRoute } from 'next';
+import { supabase } from '@/lib/supabase';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://dapoerdjawa.com'
-
-  // Halaman statis
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://dapoerdjawa.com';
   const staticPages = [
     {
       url: baseUrl,
@@ -24,18 +22,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.5,
     },
-  ]
-
-  // Halaman dinamis (Produk)
-  const { data: products } = await supabase.from('produk').select('id, created_at')
-  
+  ];
+  const { data: products } = await supabase.from('produk').select('id, created_at');
   const productPages = (products || []).map((product) => ({
     url: `${baseUrl}/product/${product.id}`,
     lastModified: new Date(product.created_at || new Date()),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
-  }))
-
-  return [...staticPages, ...productPages]
+  }));
+  return [...staticPages, ...productPages];
 }
-

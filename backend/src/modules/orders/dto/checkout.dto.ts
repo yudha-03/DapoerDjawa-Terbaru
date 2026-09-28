@@ -5,4 +5,3 @@ export class CheckoutDto {
   @IsString()
   promoCode?: string;
 }
-

@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards } from '@nestjs/common';
-import { SettingsService } from './settings.service';
-import { AuthGuard } from '../../common/guards/auth.guard';
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+
 import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthGuard } from '../../common/guards/auth.guard';
+import { SettingsService } from './settings.service';
 
 @Controller('settings')
 @UseGuards(AuthGuard)
@@ -9,7 +10,6 @@ import { Roles } from '../../common/decorators/roles.decorator';
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 
-  // Banners
   @Get('banners')
   getBanners() {
     return this.settingsService.getBanners();
@@ -30,7 +30,6 @@ export class SettingsController {
     return this.settingsService.deleteBanner(id);
   }
 
-  // Promos
   @Get('promos')
   getPromos() {
     return this.settingsService.getPromos();
@@ -51,4 +50,3 @@ export class SettingsController {
     return this.settingsService.deletePromo(id);
   }
 }
-

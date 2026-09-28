@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
+
+import { ShippingModule } from '../shipping/shipping.module';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
-import { ShippingModule } from '../shipping/shipping.module';
 
 @Module({
   imports: [ShippingModule],
@@ -9,4 +10,3 @@ import { ShippingModule } from '../shipping/shipping.module';
   providers: [OrdersService],
 })
 export class OrdersModule {}
-

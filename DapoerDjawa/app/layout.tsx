@@ -1,41 +1,40 @@
-import type { Metadata } from "next";
-import { Inter, Geist } from "next/font/google";
-import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
+import type { Metadata } from 'next';
+import { Geist, Inter } from 'next/font/google';
+import './globals.css';
 
-import { cn } from "@/lib/utils";
-import { Toaster } from "@/components/ui/toast";
-import QueryProvider from "@/components/providers/QueryProvider";
-import BackToTop from "@/components/layout/BackToTop";
-import { STORE_NAME, STORE_DESCRIPTION, STORE_DOMAIN } from "@/lib/store-defaults";
+import BackToTop from '@/components/layout/BackToTop';
+import Navbar from '@/components/layout/Navbar';
+import QueryProvider from '@/components/providers/QueryProvider';
+import { Toaster } from '@/components/ui/toast';
+import { STORE_DESCRIPTION, STORE_DOMAIN, STORE_NAME } from '@/lib/store-defaults';
+import { cn } from '@/lib/utils';
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
-const inter = Inter({ subsets: ["latin"] });
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
+const inter = Inter({ subsets: ['latin'] });
 
-// Base fallback metadata. Template dihapus agar SEO bisa manual per halaman.
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NODE_ENV === "production" ? STORE_DOMAIN : "http://localhost:3000"
+    process.env.NODE_ENV === 'production' ? STORE_DOMAIN : 'http://localhost:3000'
   ),
   title: STORE_NAME,
   description: STORE_DESCRIPTION,
-  keywords: [STORE_NAME, "toko kue", "kue kering", "cookies"],
+  keywords: [STORE_NAME, 'toko kue', 'kue kering', 'cookies'],
   robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html 
-      lang="en" 
-      suppressHydrationWarning 
-      className={cn("font-sans", geist.variable)} 
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn('font-sans', geist.variable)}
     >
       <body className={`${inter.className} font-normal text-gray-800 antialiased overflow-y-scroll`} suppressHydrationWarning>
         <QueryProvider>
-          <Navbar /> 
+          <Navbar />
           {children}
           <BackToTop />
-          <Toaster /> 
+          <Toaster />
         </QueryProvider>
       </body>
     </html>

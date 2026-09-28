@@ -1,11 +1,12 @@
-import { Controller, Post, Get, Body, UseGuards, HttpCode, HttpStatus, Headers, ForbiddenException } from '@nestjs/common';
-import { SkipThrottle } from '@nestjs/throttler';
+import { Body, Controller, ForbiddenException, Get, Headers, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { SkipThrottle } from '@nestjs/throttler';
+
+import { Roles } from '../../common/decorators/roles.decorator';
+import { AuthGuard } from '../../common/guards/auth.guard';
 import { BiteshipService } from './biteship.service';
 import { CreateBiteshipOrderDto } from './dto/create-order.dto';
 import { TrackingDto } from './dto/tracking.dto';
-import { AuthGuard } from '../../common/guards/auth.guard';
-import { Roles } from '../../common/decorators/roles.decorator';
 
 @Controller('biteship')
 export class BiteshipController {
@@ -35,10 +36,8 @@ export class BiteshipController {
     @Headers('x-biteship-signature') signature?: string,
   ) {
     const webhookSecret = this.configService.get<string>('BITESHIP_WEBHOOK_SECRET');
-    if (webhookSecret) {
-      if (!signature || signature !== webhookSecret) {
-        throw new ForbiddenException('Webhook signature tidak valid');
-      }
+    if (webhookSecret && (!signature || signature !== webhookSecret)) {
+      throw new ForbiddenException('Webhook signature tidak valid');
     }
     return this.biteshipService.handleWebhook(body);
   }

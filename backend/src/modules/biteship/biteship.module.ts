@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { BiteshipController } from './biteship.controller';
 import { BiteshipService } from './biteship.service';
 
@@ -7,4 +8,3 @@ import { BiteshipService } from './biteship.service';
   providers: [BiteshipService],
 })
 export class BiteshipModule {}
-

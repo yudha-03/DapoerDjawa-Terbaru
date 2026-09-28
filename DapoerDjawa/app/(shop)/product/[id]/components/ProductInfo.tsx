@@ -1,8 +1,8 @@
-import React from "react";
-import { Minus, Plus, Star, Loader2, ShoppingCart } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import Image from "next/image";
+import Image from 'next/image';
+import { Loader2, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+import { Button } from '@/components/ui/button';
 
 export interface ProductVariant { id: string; ukuran: string; price: number; stok: number; img: string | null; foto_2?: string | null; }
 export interface ProductDisplay { id: string; nama_produk: string; deskripsi: string; foto_2: string | null; variants: ProductVariant[]; }
@@ -26,37 +26,37 @@ export default function ProductInfo({
 }: ProductInfoProps) {
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 mb-12 md:mb-20 items-start">
-      <motion.div 
+      <motion.div
         className="w-full lg:w-1/2"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
       >
         <div className="relative w-full aspect-square overflow-hidden rounded-2xl md:rounded-[2rem] bg-[#F5F5F5] shadow-sm group">
-          <Image 
-            src={product.foto_2 || selectedVariant?.foto_2 || "/placeholder.png"} 
-            alt={product.nama_produk} 
-            fill 
+          <Image
+            src={product.foto_2 || selectedVariant?.foto_2 || '/placeholder.png'}
+            alt={product.nama_produk}
+            fill
             priority
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" 
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         </div>
       </motion.div>
 
-      <motion.div 
+      <motion.div
         className="w-full lg:w-1/2 flex flex-col justify-start lg:pt-4"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
+        transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
       >
         <h1 className="mb-2 md:mb-3 text-3xl md:text-5xl font-extrabold text-[#111111] tracking-tight">{product.nama_produk}</h1>
-        <p className="mb-4 md:mb-6 text-2xl md:text-3xl font-bold text-[#111111]">Rp{selectedVariant?.price.toLocaleString("id-ID") || 0}</p>
+        <p className="mb-4 md:mb-6 text-2xl md:text-3xl font-bold text-[#111111]">Rp{selectedVariant?.price.toLocaleString('id-ID') || 0}</p>
 
         <div className="mb-6 md:mb-8 flex items-center gap-3">
           <div className="flex text-[#FACC15]">
             {[1, 2, 3, 4, 5].map((star) => (
-              <Star key={star} className={`h-4 w-4 md:h-5 md:w-5 ${star <= Math.round(Number(averageRating)) ? "fill-current" : "text-gray-200"}`} />
+              <Star key={star} className={`h-4 w-4 md:h-5 md:w-5 ${star <= Math.round(Number(averageRating)) ? 'fill-current' : 'text-gray-200'}`} />
             ))}
           </div>
           <span className="text-xs md:text-sm font-medium text-[#666666]">{averageRating}/5 ({reviewCount} Ulasan)</span>
@@ -68,10 +68,10 @@ export default function ProductInfo({
             {product.variants.map((v) => (
               <Button
                 key={v.id}
-                variant={selectedVariant?.id === v.id ? "default" : "outline"}
+                variant={selectedVariant?.id === v.id ? 'default' : 'outline'}
                 onClick={() => { setSelectedVariant(v); setReviewVariantId(v.id); }}
                 className={`px-4 py-3 md:px-6 md:py-6 rounded-xl md:rounded-2xl font-bold transition-all text-xs md:text-sm border-2 ${
-                  selectedVariant?.id === v.id ? "bg-[#111111] border-[#111111] text-white hover:bg-black" : "bg-white text-gray-600 border-gray-200 hover:border-gray-900 hover:text-gray-900"
+                  selectedVariant?.id === v.id ? 'bg-[#111111] border-[#111111] text-white hover:bg-black' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-900 hover:text-gray-900'
                 }`}
               >
                 {v.ukuran}

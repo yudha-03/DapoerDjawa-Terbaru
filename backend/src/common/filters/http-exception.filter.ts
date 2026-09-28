@@ -1,7 +1,7 @@
 import {
-  ExceptionFilter,
-  Catch,
   ArgumentsHost,
+  Catch,
+  ExceptionFilter,
   HttpException,
   HttpStatus,
   Logger,
@@ -13,30 +13,22 @@ export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
-    const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
-
-    let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Terjadi kesalahan pada server';
-
-    if (exception instanceof HttpException) {
-      status = exception.getStatus();
-      const exceptionResponse = exception.getResponse();
-      
-      // Untuk error 500, hindari membocorkan detail internal
-      if (status === HttpStatus.INTERNAL_SERVER_ERROR) {
-        message = 'Terjadi kesalahan pada server';
-      } else {
-        message = typeof exceptionResponse === 'string'
-          ? exceptionResponse
-          : (exceptionResponse as Record<string, unknown>).message as string || message;
+    const response = host.switchToHttp().getResponse<Response>();
+    const fallback = 'Terjadi kesalahan pada server';
+    if (!(exception instanceof HttpException)) {
+      if (exception instanceof Error) {
+        this.logger.error(exception.message, exception.stack);
       }
-    } else if (exception instanceof Error) {
-      this.logger.error(exception.message, exception.stack);
-      // Untuk unhandled error, tetap gunakan message generik "Terjadi kesalahan pada server"
+      return response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ error: fallback });
     }
-
+    const status = exception.getStatus();
+    if (status === HttpStatus.INTERNAL_SERVER_ERROR) {
+      return response.status(status).json({ error: fallback });
+    }
+    const res = exception.getResponse();
+    const message = typeof res === 'string'
+      ? res
+      : (res as Record<string, unknown>).message as string || fallback;
     response.status(status).json({ error: message });
   }
 }
-

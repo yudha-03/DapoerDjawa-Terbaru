@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
-import ReturnPolicy from "./components/ReturnPolicy";
-import { STORE_NAME } from "@/lib/store-defaults";
+import type { Metadata } from 'next';
+
+import { STORE_NAME } from '@/lib/store-defaults';
+import ReturnPolicy from './components/ReturnPolicy';
 
 export const metadata: Metadata = {
   title: `Kebijakan Pengembalian | ${STORE_NAME}`,

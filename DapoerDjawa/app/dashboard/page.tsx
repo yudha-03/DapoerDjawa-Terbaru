@@ -1,5 +1,5 @@
-import DashboardClient from "@/app/dashboard/components/DashboardClient";
-import { STORE_NAME } from "@/lib/store-defaults";
+import DashboardClient from '@/app/dashboard/components/DashboardClient';
+import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata = {
   title: `Dashboard | ${STORE_NAME}`,
@@ -8,8 +8,6 @@ export const metadata = {
 
 async function fetchDashboardStats() {
   try {
-    // Server-side fetch ke backend NestJS — perlu service role key karena tidak ada user session di SSR
-    // Untuk sementara, kirim initial stats kosong dan biarkan client-side fetch
     return {
       success: true,
       totalRevenue: 0,
@@ -40,7 +38,7 @@ export default async function DashboardPage() {
     <main className="w-full bg-gray-50 min-h-screen">
       <DashboardClient
         initialStats={
-          stats as unknown as Parameters<typeof DashboardClient>[0]["initialStats"]
+          stats as unknown as Parameters<typeof DashboardClient>[0]['initialStats']
         }
       />
     </main>

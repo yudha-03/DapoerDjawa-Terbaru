@@ -1,51 +1,49 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import { toast } from "@/components/ui/toast";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+
+import { supabase } from '@/lib/supabase';
+import { toast } from '@/components/ui/toast';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function ForgotPassForm() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanEmail = email.trim();
 
-    // Validasi input di sisi klien sebelum melakukan request ke server
     if (!cleanEmail) {
-      return toast.add({ type: "error", title: "Ups, Perhatian!", description: "Alamat email wajib diisi." });
+      return toast.add({ type: 'error', title: 'Ups, Perhatian!', description: 'Alamat email wajib diisi.' });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      return toast.add({ type: "error", title: "Email Tidak Valid", description: "Silakan masukkan alamat email yang valid." });
+      return toast.add({ type: 'error', title: 'Email Tidak Valid', description: 'Silakan masukkan alamat email yang valid.' });
     }
 
     setIsLoading(true);
 
-    // Mengirimkan email reset menggunakan fungsi bawaan Supabase Auth
-    // URL redirectTo membatasi kemana user diarahkan setelah mengklik link di email
     const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
       redirectTo: `${window.location.origin}/update-password`,
     });
 
     if (error) {
       toast.add({
-        type: "error",
-        title: "Pengiriman Gagal",
-        description: "Gagal mengirimkan link reset password. Silakan coba lagi.",
+        type: 'error',
+        title: 'Pengiriman Gagal',
+        description: 'Gagal mengirimkan link reset password. Silakan coba lagi.',
       });
     } else {
       toast.add({
-        type: "success",
-        title: "Email Terkirim!",
+        type: 'success',
+        title: 'Email Terkirim!',
         description: `Instruksi untuk mengatur ulang password telah dikirim ke ${cleanEmail}.`,
       });
-      setEmail(""); // Kosongkan input hanya jika pengiriman berhasil
+      setEmail('');
     }
 
     setIsLoading(false);
@@ -71,7 +69,7 @@ export default function ForgotPassForm() {
               Sending...
             </>
           ) : (
-            "Send Reset Link"
+            'Send Reset Link'
           )}
         </Button>
       </form>

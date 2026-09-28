@@ -1,7 +1,8 @@
-import { Controller, Post, Get, Body, Query, UseGuards } from '@nestjs/common';
-import { ShippingService } from './shipping.service';
-import { RatesDto } from './dto/rates.dto';
+import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+
 import { AuthGuard } from '../../common/guards/auth.guard';
+import { RatesDto } from './dto/rates.dto';
+import { ShippingService } from './shipping.service';
 
 @Controller('shipping')
 export class ShippingController {
@@ -18,4 +19,3 @@ export class ShippingController {
     return this.shippingService.searchAreas(search?.trim());
   }
 }
-

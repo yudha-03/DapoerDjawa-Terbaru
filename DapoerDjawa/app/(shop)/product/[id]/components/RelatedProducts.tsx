@@ -1,12 +1,11 @@
-import React from "react";
-import Link from "next/link";
-import { ArrowRight, Sparkles, TrendingUp } from "lucide-react";
-import { motion } from "framer-motion";
+import Link from 'next/link';
+import { ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export interface RelatedProduct { id: string; name: string; price: number; image: string; }
 export interface FpGrowthProduct extends RelatedProduct { confidence: number; support: number; }
 
-interface RelatedProductsProps { 
+interface RelatedProductsProps {
   fpGrowthProducts: FpGrowthProduct[];
   fallbackProducts: RelatedProduct[];
   recommendationSource: string;
@@ -20,11 +19,11 @@ const gridVariants = {
 
 const cardVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
+  visible: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 24 } },
 };
 
 function ProductCard({ product, showConfidence }: { product: RelatedProduct | FpGrowthProduct; showConfidence: boolean }) {
-  const confidence = showConfidence && "confidence" in product ? (product as FpGrowthProduct).confidence : 0;
+  const confidence = showConfidence && 'confidence' in product ? (product as FpGrowthProduct).confidence : 0;
 
   return (
     <motion.div variants={cardVariants}>
@@ -41,7 +40,7 @@ function ProductCard({ product, showConfidence }: { product: RelatedProduct | Fp
         </div>
         <div className="flex flex-col p-3 md:p-4">
           <h3 className="mb-1 text-xs md:text-sm font-bold text-gray-800 truncate">{product.name}</h3>
-          <p className="text-sm md:text-base font-bold text-[#111111]">Rp{product.price.toLocaleString("id-ID")}</p>
+          <p className="text-sm md:text-base font-bold text-[#111111]">Rp{product.price.toLocaleString('id-ID')}</p>
           {showConfidence && confidence > 0 && (
             <p className="mt-1 text-[10px] text-amber-600 font-medium">
               {(confidence * 100).toFixed(0)}% pembeli juga membeli ini
@@ -54,9 +53,7 @@ function ProductCard({ product, showConfidence }: { product: RelatedProduct | Fp
 }
 
 export default function RelatedProducts({ fpGrowthProducts, fallbackProducts, recommendationSource, currentProductName }: RelatedProductsProps) {
-  const hasFpGrowth = recommendationSource === "fp-growth" && fpGrowthProducts.length > 0;
-
-  // Filter fallback agar tidak duplikat dengan FP-Growth
+  const hasFpGrowth = recommendationSource === 'fp-growth' && fpGrowthProducts.length > 0;
   const fpGrowthIds = new Set(fpGrowthProducts.map(p => p.id));
   const filteredFallback = fallbackProducts.filter(p => !fpGrowthIds.has(p.id));
 
@@ -64,7 +61,6 @@ export default function RelatedProducts({ fpGrowthProducts, fallbackProducts, re
 
   return (
     <div className="mt-8 md:mt-10 mb-12 md:mb-20 space-y-10 md:space-y-14">
-      {/* Section 1: Sering Dibeli Bersamaan (FP-Growth) */}
       {hasFpGrowth && (
         <section>
           <div className="mb-5 md:mb-6">
@@ -79,11 +75,11 @@ export default function RelatedProducts({ fpGrowthProducts, fallbackProducts, re
             </p>
           </div>
 
-          <motion.div 
+          <motion.div
             className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 lg:gap-6"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
+            viewport={{ once: true, margin: '-50px' }}
             variants={gridVariants}
           >
             {fpGrowthProducts.map((p) => (
@@ -93,20 +89,19 @@ export default function RelatedProducts({ fpGrowthProducts, fallbackProducts, re
         </section>
       )}
 
-      {/* Section 2: Produk Lainnya (fallback random) */}
       {filteredFallback.length > 0 && (
         <section>
           <div className="mb-5 md:mb-6">
             <h2 className="text-xl md:text-2xl font-bold text-[#111111]">
-              {hasFpGrowth ? "Produk Lainnya" : "Anda Mungkin Juga Suka"}
+              {hasFpGrowth ? 'Produk Lainnya' : 'Anda Mungkin Juga Suka'}
             </h2>
           </div>
 
-          <motion.div 
+          <motion.div
             className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5 lg:gap-6"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
+            viewport={{ once: true, margin: '-50px' }}
             variants={gridVariants}
           >
             {filteredFallback.map((p) => (

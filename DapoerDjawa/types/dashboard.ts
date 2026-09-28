@@ -1,5 +1,5 @@
-export type Role = "admin" | "owner";
-export type Tab = "overview" | "products" | "orders" | "settings";
+export type Role = 'admin' | 'owner';
+export type Tab = 'overview' | 'products' | 'orders' | 'settings';
 
 export interface UserProfile {
   id_user: string;
@@ -48,7 +48,7 @@ export interface Order {
   subtotal?: number;
   discount?: number;
   grand_total: number;
-  status: "pending" | "paid" | "shipped" | "delivered" | "cancelled" | string;
+  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | string;
   tracking_number: string | null;
   biteship_order_id: string | null;
   order_items?: OrderItem[];
@@ -57,7 +57,7 @@ export interface Order {
 export interface PromoCode {
   id: string;
   code: string;
-  discount_type: "nominal" | "percentage" | string;
+  discount_type: 'nominal' | 'percentage' | string;
   discount_value: number;
   max_discount?: number | null;
   min_order_value?: number | null;

@@ -1,37 +1,28 @@
-"use client";
+'use client';
 
-import React from "react";
-import Link from "next/link";
-import { ArrowLeft, AlertCircle } from "lucide-react";
+import Link from 'next/link';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 
 export default function ReturnPolicy() {
   return (
     <section className="min-h-screen w-full bg-gray-50 pb-16 text-base leading-normal tracking-normal text-gray-800 selection:bg-[#111111] selection:text-white work-sans">
-      {/* 
-        Menyisipkan font spesifik halaman. 
-        Catatan: Idealnya ini dipindahkan ke layout.tsx menggunakan next/font/google 
-        agar tidak memicu peringatan render blocking dari Next.js.
-      */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css?family=Work+Sans:200,400,600&display=swap'); 
+        @import url('https://fonts.googleapis.com/css?family=Work+Sans:200,400,600&display=swap');
         .work-sans { font-family: 'Work Sans', sans-serif; }
       `}</style>
 
       <main className="container mx-auto w-full max-w-3xl px-6 pt-24">
-        {/* Navigasi kembali */}
-        <Link 
-          href="/" 
+        <Link
+          href="/"
           className="mb-8 inline-flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-black"
         >
           <ArrowLeft className="h-4 w-4" /> Kembali ke Beranda
         </Link>
 
         <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm md:p-12">
-          {/* Header Konten */}
           <h1 className="mb-2 text-3xl font-bold text-gray-900">Kebijakan Pengembalian</h1>
           <p className="mb-8 border-b border-gray-100 pb-8 text-sm text-gray-500">Pembaruan Terakhir: Agustus 2026</p>
 
-          {/* Kotak Peringatan Penting */}
           <div className="mb-8 flex gap-3 rounded-xl border border-orange-100 bg-orange-50 p-4">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-orange-600" />
             <p className="text-sm leading-relaxed text-orange-800">
@@ -39,7 +30,6 @@ export default function ReturnPolicy() {
             </p>
           </div>
 
-          {/* Detail Kebijakan */}
           <div className="space-y-8 text-gray-600">
             <section>
               <h2 className="mb-3 text-lg font-bold text-gray-900">1. Syarat Pengembalian Barang</h2>

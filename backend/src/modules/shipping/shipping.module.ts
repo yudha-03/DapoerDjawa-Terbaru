@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import { ShippingController } from './shipping.controller';
 import { ShippingService } from './shipping.service';
 
@@ -8,4 +9,3 @@ import { ShippingService } from './shipping.service';
   exports: [ShippingService],
 })
 export class ShippingModule {}
-

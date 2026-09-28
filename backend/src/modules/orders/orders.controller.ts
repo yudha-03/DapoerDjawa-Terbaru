@@ -1,9 +1,10 @@
-import { Controller, Post, Patch, Param, Body, UseGuards } from '@nestjs/common';
-import { OrdersService } from './orders.service';
+import { Body, Controller, Param, Patch, Post, UseGuards } from '@nestjs/common';
+
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { AuthGuard } from '../../common/guards/auth.guard';
 import { CheckoutDto } from './dto/checkout.dto';
 import { FinalizeOrderDto } from './dto/finalize-order.dto';
-import { AuthGuard } from '../../common/guards/auth.guard';
-import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { OrdersService } from './orders.service';
 
 @Controller('orders')
 @UseGuards(AuthGuard)
@@ -19,9 +20,8 @@ export class OrdersController {
   async finalizeOrder(
     @Param('id') orderId: string,
     @Body() dto: FinalizeOrderDto,
-    @CurrentUser() user: any
+    @CurrentUser() user: any,
   ) {
     return this.ordersService.finalizeOrder(orderId, user.id, dto);
   }
 }
-

@@ -1,8 +1,8 @@
-import React from "react";
-import { Metadata } from "next";
-import CartClient from "./components/CartClient";
-import { Footer } from "@/components/layout/Navbar";
-import { STORE_NAME } from "@/lib/store-defaults";
+import type { Metadata } from 'next';
+
+import CartClient from './components/CartClient';
+import { Footer } from '@/components/layout/Navbar';
+import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
   title: `Keranjang Belanja | ${STORE_NAME}`,

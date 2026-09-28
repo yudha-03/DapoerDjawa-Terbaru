@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { ChevronDown, ChevronRight, Database, GitBranch, Layers, ArrowRight, CheckCircle2, BarChart3, Zap } from "lucide-react";
+import { useState } from 'react';
+import { ArrowRight, BarChart3, CheckCircle2, ChevronDown, ChevronRight, Database, GitBranch, Layers, Zap } from 'lucide-react';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -53,25 +53,23 @@ function StepHeader({ step, title, icon: Icon, isOpen, onToggle, badge }: {
   );
 }
 
-// Recursive tree rendering
 function TreeNode({ node, depth = 0 }: { node: any; depth?: number }) {
   const [isExpanded, setIsExpanded] = useState(depth < 2);
-  const hasChildren = node.children && node.children.length > 0;
-  const isRoot = node.item === "root";
+  const hasChildren = node.children?.length > 0;
+  const isRoot = node.item === 'root';
 
   return (
-    <div className={`${depth > 0 ? "ml-4 md:ml-6 border-l-2 border-gray-200 pl-3 md:pl-4" : ""}`}>
+    <div className={depth > 0 ? 'ml-4 md:ml-6 border-l-2 border-gray-200 pl-3 md:pl-4' : ''}>
       <div className="flex items-center gap-2 py-1">
-        {hasChildren && (
+        {hasChildren ? (
           <button onClick={() => setIsExpanded(!isExpanded)} className="shrink-0 w-5 h-5 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100">
             {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           </button>
+        ) : (
+          <div className="w-5" />
         )}
-        {!hasChildren && <div className="w-5" />}
-        <div className={`flex items-center gap-2 px-2 py-1 rounded-lg text-xs font-medium ${
-          isRoot ? "bg-gray-200 text-gray-700" : "bg-amber-50 text-amber-800 border border-amber-200"
-        }`}>
-          <span className="font-bold">{isRoot ? "ROOT" : node.item}</span>
+        <div className={`flex items-center gap-2 px-2 py-1 rounded-lg text-xs font-medium ${isRoot ? 'bg-gray-200 text-gray-700' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
+          <span className="font-bold">{isRoot ? 'ROOT' : node.item}</span>
           {!isRoot && <span className="text-amber-600">×{node.count}</span>}
         </div>
       </div>
@@ -92,8 +90,7 @@ export default function FpGrowthVisualization({ processData }: Props) {
   const toggleStep = (step: number) => {
     setOpenSteps((prev) => {
       const next = new Set(prev);
-      if (next.has(step)) next.delete(step);
-      else next.add(step);
+      next.has(step) ? next.delete(step) : next.add(step);
       return next;
     });
   };
@@ -102,7 +99,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-      {/* Header */}
       <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-amber-500 shrink-0">
@@ -132,9 +128,7 @@ export default function FpGrowthVisualization({ processData }: Props) {
           </div>
         </div>
       </div>
-
       <div className="p-3 sm:p-4 md:p-6 space-y-3">
-        {/* Step 1: Scan 1 — Hitung frekuensi semua item */}
         <div>
           <StepHeader step={1} title="Scan 1 — Hitung Frekuensi Setiap Item" icon={Database} isOpen={openSteps.has(1)} onToggle={() => toggleStep(1)} badge={`${processData.step1_allItems.length} item`} />
           {openSteps.has(1) && (
@@ -152,7 +146,7 @@ export default function FpGrowthVisualization({ processData }: Props) {
                   {processData.step1_allItems.map((item) => {
                     const passed = item.count >= p.minSupportCount;
                     return (
-                      <tr key={item.item} className={`border-b border-gray-50 ${passed ? "" : "opacity-50"}`}>
+                      <tr key={item.item} className={`border-b border-gray-50 ${passed ? '' : 'opacity-50'}`}>
                         <td className="py-2 px-3 font-semibold text-gray-800">{item.item}</td>
                         <td className="py-2 px-3 text-center font-mono">{item.count}</td>
                         <td className="py-2 px-3 text-center font-mono">{(item.support * 100).toFixed(2)}%</td>
@@ -171,8 +165,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
             </div>
           )}
         </div>
-
-        {/* Step 2: Item Frequent yang Lolos */}
         <div>
           <StepHeader step={2} title="Filter Item Frequent (≥ Min Support)" icon={CheckCircle2} isOpen={openSteps.has(2)} onToggle={() => toggleStep(2)} badge={`${processData.step2_frequentItems.length} item lolos`} />
           {openSteps.has(2) && (
@@ -187,8 +179,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
             </div>
           )}
         </div>
-
-        {/* Step 3: Transaksi yang Diurutkan */}
         <div>
           <StepHeader step={3} title="Scan 2 — Urutkan Transaksi Berdasarkan Frekuensi" icon={Layers} isOpen={openSteps.has(3)} onToggle={() => toggleStep(3)} badge={`${processData.step3_orderedTransactions.length} sampel`} />
           {openSteps.has(3) && (
@@ -233,8 +223,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
             </div>
           )}
         </div>
-
-        {/* Step 4: FP-Tree */}
         <div>
           <StepHeader step={4} title="Pembangunan FP-Tree" icon={GitBranch} isOpen={openSteps.has(4)} onToggle={() => toggleStep(4)} />
           {openSteps.has(4) && (
@@ -244,8 +232,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
             </div>
           )}
         </div>
-
-        {/* Step 5: Header Table */}
         <div>
           <StepHeader step={5} title="Header Table" icon={BarChart3} isOpen={openSteps.has(5)} onToggle={() => toggleStep(5)} badge={`${processData.step5_headerTable.length} item`} />
           {openSteps.has(5) && (
@@ -271,8 +257,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
             </div>
           )}
         </div>
-
-        {/* Step 6: Conditional Pattern Base */}
         <div>
           <StepHeader step={6} title="Mining — Conditional Pattern Base" icon={Layers} isOpen={openSteps.has(6)} onToggle={() => toggleStep(6)} badge={`${processData.step6_conditionalPatterns.length} item diproses`} />
           {openSteps.has(6) && (
@@ -290,8 +274,8 @@ export default function FpGrowthVisualization({ processData }: Props) {
                         <div key={idx} className="flex items-center gap-2 text-[11px]">
                           <span className="text-gray-400">Path:</span>
                           <div className="flex gap-1">
-                            {pat.path.map((p) => (
-                              <span key={p} className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-medium">{p}</span>
+                            {pat.path.map((pathItem) => (
+                              <span key={pathItem} className="bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-medium">{pathItem}</span>
                             ))}
                           </div>
                           <span className="text-gray-500 font-mono">(count: {pat.count})</span>
@@ -317,8 +301,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
             </div>
           )}
         </div>
-
-        {/* Step 7: Frequent 2-Itemsets */}
         <div>
           <StepHeader step={7} title="Frequent 2-Itemsets (Setelah Deduplikasi)" icon={Layers} isOpen={openSteps.has(7)} onToggle={() => toggleStep(7)} badge={`${processData.step7_frequentItemsets.length} itemset`} />
           {openSteps.has(7) && (
@@ -346,8 +328,6 @@ export default function FpGrowthVisualization({ processData }: Props) {
             </div>
           )}
         </div>
-
-        {/* Step 8: Association Rules */}
         <div>
           <StepHeader step={8} title="Association Rules (Hasil Akhir)" icon={Zap} isOpen={openSteps.has(8)} onToggle={() => toggleStep(8)} badge={`${processData.step8_rules.length} rules`} />
           {openSteps.has(8) && (

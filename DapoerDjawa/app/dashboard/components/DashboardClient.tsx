@@ -1,13 +1,14 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
-import Sidebar from "./Sidebar";
-import OverviewTab from "./tabs/OverviewTab";
-import ProductsTab from "./tabs/ProductsTab";
-import OrdersTab from "./tabs/OrdersTab";
-import SettingsTab from "./tabs/SettingsTab";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { supabase } from '@/lib/supabase';
+import OrdersTab from './tabs/OrdersTab';
+import OverviewTab from './tabs/OverviewTab';
+import ProductsTab from './tabs/ProductsTab';
+import SettingsTab from './tabs/SettingsTab';
+import Sidebar from './Sidebar';
 
 export interface DashboardStats {
   success: boolean;
@@ -45,97 +46,56 @@ interface DashboardClientProps {
   initialStats: DashboardStats;
 }
 
-type Role = "admin" | "owner";
-
-type Tab = "overview" | "products" | "orders" | "settings";
+type Role = 'admin' | 'owner';
+type Tab = 'overview' | 'products' | 'orders' | 'settings';
 
 export default function DashboardClient({ initialStats }: DashboardClientProps) {
   const router = useRouter();
-
   const [role, setRole] = useState<Role | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>("orders");
+  const [activeTab, setActiveTab] = useState<Tab>('orders');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
-
     const checkAccess = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-
-        if (!session?.user) {
-          if (isMounted) router.replace("/login");
+        if (!session?.user?.email) {
+          if (isMounted) router.replace('/login');
           return;
         }
-
-        const email = session.user.email;
-        if (!email) {
-          if (isMounted) router.replace("/login");
-          return;
-        }
-
         const { data: profile, error: profileError } = await supabase
-          .from("users")
-          .select("role")
-          .eq("email", email)
+          .from('users')
+          .select('role')
+          .eq('email', session.user.email)
           .maybeSingle();
-
-        if (profileError || !profile) {
-          if (isMounted) router.replace("/login");
+        if (profileError || !profile || (profile.role !== 'admin' && profile.role !== 'owner')) {
+          if (isMounted) router.replace('/login');
           return;
         }
-
-        if (profile.role !== "admin" && profile.role !== "owner") {
-          if (isMounted) router.replace("/login");
-          return;
-        }
-
         if (!isMounted) return;
-
         const userRole = profile.role as Role;
         setRole(userRole);
-
-        if (userRole === "owner") {
-          setActiveTab("overview");
-        } else {
-          setActiveTab("orders");
-        }
-      } catch (error) {
-        console.error("Terjadi kesalahan saat memeriksa akses dashboard:", error);
-        if (isMounted) router.replace("/login");
+        setActiveTab(userRole === 'owner' ? 'overview' : 'orders');
+      } catch {
+        if (isMounted) router.replace('/login');
       } finally {
         if (isMounted) setIsLoading(false);
       }
     };
-
     void checkAccess();
     return () => { isMounted = false; };
   }, [router]);
 
   const handleSetActiveTab = (tab: string) => {
     if (!role) return;
-    const requestedTab = tab as Tab;
-
-    if (role === "admin") {
-      if (requestedTab === "products" || requestedTab === "orders") {
-        setActiveTab(requestedTab);
-        return;
-      }
-      setActiveTab("orders");
+    const requested = tab as Tab;
+    if (role === 'admin') {
+      setActiveTab(requested === 'products' || requested === 'orders' ? requested : 'orders');
       return;
     }
-
-    if (role === "owner") {
-      if (
-        requestedTab === "overview" ||
-        requestedTab === "products" ||
-        requestedTab === "orders" ||
-        requestedTab === "settings"
-      ) {
-        setActiveTab(requestedTab);
-        return;
-      }
-      setActiveTab("overview");
+    if (role === 'owner') {
+      setActiveTab(['overview', 'products', 'orders', 'settings'].includes(requested) ? requested : 'overview');
     }
   };
 
@@ -157,12 +117,11 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
         activeTab={activeTab}
         setActiveTab={handleSetActiveTab}
       />
-
       <div className="flex-1 flex flex-col min-h-0 min-w-0 w-full">
-        {activeTab === "overview" && role === "owner" && <OverviewTab initialStats={initialStats} />}
-        {activeTab === "products" && (role === "owner" || role === "admin") && <ProductsTab />}
-        {activeTab === "orders" && (role === "owner" || role === "admin") && <OrdersTab />}
-        {activeTab === "settings" && role === "owner" && <SettingsTab />}
+        {activeTab === 'overview' && role === 'owner' && <OverviewTab initialStats={initialStats} />}
+        {activeTab === 'products' && (role === 'owner' || role === 'admin') && <ProductsTab />}
+        {activeTab === 'orders' && (role === 'owner' || role === 'admin') && <OrdersTab />}
+        {activeTab === 'settings' && role === 'owner' && <SettingsTab />}
       </div>
     </div>
   );

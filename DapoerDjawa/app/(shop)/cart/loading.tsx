@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function CartLoading() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pt-20 pb-12 md:py-24 sm:px-6 lg:px-8 min-h-screen bg-gray-50">

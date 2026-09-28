@@ -1,5 +1,6 @@
-import { Injectable, BadRequestException, ConflictException, BadGatewayException, NotFoundException, Logger } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { SupabaseService } from '../../config/supabase.config';
 import { OrderRow } from '../../types';
 
@@ -127,9 +128,9 @@ export class BiteshipService {
     const { data: order, error: orderError } = await supabaseAdmin
       .from('orders')
       .select(`
-        id, invoice_number, user_id, status, subtotal, discount, 
-        shipping_cost, grand_total, shipping_courier, shipping_address, 
-        customer_name, customer_phone, shipping_city, shipping_postal_code, 
+        id, invoice_number, user_id, status, subtotal, discount,
+        shipping_cost, grand_total, shipping_courier, shipping_address,
+        customer_name, customer_phone, shipping_city, shipping_postal_code,
         biteship_order_id, shipment_requested_at, total_weight,
         total_length, total_width, total_height, shipping_area_id,
         order_items(qty)
@@ -182,9 +183,8 @@ export class BiteshipService {
       throw new BadRequestException('Kode pos tujuan tidak valid');
     }
 
-    // Calculate total quantity from order items for accurate Biteship manifest
     const totalQty = ((order as any).order_items || []).reduce(
-      (sum: number, item: { qty: number }) => sum + (Number(item.qty) || 1), 0
+      (sum: number, item: { qty: number }) => sum + (Number(item.qty) || 1), 0,
     ) || 1;
 
     const payload = {
@@ -270,10 +270,7 @@ export class BiteshipService {
       this.logger.error(`Gagal update DB setelah shipment: ${saveError.message}`);
       throw new Error('Gagal update status pesanan');
     }
-
-    if (!savedOrder) {
-      throw new ConflictException('Pesanan sedang diproses');
-    }
+    if (!savedOrder) throw new ConflictException('Pesanan sedang diproses');
 
     return {
       success: true,
@@ -288,7 +285,6 @@ export class BiteshipService {
 
   async trackPackage(resi: string, courier?: string) {
     const biteshipApiKey = this.configService.getOrThrow<string>('BITESHIP_API_KEY');
-
     const safeResi = encodeURIComponent(resi.trim());
     const safeCourier = (typeof courier === 'string' ? courier : 'jne')
       .toLowerCase()
@@ -297,23 +293,17 @@ export class BiteshipService {
 
     const res = await fetch(
       `https://api.biteship.com/v1/trackings/${safeResi}/couriers/${safeCourier}`,
-      {
-        method: 'GET',
-        headers: { Authorization: biteshipApiKey },
-      },
+      { method: 'GET', headers: { Authorization: biteshipApiKey } },
     );
 
     const data = await res.json();
-
     if (!res.ok || !data.success) {
       throw new Error(data.error || 'Data pelacakan tidak ditemukan');
     }
 
     const history = (data.history || []).map(
       ({ note, status, updated_at }: { note: string; status: string; updated_at: string }) => ({
-        note,
-        status,
-        updated_at,
+        note, status, updated_at,
       }),
     );
 
@@ -321,13 +311,10 @@ export class BiteshipService {
   }
 
   async handleWebhook(payload: Record<string, any>) {
-    if (!payload || Object.keys(payload).length === 0) {
+    if (!payload || !Object.keys(payload).length) {
       return { success: true, message: 'Webhook endpoint is active' };
     }
-
-    if (typeof payload !== 'object') {
-      throw new BadRequestException('Invalid payload');
-    }
+    if (typeof payload !== 'object') throw new BadRequestException('Invalid payload');
 
     const biteshipOrderId = payload.order_id || '';
     const biteshipStatus = String(payload.status || '').toLowerCase().trim();
@@ -345,9 +332,7 @@ export class BiteshipService {
       .eq('biteship_order_id', biteshipOrderId)
       .maybeSingle();
 
-    if (!order) {
-      return { success: true, message: 'Order not found in DB' };
-    }
+    if (!order) return { success: true, message: 'Order not found in DB' };
 
     const newOrderStatus = STATUS_MAP[biteshipStatus];
     if (!newOrderStatus) {

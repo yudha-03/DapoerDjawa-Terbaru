@@ -1,29 +1,27 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
-import { ArrowLeft, Package } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import { Skeleton } from "@/components/ui/skeleton";
-import OrderList from "./OrderList";
-import OrderDetailModal from "./OrderDetailModal";
+import { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { ArrowLeft, Package } from 'lucide-react';
+
+import { supabase } from '@/lib/supabase';
+import { Skeleton } from '@/components/ui/skeleton';
+import OrderDetailModal from './OrderDetailModal';
+import OrderList from './OrderList';
 
 export type OrderItem = { id: string; product_name: string; qty: number; price: number; product_image: string; ukuran: string; };
 export type Order = { id: string; invoice_number: string; status: string; grand_total: number; created_at: string; shipping_cost?: number; discount?: number; subtotal?: number; tracking_number?: string | null; shipping_courier?: string; order_items?: OrderItem[]; };
 export type TrackingHistory = { note: string; status: string; updated_at: string; };
 
-// Mengambil order secara server-secure. Pastikan RLS di Supabase aktif.
 const fetchOrderHistory = async (): Promise<Order[]> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
-
   const { data, error } = await supabase
-    .from("orders")
-    .select("*, order_items(*)")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-
+    .from('orders')
+    .select('*, order_items(*)')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
   return (data as Order[]) || [];
 };
@@ -33,18 +31,16 @@ export default function HistoryClient() {
   const queryClient = useQueryClient();
 
   const { data: orders = [], isLoading, isError, error } = useQuery({
-    queryKey: ["orderHistory"],
+    queryKey: ['orderHistory'],
     queryFn: fetchOrderHistory,
     staleTime: 1000 * 60 * 5,
   });
 
   useEffect(() => {
-    // INFO: Sebaiknya channel ini dibatasi dengan filter user_id jika Supabase Realtime tidak menerapkan RLS secara default untuk event public.
-    const channel = supabase.channel("realtime-orders")
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => {
-        queryClient.invalidateQueries({ queryKey: ["orderHistory"] });
+    const channel = supabase.channel('realtime-orders')
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['orderHistory'] });
       }).subscribe();
-
     return () => { supabase.removeChannel(channel); };
   }, [queryClient]);
 
@@ -77,7 +73,7 @@ export default function HistoryClient() {
             ))}
           </div>
         ) : isError ? (
-          <div className="text-center py-10 text-red-500 font-medium text-sm md:text-base">Gagal memuat riwayat pesanan: {(error as Error)?.message || "Terjadi kesalahan"}</div>
+          <div className="text-center py-10 text-red-500 font-medium text-sm md:text-base">Gagal memuat riwayat pesanan: {(error as Error)?.message || 'Terjadi kesalahan'}</div>
         ) : orders.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 md:py-16 text-center">
             <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">

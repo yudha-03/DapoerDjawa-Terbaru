@@ -1,23 +1,8 @@
-"use client";
+'use client';
 
-import React, {
-  useState,
-  useEffect,
-  useCallback,
-} from "react";
-import Image from "next/image";
-import { supabase } from "@/lib/supabase";
-
-import { Button } from "@/components/ui/button";
-
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-
+import React, { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
+import { supabase } from '@/lib/supabase';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,24 +12,17 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import {
-  Plus,
-  Edit,
-  Trash2,
-  Image as ImageIcon,
-  Ticket,
-  Users,
-  Loader2,
-  X,
-} from "lucide-react";
-
-import { toast } from "sonner";
-
-// =========================================================
-// TYPES
-// =========================================================
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Edit, Image as ImageIcon, Loader2, Plus, Ticket, Trash2, Users, X } from 'lucide-react';
+import { toast } from 'sonner';
 
 type HeroBanner = {
   id: string;
@@ -59,7 +37,7 @@ type HeroBanner = {
 type PromoCode = {
   id: string;
   code: string;
-  discount_type: "nominal" | "percentage" | string;
+  discount_type: 'nominal' | 'percentage' | string;
   discount_value: number;
   max_discount?: number | null;
   min_order_value?: number | null;
@@ -95,14 +73,10 @@ type AdminApiResult = {
   created?: boolean;
 };
 
-// =========================================================
-// CONFIRMATION TYPES
-// =========================================================
-
 type ConfirmAction =
-  | "delete-banner"
-  | "delete-promo"
-  | "demote-admin"
+  | 'delete-banner'
+  | 'delete-promo'
+  | 'demote-admin'
   | null;
 
 type ConfirmDialogState = {
@@ -111,129 +85,71 @@ type ConfirmDialogState = {
   id: string | null;
 };
 
-// =========================================================
-// COMPONENT
-// =========================================================
-
 export default function SettingsTab() {
   const [loading, setLoading] = useState(true);
-
-  // =========================================================
-  // DATA STATES
-  // =========================================================
-
   const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [promos, setPromos] = useState<PromoCode[]>([]);
   const [admins, setAdmins] = useState<AdminUser[]>([]);
   const [productList, setProductList] = useState<{ id: string; nama_produk: string }[]>([]);
-
-  // =========================================================
-  // MODAL STATES
-  // =========================================================
-
-  const [activeModal, setActiveModal] = useState<
-    "banner" | "promo" | "admin" | null
-  >(null);
+  const [activeModal, setActiveModal] = useState<'banner' | 'promo' | 'admin' | null>(null);
   const [editingItem, setEditingItem] = useState<ModalItem | null>(null);
-
-  // =========================================================
-  // ADMIN SAVING STATE
-  // =========================================================
-
   const [savingAdmin, setSavingAdmin] = useState(false);
-
-  // =========================================================
-  // BANNER UPLOAD STATE
-  // =========================================================
-
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
-
-  // =========================================================
-  // CONFIRMATION DIALOG STATE
-  // =========================================================
-
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState>({
     open: false,
     action: null,
     id: null,
   });
-
-  // =========================================================
-  // FORMS
-  // =========================================================
-
   const [bannerForm, setBannerForm] = useState({
-    title: "",
-    image_url: "",
-    link_url: "",
+    title: '',
+    image_url: '',
+    link_url: '',
     sort_order: 0,
     is_active: true,
   });
-
   const [promoForm, setPromoForm] = useState({
-    code: "",
-    discount_type: "nominal",
+    code: '',
+    discount_type: 'nominal',
     discount_value: 0,
-    max_discount: "",
-    min_order_value: "",
+    max_discount: '',
+    min_order_value: '',
     start_date: new Date().toISOString().substring(0, 16),
-    end_date: "",
-    usage_limit: "",
+    end_date: '',
+    usage_limit: '',
     is_active: true,
   });
-
   const [adminForm, setAdminForm] = useState({
-    name: "",
-    email: "",
-    role: "admin",
+    name: '',
+    email: '',
+    role: 'admin',
   });
-
-  // =========================================================
-  // FETCH DATA
-  // =========================================================
 
   const fetchData = useCallback(async () => {
     try {
       const [resBanners, resPromos, resAdmins, resProducts] = await Promise.all([
         supabase
-          .from("hero_banners")
-          .select("*")
-          .order("sort_order", { ascending: true }),
-
+          .from('hero_banners')
+          .select('*')
+          .order('sort_order', { ascending: true }),
         supabase
-          .from("promo_codes")
-          .select("*")
-          .order("created_at", { ascending: false }),
-
+          .from('promo_codes')
+          .select('*')
+          .order('created_at', { ascending: false }),
         supabase
-          .from("users")
-          .select("id_user, nama_user, email, role, no_hp, alamat, created_at")
-          .eq("role", "admin")
-          .order("created_at", { ascending: false }),
-
+          .from('users')
+          .select('id_user, nama_user, email, role, no_hp, alamat, created_at')
+          .eq('role', 'admin')
+          .order('created_at', { ascending: false }),
         supabase
-          .from("produk")
-          .select("id, nama_produk")
-          .order("nama_produk", { ascending: true }),
+          .from('produk')
+          .select('id, nama_produk')
+          .order('nama_produk', { ascending: true }),
       ]);
-
-      if (resBanners.error) {
-        console.error("Gagal mengambil hero banners:", resBanners.error);
-      }
-      if (resPromos.error) {
-        console.error("Gagal mengambil promo codes:", resPromos.error);
-      }
-      if (resAdmins.error) {
-        console.error("Gagal mengambil admin dari users:", resAdmins.error);
-      }
-
       if (resBanners.data) setBanners(resBanners.data);
       if (resPromos.data) setPromos(resPromos.data);
       if (resAdmins.data) setAdmins(resAdmins.data);
       if (resProducts.data) setProductList(resProducts.data);
-    } catch (error) {
-      console.error("Gagal mengambil data settings:", error);
     } finally {
       setLoading(false);
     }
@@ -243,15 +159,10 @@ export default function SettingsTab() {
     const timer = window.setTimeout(() => {
       void fetchData();
     }, 0);
-
     return () => {
       window.clearTimeout(timer);
     };
   }, [fetchData]);
-
-  // =========================================================
-  // OPEN/CLOSE CONFIRM DIALOG
-  // =========================================================
 
   const openConfirmDialog = (
     action: Exclude<ConfirmAction, null>,
@@ -266,67 +177,50 @@ export default function SettingsTab() {
 
   const getConfirmDialogContent = () => {
     switch (confirmDialog.action) {
-      case "delete-banner":
+      case 'delete-banner':
         return {
-          title: "Hapus Banner?",
-          description:
-            "Banner ini akan dihapus secara permanen. Gambar banner yang tersimpan di storage juga akan dihapus. Tindakan ini tidak dapat dibatalkan.",
-          actionText: "Hapus Banner",
+          title: 'Hapus Banner?',
+          description: 'Banner ini akan dihapus secara permanen. Gambar banner yang tersimpan di storage juga akan dihapus. Tindakan ini tidak dapat dibatalkan.',
+          actionText: 'Hapus Banner',
         };
-      case "delete-promo":
+      case 'delete-promo':
         return {
-          title: "Hapus Kode Promo?",
-          description:
-            "Kode promo ini akan dihapus secara permanen dan tidak dapat digunakan lagi. Tindakan ini tidak dapat dibatalkan.",
-          actionText: "Hapus Promo",
+          title: 'Hapus Kode Promo?',
+          description: 'Kode promo ini akan dihapus secara permanen dan tidak dapat digunakan lagi. Tindakan ini tidak dapat dibatalkan.',
+          actionText: 'Hapus Promo',
         };
-      case "demote-admin":
+      case 'demote-admin':
         return {
-          title: "Turunkan Hak Akses Admin?",
-          description:
-            "Akun ini akan dikembalikan menjadi user biasa dan tidak lagi memiliki akses sebagai admin.",
-          actionText: "Jadikan User",
+          title: 'Turunkan Hak Akses Admin?',
+          description: 'Akun ini akan dikembalikan menjadi user biasa dan tidak lagi memiliki akses sebagai admin.',
+          actionText: 'Jadikan User',
         };
       default:
         return {
-          title: "Konfirmasi Tindakan",
-          description: "Apakah Anda yakin ingin melanjutkan tindakan ini?",
-          actionText: "Lanjutkan",
+          title: 'Konfirmasi Tindakan',
+          description: 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
+          actionText: 'Lanjutkan',
         };
     }
   };
 
-  // =========================================================
-  // CRUD HERO BANNER
-  // =========================================================
-
   const handleSaveBanner = async (e: React.FormEvent) => {
     e.preventDefault();
     let finalImageUrl = bannerForm.image_url;
-
     try {
       setIsUploadingBanner(true);
-
       if (bannerFile) {
-        const fileExt = bannerFile.name.split(".").pop();
+        const fileExt = bannerFile.name.split('.').pop();
         const fileName = `banner-${new Date().getTime()}.${fileExt}`;
-
-        // Uploading ke Supabase Storage (bisa dari client karena public bucket)
         const { error: uploadError } = await supabase.storage
-          .from("banners")
+          .from('banners')
           .upload(fileName, bannerFile);
-
-        if (uploadError) {
-          throw new Error(`Gagal upload gambar: ${uploadError.message}`);
-        }
-
+        if (uploadError) throw new Error(`Gagal upload gambar: ${uploadError.message}`);
         const { data: publicUrlData } = supabase.storage
-          .from("banners")
+          .from('banners')
           .getPublicUrl(fileName);
-
         finalImageUrl = publicUrlData.publicUrl;
       }
-
       const payload = {
         title: bannerForm.title,
         image_url: finalImageUrl,
@@ -334,38 +228,33 @@ export default function SettingsTab() {
         sort_order: Number(bannerForm.sort_order),
         is_active: bannerForm.is_active,
       };
-
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-
-      if (editingItem && "id" in editingItem && editingItem.id) {
-        // Panggil backend API
+      if (editingItem && 'id' in editingItem && editingItem.id) {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/banners/${editingItem.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error("Gagal update banner");
-        toast.success("Banner berhasil diperbarui!");
+        if (!res.ok) throw new Error('Gagal update banner');
+        toast.success('Banner berhasil diperbarui!');
       } else {
-        if (!finalImageUrl) throw new Error("Gambar banner wajib diisi!");
-        // Panggil backend API
+        if (!finalImageUrl) throw new Error('Gambar banner wajib diisi!');
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/banners`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error("Gagal menyimpan banner");
-        toast.success("Banner baru berhasil ditambahkan!");
+        if (!res.ok) throw new Error('Gagal menyimpan banner');
+        toast.success('Banner baru berhasil ditambahkan!');
       }
-
       closeModal();
       await fetchData();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Terjadi kesalahan saat menyimpan banner."
+          : 'Terjadi kesalahan saat menyimpan banner.'
       );
     } finally {
       setIsUploadingBanner(false);
@@ -373,235 +262,185 @@ export default function SettingsTab() {
   };
 
   const handleDeleteBanner = async (id: string) => {
-    openConfirmDialog("delete-banner", id);
+    openConfirmDialog('delete-banner', id);
   };
 
   const executeDeleteBanner = async (id: string) => {
     try {
       const bannerToDelete = banners.find((b) => b.id === id);
-
-      // Clean up storage (Client allowed for public bucket if config allows, or ignore error)
-      if (bannerToDelete && bannerToDelete.image_url) {
-        const fileName = bannerToDelete.image_url.split("/").pop();
+      if (bannerToDelete?.image_url) {
+        const fileName = bannerToDelete.image_url.split('/').pop();
         if (fileName) {
-          await supabase.storage.from("banners").remove([fileName]);
+          await supabase.storage.from('banners').remove([fileName]);
         }
       }
-
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/banners/${id}`, {
         method: 'DELETE',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
-      if (!res.ok) throw new Error("Gagal menghapus banner dari backend");
-
-      toast.success("Banner berhasil dihapus!");
+      if (!res.ok) throw new Error('Gagal menghapus banner dari backend');
+      toast.success('Banner berhasil dihapus!');
       await fetchData();
-    } catch (error) {
-      console.error("Error deleting banner:", error);
-      toast.error("Terjadi kesalahan saat menghapus banner.");
+    } catch {
+      toast.error('Terjadi kesalahan saat menghapus banner.');
     }
   };
 
-  // =========================================================
-  // CRUD PROMO
-  // =========================================================
-
   const handleSavePromo = async (e: React.FormEvent) => {
     e.preventDefault();
-
     const payload = {
       code: promoForm.code.toUpperCase(),
       discount_type: promoForm.discount_type,
       discount_value: Number(promoForm.discount_value),
-      max_discount: promoForm.max_discount
-        ? Number(promoForm.max_discount)
-        : null,
-      min_order_value: promoForm.min_order_value
-        ? Number(promoForm.min_order_value)
-        : null,
-      start_date: promoForm.start_date
-        ? new Date(promoForm.start_date).toISOString()
-        : new Date().toISOString(),
-      end_date: promoForm.end_date
-        ? new Date(promoForm.end_date).toISOString()
-        : null,
-      usage_limit: promoForm.usage_limit
-        ? Number(promoForm.usage_limit)
-        : null,
+      max_discount: promoForm.max_discount ? Number(promoForm.max_discount) : null,
+      min_order_value: promoForm.min_order_value ? Number(promoForm.min_order_value) : null,
+      start_date: promoForm.start_date ? new Date(promoForm.start_date).toISOString() : new Date().toISOString(),
+      end_date: promoForm.end_date ? new Date(promoForm.end_date).toISOString() : null,
+      usage_limit: promoForm.usage_limit ? Number(promoForm.usage_limit) : null,
       is_active: promoForm.is_active,
       updated_at: new Date().toISOString(),
     };
-
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-
-      if (editingItem && "id" in editingItem && editingItem.id) {
+      if (editingItem && 'id' in editingItem && editingItem.id) {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/promos/${editingItem.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
-
         if (!res.ok) {
           const err = await res.json();
           toast.error(`Gagal update promo: ${err.message || res.status}`);
           return;
         }
-
-        toast.success("Kode promo berhasil diperbarui!");
+        toast.success('Kode promo berhasil diperbarui!');
       } else {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/promos`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
-
         if (!res.ok) {
           const err = await res.json();
           toast.error(`Gagal menambahkan promo: ${err.message || res.status}`);
           return;
         }
-
-        toast.success("Kode promo baru berhasil dibuat!");
+        toast.success('Kode promo baru berhasil dibuat!');
       }
-
       closeModal();
       await fetchData();
     } catch {
-      toast.error("Terjadi kesalahan saat menyimpan promo.");
+      toast.error('Terjadi kesalahan saat menyimpan promo.');
     }
   };
 
   const handleDeletePromo = async (id: string) => {
-    openConfirmDialog("delete-promo", id);
+    openConfirmDialog('delete-promo', id);
   };
 
   const executeDeletePromo = async (id: string) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/promos/${id}`, {
         method: 'DELETE',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
-
       if (!res.ok) {
         const err = await res.json();
         toast.error(`Gagal menghapus promo: ${err.message || res.status}`);
         return;
       }
-
-      toast.success("Kode promo berhasil dihapus!");
+      toast.success('Kode promo berhasil dihapus!');
       await fetchData();
     } catch {
-      toast.error("Terjadi kesalahan saat menghapus promo.");
+      toast.error('Terjadi kesalahan saat menghapus promo.');
     }
   };
 
-  // =========================================================
-  // CRUD ADMIN
-  // =========================================================
-
   const handleSaveAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
-
     const namaUser = adminForm.name.trim();
     const email = adminForm.email.trim().toLowerCase();
-
-    if (!namaUser) return toast.error("Nama admin wajib diisi.");
-    if (!email) return toast.error("Email admin wajib diisi.");
+    if (!namaUser) return toast.error('Nama admin wajib diisi.');
+    if (!email) return toast.error('Email admin wajib diisi.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return toast.error("Format email tidak valid.");
+      return toast.error('Format email tidak valid.');
     }
-
-    if (editingItem && "id_user" in editingItem && editingItem.id_user) {
+    if (editingItem && 'id_user' in editingItem && editingItem.id_user) {
       try {
         setSavingAdmin(true);
-
         const { error } = await supabase
-          .from("users")
+          .from('users')
           .update({ nama_user: namaUser })
-          .eq("id_user", editingItem.id_user);
-
+          .eq('id_user', editingItem.id_user);
         if (error) {
           toast.error(`Gagal memperbarui admin: ${error.message}`);
           return;
         }
-
-        toast.success("Data admin berhasil diperbarui.");
+        toast.success('Data admin berhasil diperbarui.');
         closeModal();
         await fetchData();
       } catch {
-        toast.error("Terjadi kesalahan saat memperbarui admin.");
+        toast.error('Terjadi kesalahan saat memperbarui admin.');
       } finally {
         setSavingAdmin(false);
       }
       return;
     }
-
     try {
       setSavingAdmin(true);
-      const { data: sessionData, error: sessionError } =
-        await supabase.auth.getSession();
-
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) {
         return toast.error(`Gagal mengambil sesi login: ${sessionError.message}`);
       }
-
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) {
-        return toast.error("Sesi login tidak ditemukan. Silakan login ulang.");
+        return toast.error('Sesi login tidak ditemukan. Silakan login ulang.');
       }
-
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/users`, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
           Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({ name: namaUser, email }),
       });
-
       let result: AdminApiResult | null = null;
       try {
         result = await response.json();
       } catch {
         result = null;
       }
-
       if (!response.ok) {
         if (result?.alreadyAdmin) {
-          toast.error("Email tersebut sudah terdaftar sebagai admin.");
+          toast.error('Email tersebut sudah terdaftar sebagai admin.');
         } else {
           toast.error(
-            result?.error ||
-              result?.message ||
-              `Gagal menambahkan admin. Status: ${response.status}`
+            result?.error ??
+            result?.message ??
+            `Gagal menambahkan admin. Status: ${response.status}`
           );
         }
         return;
       }
-
       if (result?.promoted) {
-        toast.success("User berhasil diubah menjadi admin.");
+        toast.success('User berhasil diubah menjadi admin.');
       } else if (result?.created) {
-        toast.success("Admin berhasil dibuat. Email undangan telah dikirim.");
+        toast.success('Admin berhasil dibuat. Email undangan telah dikirim.');
       } else {
-        toast.success(result?.message || "Admin berhasil diproses.");
+        toast.success(result?.message || 'Admin berhasil diproses.');
       }
-
       closeModal();
       await fetchData();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Terjadi kesalahan saat menambahkan akun admin."
+          : 'Terjadi kesalahan saat menambahkan akun admin.'
       );
     } finally {
       setSavingAdmin(false);
@@ -609,14 +448,13 @@ export default function SettingsTab() {
   };
 
   const handleDeleteAdmin = async (id: string) => {
-    openConfirmDialog("demote-admin", id);
+    openConfirmDialog('demote-admin', id);
   };
 
   const executeDemoteAdmin = async (id: string) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/users/${id}/role`, {
         method: 'PATCH',
         headers: {
@@ -625,17 +463,15 @@ export default function SettingsTab() {
         },
         body: JSON.stringify({ role: 'user' })
       });
-
       if (!res.ok) {
         const err = await res.json();
         toast.error(`Gagal mengubah role admin: ${err.message || res.status}`);
         return;
       }
-
-      toast.success("Admin berhasil dikembalikan menjadi user biasa.");
+      toast.success('Admin berhasil dikembalikan menjadi user biasa.');
       await fetchData();
     } catch {
-      toast.error("Terjadi kesalahan saat mengubah role admin.");
+      toast.error('Terjadi kesalahan saat mengubah role admin.');
     }
   };
 
@@ -645,58 +481,51 @@ export default function SettingsTab() {
       closeConfirmDialog();
       return;
     }
-
     closeConfirmDialog();
-
-    if (action === "delete-banner") await executeDeleteBanner(id);
-    if (action === "delete-promo") await executeDeletePromo(id);
-    if (action === "demote-admin") await executeDemoteAdmin(id);
+    if (action === 'delete-banner') await executeDeleteBanner(id);
+    if (action === 'delete-promo') await executeDeletePromo(id);
+    if (action === 'demote-admin') await executeDemoteAdmin(id);
   };
 
-  // =========================================================
-  // MODAL CONTROL
-  // =========================================================
-
   const openModal = (
-    type: "banner" | "promo" | "admin",
+    type: 'banner' | 'promo' | 'admin',
     item: ModalItem | null = null
   ) => {
     setActiveModal(type);
     setEditingItem(item);
-
-    if (type === "banner") {
+    if (type === 'banner') {
       setBannerFile(null);
       const banner = item as Partial<HeroBanner> | null;
       setBannerForm({
-        title: banner?.title || "",
-        image_url: banner?.image_url || "",
-        link_url: banner?.link_url || "",
+        title: banner?.title || '',
+        image_url: banner?.image_url || '',
+        link_url: banner?.link_url || '',
         sort_order: banner?.sort_order ?? 0,
         is_active: banner?.is_active ?? true,
       });
-    } else if (type === "promo") {
+    } else if (type === 'promo') {
       const promo = item as Partial<PromoCode> | null;
       setPromoForm({
-        code: promo?.code || "",
-        discount_type: promo?.discount_type || "nominal",
+        code: promo?.code || '',
+        discount_type: promo?.discount_type || 'nominal',
         discount_value: promo?.discount_value || 0,
-        max_discount: promo?.max_discount?.toString() || "",
-        min_order_value: promo?.min_order_value?.toString() || "",
+        max_discount: promo?.max_discount?.toString() || '',
+        min_order_value: promo?.min_order_value?.toString() || '',
         start_date: promo?.start_date
           ? new Date(promo.start_date).toISOString().substring(0, 16)
           : new Date().toISOString().substring(0, 16),
         end_date: promo?.end_date
           ? new Date(promo.end_date).toISOString().substring(0, 16)
-          : "",
-        usage_limit: promo?.usage_limit?.toString() || "",
+          : '',
+        usage_limit: promo?.usage_limit?.toString() || '',
         is_active: promo?.is_active ?? true,
       });
-    } else if (type === "admin") {
+    } else if (type === 'admin') {
       const admin = item as Partial<AdminUser> | null;
       setAdminForm({
-        name: admin?.nama_user || "",
-        email: admin?.email || "",
-        role: "admin",
+        name: admin?.nama_user || '',
+        email: admin?.email || '',
+        role: 'admin',
       });
     }
   };
@@ -705,12 +534,8 @@ export default function SettingsTab() {
     setActiveModal(null);
     setEditingItem(null);
     setBannerFile(null);
-    setAdminForm({ name: "", email: "", role: "admin" });
+    setAdminForm({ name: '', email: '', role: 'admin' });
   };
-
-  // =========================================================
-  // LOADING
-  // =========================================================
 
   if (loading) {
     return (
@@ -725,9 +550,6 @@ export default function SettingsTab() {
 
   return (
     <div className="space-y-8 max-w-5xl pb-10">
-      {/* =====================================================
-          HEADER
-      ===================================================== */}
       <div>
         <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
           Pengaturan Sistem
@@ -737,9 +559,6 @@ export default function SettingsTab() {
         </p>
       </div>
 
-      {/* =====================================================
-          1. HERO BANNER
-      ===================================================== */}
       <Card className="border border-gray-100 shadow-sm rounded-2xl overflow-hidden bg-white">
         <CardHeader className="bg-gray-50/50 border-b border-gray-100 pb-4">
           <div className="flex justify-between items-center">
@@ -748,7 +567,7 @@ export default function SettingsTab() {
               <CardTitle>Hero Banner Carousel</CardTitle>
             </div>
             <Button
-              onClick={() => openModal("banner")}
+              onClick={() => openModal('banner')}
               className="bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow-sm text-sm h-9"
             >
               <Plus className="w-4 h-4 mr-1" />
@@ -792,11 +611,11 @@ export default function SettingsTab() {
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block mt-1 ${
                           b.is_active
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-gray-100 text-gray-500"
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-gray-100 text-gray-500'
                         }`}
                       >
-                        {b.is_active ? "Aktif" : "Non-Aktif"}
+                        {b.is_active ? 'Aktif' : 'Non-Aktif'}
                       </span>
                     </div>
                   </div>
@@ -804,7 +623,7 @@ export default function SettingsTab() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => openModal("banner", b)}
+                      onClick={() => openModal('banner', b)}
                       className="h-8 w-8 rounded-lg"
                     >
                       <Edit className="w-4 h-4 text-gray-600" />
@@ -825,9 +644,6 @@ export default function SettingsTab() {
         </CardContent>
       </Card>
 
-      {/* =====================================================
-          2. PROMO
-      ===================================================== */}
       <Card className="border border-gray-100 shadow-sm rounded-2xl overflow-hidden bg-white">
         <CardHeader className="bg-gray-50/50 border-b border-gray-100 pb-4">
           <div className="flex justify-between items-center">
@@ -836,7 +652,7 @@ export default function SettingsTab() {
               <CardTitle>Kode Promo Diskon</CardTitle>
             </div>
             <Button
-              onClick={() => openModal("promo")}
+              onClick={() => openModal('promo')}
               className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm text-sm h-9"
             >
               <Plus className="w-4 h-4 mr-1" />
@@ -856,13 +672,8 @@ export default function SettingsTab() {
             ) : (
               promos.map((p) => {
                 const now = new Date();
-                const isExpired = p.end_date
-                  ? new Date(p.end_date) < now
-                  : false;
-                const isFullyUsed =
-                  p.usage_limit !== null &&
-                  (p.used_count || 0) >= (p.usage_limit || 0);
-
+                const isExpired = p.end_date ? new Date(p.end_date) < now : false;
+                const isFullyUsed = p.usage_limit !== null && (p.used_count || 0) >= (p.usage_limit || 0);
                 return (
                   <div
                     key={p.id}
@@ -874,8 +685,8 @@ export default function SettingsTab() {
                           {p.code}
                         </span>
                         <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                          {p.discount_type === "nominal"
-                            ? `Rp ${Number(p.discount_value).toLocaleString("id-ID")}`
+                          {p.discount_type === 'nominal'
+                            ? `Rp ${Number(p.discount_value).toLocaleString('id-ID')}`
                             : `${p.discount_value}%`}
                         </span>
                         {(() => {
@@ -909,14 +720,14 @@ export default function SettingsTab() {
                       </div>
                       <div className="text-xs text-gray-500 flex gap-4 mt-1 flex-wrap">
                         <span>
-                          Min Order:{" "}
+                          Min Order:{' '}
                           {p.min_order_value
-                            ? `Rp ${Number(p.min_order_value).toLocaleString("id-ID")}`
-                            : "-"}
+                            ? `Rp ${Number(p.min_order_value).toLocaleString('id-ID')}`
+                            : '-'}
                         </span>
                         <span>
                           Terpakai: {p.used_count || 0}
-                          {p.usage_limit ? `/${p.usage_limit}` : ""}
+                          {p.usage_limit ? `/${p.usage_limit}` : ''}
                         </span>
                       </div>
                     </div>
@@ -924,7 +735,7 @@ export default function SettingsTab() {
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => openModal("promo", p)}
+                        onClick={() => openModal('promo', p)}
                         className="h-8 w-8 rounded-lg"
                       >
                         <Edit className="w-4 h-4 text-gray-600" />
@@ -946,9 +757,6 @@ export default function SettingsTab() {
         </CardContent>
       </Card>
 
-      {/* =====================================================
-          3. AKUN ADMIN
-      ===================================================== */}
       <Card className="border border-gray-100 shadow-sm rounded-2xl overflow-hidden bg-white">
         <CardHeader className="bg-gray-50/50 border-b border-gray-100 pb-4">
           <div className="flex justify-between items-center">
@@ -957,7 +765,7 @@ export default function SettingsTab() {
               <CardTitle>Akun Admin</CardTitle>
             </div>
             <Button
-              onClick={() => openModal("admin")}
+              onClick={() => openModal('admin')}
               className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm text-sm h-9"
             >
               <Plus className="w-4 h-4 mr-1" />
@@ -978,16 +786,14 @@ export default function SettingsTab() {
               admins.map((a) => (
                 <div
                   key={a.id_user}
-                  // PERBAIKAN: Layout responsif, tambah flex-wrap, & min-w-0
                   className="p-5 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-gray-50 transition gap-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold flex shrink-0 items-center justify-center text-sm">
                       {a.nama_user
                         ? a.nama_user.charAt(0).toUpperCase()
-                        : "A"}
+                        : 'A'}
                     </div>
-                    {/* PERBAIKAN: truncate untuk teks yang panjang */}
                     <div className="min-w-0">
                       <p className="font-bold text-gray-900 text-sm truncate">
                         {a.nama_user}
@@ -997,7 +803,6 @@ export default function SettingsTab() {
                       </p>
                     </div>
                   </div>
-
                   <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     <span className="text-xs font-bold px-2.5 py-1 rounded bg-purple-50 text-purple-700 border border-purple-200">
                       ADMIN
@@ -1005,7 +810,7 @@ export default function SettingsTab() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => openModal("admin", a)}
+                      onClick={() => openModal('admin', a)}
                       className="h-8 w-8 rounded-lg"
                     >
                       <Edit className="w-4 h-4 text-gray-600" />
@@ -1026,9 +831,6 @@ export default function SettingsTab() {
         </CardContent>
       </Card>
 
-      {/* =====================================================
-          MODAL FORM
-      ===================================================== */}
       {activeModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl relative animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
@@ -1041,31 +843,24 @@ export default function SettingsTab() {
               <X className="w-5 h-5" />
             </button>
 
-            {/* FORM BANNER */}
-            {activeModal === "banner" && (
+            {activeModal === 'banner' && (
               <form onSubmit={handleSaveBanner} className="space-y-4">
                 <h3 className="text-lg font-bold text-gray-900">
-                  {editingItem ? "Edit Banner" : "Tambah Banner"}
+                  {editingItem ? 'Edit Banner' : 'Tambah Banner'}
                 </h3>
                 <div>
-                  <label className="text-xs font-bold text-gray-700">
-                    Judul Banner
-                  </label>
+                  <label className="text-xs font-bold text-gray-700">Judul Banner</label>
                   <input
                     type="text"
                     required
                     value={bannerForm.title}
-                    onChange={(e) =>
-                      setBannerForm({ ...bannerForm, title: e.target.value })
-                    }
+                    onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                     placeholder="Contoh: Promo Lebaran"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-700">
-                    Gambar Banner
-                  </label>
+                  <label className="text-xs font-bold text-gray-700">Gambar Banner</label>
                   <input
                     type="file"
                     accept="image/*"
@@ -1083,24 +878,18 @@ export default function SettingsTab() {
                   )}
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-700">
-                    Link Tujuan (Klik Banner Menuju)
-                  </label>
+                  <label className="text-xs font-bold text-gray-700">Link Tujuan (Klik Banner Menuju)</label>
                   <select
                     value={
-                      bannerForm.link_url.startsWith("/product/")
+                      bannerForm.link_url.startsWith('/product/')
                         ? bannerForm.link_url
                         : bannerForm.link_url
-                        ? "__custom__"
-                        : ""
+                        ? '__custom__'
+                        : ''
                     }
                     onChange={(e) => {
                       const val = e.target.value;
-                      if (val === "__custom__") {
-                        setBannerForm({ ...bannerForm, link_url: "" });
-                      } else {
-                        setBannerForm({ ...bannerForm, link_url: val });
-                      }
+                      setBannerForm({ ...bannerForm, link_url: val === '__custom__' ? '' : val });
                     }}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                   >
@@ -1112,13 +901,11 @@ export default function SettingsTab() {
                     ))}
                     <option value="__custom__">✏️ Custom URL (tulis sendiri)</option>
                   </select>
-                  {(bannerForm.link_url && !bannerForm.link_url.startsWith("/product/")) && (
+                  {bannerForm.link_url && !bannerForm.link_url.startsWith('/product/') && (
                     <input
                       type="text"
                       value={bannerForm.link_url}
-                      onChange={(e) =>
-                        setBannerForm({ ...bannerForm, link_url: e.target.value })
-                      }
+                      onChange={(e) => setBannerForm({ ...bannerForm, link_url: e.target.value })}
                       className="w-full mt-2 p-2.5 border rounded-xl text-sm"
                       placeholder="Contoh: /products atau https://..."
                     />
@@ -1130,18 +917,11 @@ export default function SettingsTab() {
                   )}
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-700">
-                    Urutan
-                  </label>
+                  <label className="text-xs font-bold text-gray-700">Urutan</label>
                   <input
                     type="number"
                     value={bannerForm.sort_order}
-                    onChange={(e) =>
-                      setBannerForm({
-                        ...bannerForm,
-                        sort_order: Number(e.target.value),
-                      })
-                    }
+                    onChange={(e) => setBannerForm({ ...bannerForm, sort_order: Number(e.target.value) })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                   />
                 </div>
@@ -1150,18 +930,10 @@ export default function SettingsTab() {
                     type="checkbox"
                     id="banner_is_active"
                     checked={bannerForm.is_active}
-                    onChange={(e) =>
-                      setBannerForm({
-                        ...bannerForm,
-                        is_active: e.target.checked,
-                      })
-                    }
+                    onChange={(e) => setBannerForm({ ...bannerForm, is_active: e.target.checked })}
                     className="rounded"
                   />
-                  <label
-                    htmlFor="banner_is_active"
-                    className="text-xs font-semibold text-gray-700"
-                  >
+                  <label htmlFor="banner_is_active" className="text-xs font-semibold text-gray-700">
                     Aktifkan Banner
                   </label>
                 </div>
@@ -1176,49 +948,34 @@ export default function SettingsTab() {
                       Mengunggah...
                     </>
                   ) : (
-                    "Simpan Banner"
+                    'Simpan Banner'
                   )}
                 </Button>
               </form>
             )}
 
-            {/* FORM PROMO */}
-            {activeModal === "promo" && (
+            {activeModal === 'promo' && (
               <form onSubmit={handleSavePromo} className="space-y-4">
                 <h3 className="text-lg font-bold text-gray-900">
-                  {editingItem ? "Edit Kode Promo" : "Buat Kode Promo"}
+                  {editingItem ? 'Edit Kode Promo' : 'Buat Kode Promo'}
                 </h3>
                 <div>
-                  <label className="text-xs font-bold text-gray-700">
-                    Kode Promo
-                  </label>
+                  <label className="text-xs font-bold text-gray-700">Kode Promo</label>
                   <input
                     type="text"
                     required
                     value={promoForm.code}
-                    onChange={(e) =>
-                      setPromoForm({
-                        ...promoForm,
-                        code: e.target.value.toUpperCase(),
-                      })
-                    }
+                    onChange={(e) => setPromoForm({ ...promoForm, code: e.target.value.toUpperCase() })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm font-mono uppercase"
                     placeholder="LEBARAN2026"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-gray-700">
-                      Tipe Diskon
-                    </label>
+                    <label className="text-xs font-bold text-gray-700">Tipe Diskon</label>
                     <select
                       value={promoForm.discount_type}
-                      onChange={(e) =>
-                        setPromoForm({
-                          ...promoForm,
-                          discount_type: e.target.value,
-                        })
-                      }
+                      onChange={(e) => setPromoForm({ ...promoForm, discount_type: e.target.value })}
                       className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                     >
                       <option value="nominal">Nominal (Rp)</option>
@@ -1226,54 +983,33 @@ export default function SettingsTab() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-gray-700">
-                      Nilai Diskon
-                    </label>
+                    <label className="text-xs font-bold text-gray-700">Nilai Diskon</label>
                     <input
                       type="number"
                       required
                       value={promoForm.discount_value}
-                      onChange={(e) =>
-                        setPromoForm({
-                          ...promoForm,
-                          discount_value: Number(e.target.value),
-                        })
-                      }
+                      onChange={(e) => setPromoForm({ ...promoForm, discount_value: Number(e.target.value) })}
                       className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-gray-700">
-                      Min. Belanja
-                    </label>
+                    <label className="text-xs font-bold text-gray-700">Min. Belanja</label>
                     <input
                       type="number"
                       value={promoForm.min_order_value}
-                      onChange={(e) =>
-                        setPromoForm({
-                          ...promoForm,
-                          min_order_value: e.target.value,
-                        })
-                      }
+                      onChange={(e) => setPromoForm({ ...promoForm, min_order_value: e.target.value })}
                       className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                       placeholder="Optional"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-gray-700">
-                      Max Diskon
-                    </label>
+                    <label className="text-xs font-bold text-gray-700">Max Diskon</label>
                     <input
                       type="number"
                       value={promoForm.max_discount}
-                      onChange={(e) =>
-                        setPromoForm({
-                          ...promoForm,
-                          max_discount: e.target.value,
-                        })
-                      }
+                      onChange={(e) => setPromoForm({ ...promoForm, max_discount: e.target.value })}
                       className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                       placeholder="Optional"
                     />
@@ -1281,42 +1017,30 @@ export default function SettingsTab() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-gray-700">
-                      Tanggal Mulai
-                    </label>
+                    <label className="text-xs font-bold text-gray-700">Tanggal Mulai</label>
                     <input
                       type="datetime-local"
                       value={promoForm.start_date}
-                      onChange={(e) =>
-                        setPromoForm({ ...promoForm, start_date: e.target.value })
-                      }
+                      onChange={(e) => setPromoForm({ ...promoForm, start_date: e.target.value })}
                       className="w-full mt-1 p-2 border rounded-xl text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-gray-700">
-                      Tanggal Selesai
-                    </label>
+                    <label className="text-xs font-bold text-gray-700">Tanggal Selesai</label>
                     <input
                       type="datetime-local"
                       value={promoForm.end_date}
-                      onChange={(e) =>
-                        setPromoForm({ ...promoForm, end_date: e.target.value })
-                      }
+                      onChange={(e) => setPromoForm({ ...promoForm, end_date: e.target.value })}
                       className="w-full mt-1 p-2 border rounded-xl text-xs"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-700">
-                    Batas Penggunaan
-                  </label>
+                  <label className="text-xs font-bold text-gray-700">Batas Penggunaan</label>
                   <input
                     type="number"
                     value={promoForm.usage_limit}
-                    onChange={(e) =>
-                      setPromoForm({ ...promoForm, usage_limit: e.target.value })
-                    }
+                    onChange={(e) => setPromoForm({ ...promoForm, usage_limit: e.target.value })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                     placeholder="Kosongkan jika tak terbatas"
                   />
@@ -1326,18 +1050,10 @@ export default function SettingsTab() {
                     type="checkbox"
                     id="promo_is_active"
                     checked={promoForm.is_active}
-                    onChange={(e) =>
-                      setPromoForm({
-                        ...promoForm,
-                        is_active: e.target.checked,
-                      })
-                    }
+                    onChange={(e) => setPromoForm({ ...promoForm, is_active: e.target.checked })}
                     className="rounded"
                   />
-                  <label
-                    htmlFor="promo_is_active"
-                    className="text-xs font-semibold text-gray-700"
-                  >
+                  <label htmlFor="promo_is_active" className="text-xs font-semibold text-gray-700">
                     Status Promo Aktif
                   </label>
                 </div>
@@ -1350,11 +1066,10 @@ export default function SettingsTab() {
               </form>
             )}
 
-            {/* FORM ADMIN */}
-            {activeModal === "admin" && (
+            {activeModal === 'admin' && (
               <form onSubmit={handleSaveAdmin} className="space-y-4">
                 <h3 className="text-lg font-bold text-gray-900">
-                  {editingItem ? "Edit Admin" : "Tambah Admin"}
+                  {editingItem ? 'Edit Admin' : 'Tambah Admin'}
                 </h3>
                 <div>
                   <label className="text-xs font-bold text-gray-700">Nama</label>
@@ -1362,9 +1077,7 @@ export default function SettingsTab() {
                     type="text"
                     required
                     value={adminForm.name}
-                    onChange={(e) =>
-                      setAdminForm({ ...adminForm, name: e.target.value })
-                    }
+                    onChange={(e) => setAdminForm({ ...adminForm, name: e.target.value })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                     placeholder="Nama admin"
                     disabled={savingAdmin}
@@ -1376,9 +1089,7 @@ export default function SettingsTab() {
                     type="email"
                     required
                     value={adminForm.email}
-                    onChange={(e) =>
-                      setAdminForm({ ...adminForm, email: e.target.value })
-                    }
+                    onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm disabled:bg-gray-100 disabled:text-gray-500"
                     placeholder="email@example.com"
                     disabled={savingAdmin || Boolean(editingItem)}
@@ -1413,7 +1124,7 @@ export default function SettingsTab() {
                       Memproses...
                     </>
                   ) : (
-                    "Simpan Admin"
+                    'Simpan Admin'
                   )}
                 </Button>
               </form>
@@ -1422,9 +1133,6 @@ export default function SettingsTab() {
         </div>
       )}
 
-{/* =====================================================
-          SHADCN ALERT DIALOG
-      ===================================================== */}
       <AlertDialog
         open={confirmDialog.open}
         onOpenChange={(open) => {

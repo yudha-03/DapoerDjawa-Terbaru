@@ -5,4 +5,3 @@ export class CreateBiteshipOrderDto {
   @IsString()
   orderId: string;
 }
-

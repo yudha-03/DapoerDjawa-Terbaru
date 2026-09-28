@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Min, Max } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class RatesDto {
   @IsNotEmpty({ message: 'Tujuan tidak valid' })
@@ -34,4 +34,3 @@ export class RatesDto {
   @Min(0)
   itemValue?: number;
 }
-

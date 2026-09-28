@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import React, { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { User, Mail, Shield, LogOut, Loader2 } from "lucide-react";
-import type { User as SupabaseUser } from "@supabase/supabase-js";
+import React, { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { Loader2, LogOut, Mail, Shield, User } from 'lucide-react';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
 
-import { supabase } from "@/lib/supabase";
-import { toast } from "@/components/ui/toast";
-import { Button } from "@/components/ui/button";
+import { supabase } from '@/lib/supabase';
+import { toast } from '@/components/ui/toast';
+import { Button } from '@/components/ui/button';
 
 type UserData = {
   name: string;
@@ -23,22 +23,18 @@ export default function UserProfile() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Mengambil data profile dari tabel users untuk mendapatkan role yang valid.
-  // Query menggunakan email sesuai dengan relasi tabel saat ini.
   const loadUserProfile = useCallback(async (user: SupabaseUser) => {
     if (!user.email) return;
-
     try {
       const { data } = await supabase
-        .from("users")
-        .select("role, nama_user")
-        .eq("email", user.email)
+        .from('users')
+        .select('role, nama_user')
+        .eq('email', user.email)
         .maybeSingle();
-
       setUserData({
-        name: data?.nama_user || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "Pengguna DapoerDjawa",
+        name: data?.nama_user || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Pengguna DapoerDjawa',
         email: user.email,
-        role: data?.role || "user", // Role utama diverifikasi dan diambil dari database
+        role: data?.role || 'user',
         photoURL: user.user_metadata?.avatar_url || user.user_metadata?.picture,
       });
     } catch {
@@ -54,12 +50,11 @@ export default function UserProfile() {
     const initAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!isMounted) return;
-
       if (session?.user) {
         await loadUserProfile(session.user);
       } else {
         setIsLoading(false);
-        router.replace("/login");
+        router.replace('/login');
       }
     };
 
@@ -69,10 +64,8 @@ export default function UserProfile() {
       if (!isMounted) return;
       if (!session?.user) {
         setIsLoading(false);
-        return router.replace("/login");
+        return router.replace('/login');
       }
-      
-      // Delay eksekusi query DB setelah auth callback selesai untuk menghindari race condition
       setTimeout(() => { if (isMounted) loadUserProfile(session.user); }, 0);
     });
 
@@ -85,23 +78,21 @@ export default function UserProfile() {
   const handleLogout = async () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
-
     const { error } = await supabase.auth.signOut();
     if (error) {
-      toast.add({ type: "error", title: "Gagal Keluar", description: "Terjadi kesalahan saat logout. Silakan coba lagi." });
+      toast.add({ type: 'error', title: 'Gagal Keluar', description: 'Terjadi kesalahan saat logout. Silakan coba lagi.' });
       setIsLoggingOut(false);
       return;
     }
-
-    toast.add({ type: "success", title: "Berhasil Keluar", description: "Anda telah keluar dari akun." });
-    router.replace("/login");
+    toast.add({ type: 'success', title: 'Berhasil Keluar', description: 'Anda telah keluar dari akun.' });
+    router.replace('/login');
   };
 
   const getRoleBadgeStyle = (role: string) => {
     const r = role.toLowerCase();
-    if (r === "owner") return "border-purple-200 bg-purple-50 text-purple-700";
-    if (r === "admin") return "border-red-200 bg-red-50 text-red-600";
-    return "border-green-200 bg-green-50 text-green-600";
+    if (r === 'owner') return 'border-purple-200 bg-purple-50 text-purple-700';
+    if (r === 'admin') return 'border-red-200 bg-red-50 text-red-600';
+    return 'border-green-200 bg-green-50 text-green-600';
   };
 
   if (isLoading) {
@@ -132,7 +123,7 @@ export default function UserProfile() {
     return (
       <div className="flex flex-col items-center justify-center p-10">
         <p className="mb-4 text-sm text-gray-500">Sesi login tidak ditemukan.</p>
-        <Button onClick={() => router.replace("/login")} className="bg-black text-white hover:bg-gray-800">Kembali ke Login</Button>
+        <Button onClick={() => router.replace('/login')} className="bg-black text-white hover:bg-gray-800">Kembali ke Login</Button>
       </div>
     );
   }

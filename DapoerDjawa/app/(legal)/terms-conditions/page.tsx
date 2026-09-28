@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
-import TermsConditions from "./components/TermsConditions";
-import { STORE_NAME } from "@/lib/store-defaults";
+import type { Metadata } from 'next';
+
+import { STORE_NAME } from '@/lib/store-defaults';
+import TermsConditions from './components/TermsConditions';
 
 export const metadata: Metadata = {
   title: `Syarat & Ketentuan | ${STORE_NAME}`,

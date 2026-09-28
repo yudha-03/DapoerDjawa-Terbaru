@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { Minus, Plus, X, ShoppingBag } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { motion } from "framer-motion";
+import Image from 'next/image';
+import Link from 'next/link';
+import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+import { Skeleton } from '@/components/ui/skeleton';
 
 export type CartItem = { id: string; variant_id: string; name: string; ukuran: string; img: string; price: number; qty: number; };
 
@@ -56,7 +56,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
           <div className="flex items-center justify-end gap-4 w-auto md:w-44"><div className="text-right flex-1 md:w-32">Total Harga</div><div className="w-10 shrink-0" /></div>
         </div>
       </div>
-      <motion.div 
+      <motion.div
         className="space-y-4"
         initial="hidden"
         animate="visible"
@@ -66,12 +66,12 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
         }}
       >
         {items.map((item) => (
-          <motion.div 
-            key={item.id} 
+          <motion.div
+            key={item.id}
             className="flex flex-col md:flex-row md:items-center p-4 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-md transition-shadow gap-4 md:gap-0"
             variants={{
               hidden: { opacity: 0, x: -20 },
-              visible: { opacity: 1, x: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+              visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
             }}
           >
             <div className="flex items-center gap-4 md:gap-5 flex-1">
@@ -81,7 +81,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-gray-900 text-base md:text-lg mb-1 truncate">{item.name}</h3>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-gray-500 font-medium text-sm md:text-base">Rp{item.price.toLocaleString("id-ID")}</p>
+                  <p className="text-gray-500 font-medium text-sm md:text-base">Rp{item.price.toLocaleString('id-ID')}</p>
                   {item.ukuran && <span className="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full font-semibold">{item.ukuran}</span>}
                 </div>
               </div>
@@ -98,7 +98,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
               <div className="flex items-center justify-end gap-3 md:gap-4 w-auto md:w-44">
                 <div className="text-right flex-1 md:w-32">
                   <span className="md:hidden text-[10px] uppercase font-bold text-gray-400 block mb-0.5">Total</span>
-                  <span className="font-bold text-gray-900 text-base md:text-lg">Rp{(item.price * item.qty).toLocaleString("id-ID")}</span>
+                  <span className="font-bold text-gray-900 text-base md:text-lg">Rp{(item.price * item.qty).toLocaleString('id-ID')}</span>
                 </div>
                 <button onClick={() => onRemoveItem(item.id)} className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors shrink-0 active:scale-95" title="Hapus Produk"><X className="w-5 h-5" /></button>
               </div>

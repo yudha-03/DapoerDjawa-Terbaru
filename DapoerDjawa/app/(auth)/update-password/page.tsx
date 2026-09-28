@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
-import UpdatePasswordForm from "./components/UpdatePasswordForm";
-import { Footer } from "@/components/layout/Navbar";
-import { STORE_NAME } from "@/lib/store-defaults";
+import type { Metadata } from 'next';
+
+import UpdatePasswordForm from './components/UpdatePasswordForm';
+import { Footer } from '@/components/layout/Navbar';
+import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
   title: `Update Password | ${STORE_NAME}`,

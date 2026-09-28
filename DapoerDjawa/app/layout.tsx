@@ -20,6 +20,19 @@ export const metadata: Metadata = {
   description: STORE_DESCRIPTION,
   keywords: [STORE_NAME, 'toko kue', 'kue kering', 'cookies'],
   robots: { index: true, follow: true },
+  openGraph: {
+    title: STORE_NAME,
+    description: STORE_DESCRIPTION,
+    url: STORE_DOMAIN,
+    siteName: STORE_NAME,
+    type: 'website',
+    locale: 'id_ID',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: STORE_NAME,
+    description: STORE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

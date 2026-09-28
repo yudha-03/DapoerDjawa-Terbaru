@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://dapoerdjawa.com';
+  const baseUrl = 'https://www.dapoerdjawa.my.id';
   return {
     rules: {
       userAgent: '*',

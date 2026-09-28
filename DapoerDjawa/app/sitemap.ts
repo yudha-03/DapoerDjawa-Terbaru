@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { supabase } from '@/lib/supabase';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'https://dapoerdjawa.com';
+  const baseUrl = 'https://www.dapoerdjawa.my.id';
   const staticPages = [
     {
       url: baseUrl,

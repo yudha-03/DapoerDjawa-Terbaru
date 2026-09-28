@@ -29,7 +29,7 @@ export default function UserProfile() {
       const { data } = await supabase
         .from('users')
         .select('role, nama_user')
-        .eq('email', user.email)
+        .eq('id_user', user.id)
         .maybeSingle();
       setUserData({
         name: data?.nama_user || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Pengguna DapoerDjawa',

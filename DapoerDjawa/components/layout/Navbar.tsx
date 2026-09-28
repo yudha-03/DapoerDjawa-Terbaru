@@ -73,7 +73,7 @@ export default function Navbar() {
         const { data, error } = await supabase
           .from('users')
           .select('role')
-          .eq('email', session.user.email)
+          .eq('id_user', session.user.id)
           .maybeSingle<DatabaseUser>();
         if (error) throw error;
         const role = data?.role?.toLowerCase() ?? 'user';

@@ -67,7 +67,7 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
         const { data: profile, error: profileError } = await supabase
           .from('users')
           .select('role')
-          .eq('email', session.user.email)
+          .eq('id_user', session.user.id)
           .maybeSingle();
         if (profileError || !profile || (profile.role !== 'admin' && profile.role !== 'owner')) {
           if (isMounted) router.replace('/login');

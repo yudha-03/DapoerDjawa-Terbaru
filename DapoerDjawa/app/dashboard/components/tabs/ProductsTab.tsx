@@ -14,7 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import toast, { Toaster } from 'react-hot-toast';
+import { toast } from '@/components/ui/toast';
 
 import { supabase } from '@/lib/supabase';
 
@@ -176,8 +176,8 @@ export default function ProductsTab() {
   ): void => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { toast.error('File yang dipilih harus berupa gambar.'); return; }
-    if (file.size > 5 * 1024 * 1024) { toast.error('Ukuran gambar maksimal 5 MB.'); return; }
+    if (!file.type.startsWith('image/')) { toast.add({ type: 'error', title: 'File yang dipilih harus berupa gambar.' }); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.add({ type: 'error', title: 'Ukuran gambar maksimal 5 MB.' }); return; }
     if (isSecondImage) {
       setImageFile2(file);
       setImagePreview2((prev) => {
@@ -241,7 +241,7 @@ export default function ProductsTab() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName || !formSize || !formPrice || !formStock || !formWeight || !formTinggi || !formDiameter) {
-      toast.error('Mohon lengkapi semua data teks produk!');
+      toast.add({ type: 'error', title: 'Mohon lengkapi semua data teks produk!' });
       return;
     }
     const price = Number(formPrice);
@@ -249,11 +249,11 @@ export default function ProductsTab() {
     const weight = Number(formWeight);
     const tinggi = Number(formTinggi);
     const diameter = Number(formDiameter);
-    if (!Number.isFinite(price) || price <= 0) { toast.error('Harga produk tidak valid.'); return; }
-    if (!Number.isInteger(stock) || stock < 0) { toast.error('Stok produk tidak valid.'); return; }
-    if (!Number.isInteger(weight) || weight <= 0) { toast.error('Berat kemasan tidak valid (harus lebih dari 0 gram).'); return; }
-    if (!Number.isFinite(tinggi) || tinggi <= 0) { toast.error('Tinggi kemasan tidak valid.'); return; }
-    if (!Number.isFinite(diameter) || diameter <= 0) { toast.error('Lebar/diameter kemasan tidak valid.'); return; }
+    if (!Number.isFinite(price) || price <= 0) { toast.add({ type: 'error', title: 'Harga produk tidak valid.' }); return; }
+    if (!Number.isInteger(stock) || stock < 0) { toast.add({ type: 'error', title: 'Stok produk tidak valid.' }); return; }
+    if (!Number.isInteger(weight) || weight <= 0) { toast.add({ type: 'error', title: 'Berat kemasan tidak valid (harus lebih dari 0 gram).' }); return; }
+    if (!Number.isFinite(tinggi) || tinggi <= 0) { toast.add({ type: 'error', title: 'Tinggi kemasan tidak valid.' }); return; }
+    if (!Number.isFinite(diameter) || diameter <= 0) { toast.add({ type: 'error', title: 'Lebar/diameter kemasan tidak valid.' }); return; }
     setIsSubmitting(true);
     try {
       let finalImageUrl = imagePreview || '';
@@ -293,7 +293,7 @@ export default function ProductsTab() {
         if (variantError) throw new Error(`Gagal memperbarui varian: ${variantError.message}`);
         if (imageFile && editingProduct.image_url) await deleteImageIfUnused(editingProduct.image_url, 'img');
         if (imageFile2 && editingProduct.foto_2) await deleteImageIfUnused(editingProduct.foto_2, 'foto_2');
-        toast.success('Produk berhasil diperbarui!');
+        toast.add({ type: 'success', title: 'Produk berhasil diperbarui!' });
       } else {
         let productId = '';
         const { data: existingProduct, error: searchError } = await supabase
@@ -336,20 +336,20 @@ export default function ProductsTab() {
           if (!existingProduct?.id) await supabase.from('produk').delete().eq('id', productId);
           throw new Error(`Gagal menyimpan varian produk: ${variantInsertError.message}`);
         }
-        toast.success('Produk berhasil ditambahkan!');
+        toast.add({ type: 'success', title: 'Produk berhasil ditambahkan!' });
       }
       setIsModalOpen(false);
       resetForm();
       setRefreshKey((current) => current + 1);
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error));
+      toast.add({ type: 'error', title: getErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const executeDelete = async (product: ProductVariant): Promise<void> => {
-    const loadingToast = toast.loading('Menghapus produk...');
+    const loadingToast = toast.add({ type: 'loading', title: 'Menghapus produk...' });
     try {
       const { data: variantData, error: variantFetchError } = await supabase
         .from('produk_varian')
@@ -371,28 +371,19 @@ export default function ProductsTab() {
       }
       if (variantData?.img) await deleteImageIfUnused(variantData.img, 'img');
       if (variantData?.foto_2) await deleteImageIfUnused(variantData.foto_2, 'foto_2');
-      toast.success('Produk berhasil dihapus.', { id: loadingToast });
+      toast.close(loadingToast);
+      toast.add({ type: 'success', title: 'Produk berhasil dihapus.' });
       setRefreshKey((current) => current + 1);
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error), { id: loadingToast });
+      toast.close(loadingToast);
+      toast.add({ type: 'error', title: getErrorMessage(error) });
     }
   };
 
   const handleDeleteClick = (product: ProductVariant): void => {
-    toast(
-      (t) => (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm font-medium text-gray-800">
-            Apakah kamu yakin ingin menghapus <span className="font-bold">&quot;{product.name}&quot;</span>?
-          </p>
-          <div className="flex justify-end gap-2">
-            <button onClick={() => toast.dismiss(t.id)} className="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-200">Batal</button>
-            <button onClick={() => { toast.dismiss(t.id); void executeDelete(product); }} className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700">Ya, Hapus</button>
-          </div>
-        </div>
-      ),
-      { duration: Infinity }
-    );
+    if (window.confirm(`Apakah kamu yakin ingin menghapus "${product.name}"?`)) {
+      void executeDelete(product);
+    }
   };
 
   const formatRupiah = (value: number): string =>
@@ -414,7 +405,6 @@ export default function ProductsTab() {
 
   return (
     <div className="relative space-y-6">
-      <Toaster position="top-center" reverseOrder={false} />
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-bold text-gray-800">Manajemen Produk</h2>

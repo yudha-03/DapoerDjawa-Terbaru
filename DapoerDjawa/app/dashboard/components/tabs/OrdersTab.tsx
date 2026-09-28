@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { toast } from 'react-hot-toast';
+import { toast } from '@/components/ui/toast';
 
 interface OrderItem {
   id: string;
@@ -119,7 +119,7 @@ export default function OrdersTab() {
 
   const handleRequestPickup = async (orderId: string) => {
     setIsProcessingPickup(true);
-    const loadingToast = toast.loading('Meminta pickup ke Biteship...');
+    const loadingToast = toast.add({ type: 'loading', title: 'Meminta pickup ke Biteship...' });
     try {
       const { data: { session: pickupSession } } = await supabase.auth.getSession();
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/biteship/order`, {
@@ -130,7 +130,8 @@ export default function OrdersTab() {
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || 'Gagal membuat pengiriman');
       const newTrackingNumber = result.tracking_number || result.resi;
-      toast.success(`Pickup berhasil! Resi: ${newTrackingNumber}`, { id: loadingToast });
+      toast.close(loadingToast);
+      toast.add({ type: 'success', title: `Pickup berhasil! Resi: ${newTrackingNumber}` });
       if (selectedOrder) {
         setSelectedOrder({
           ...selectedOrder,
@@ -140,7 +141,8 @@ export default function OrdersTab() {
       }
       setRefreshKey((prev) => prev + 1);
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Gagal request pickup', { id: loadingToast });
+      toast.close(loadingToast);
+      toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal request pickup' });
     } finally {
       setIsProcessingPickup(false);
     }
@@ -172,7 +174,7 @@ export default function OrdersTab() {
           .update({ status: 'delivered' })
           .eq('id', selectedOrder.id);
         if (!error) {
-          toast.success('Yeay! Paket ini terdeteksi sudah sampai (Delivered).');
+          toast.add({ type: 'success', title: 'Yeay! Paket ini terdeteksi sudah sampai (Delivered).' });
           setSelectedOrder((prev) => prev ? { ...prev, status: 'delivered' } : null);
           setOrders((prev) =>
             prev.map((o) => o.id === selectedOrder.id ? { ...o, status: 'delivered' } : o)
@@ -180,7 +182,7 @@ export default function OrdersTab() {
         }
       }
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : 'Gagal melacak paket');
+      toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal melacak paket' });
     } finally {
       setIsTracking(false);
     }

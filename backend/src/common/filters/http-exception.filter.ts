@@ -31,9 +31,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return response.status(status).json({ error: fallback });
     }
     const res = exception.getResponse();
-    const message = typeof res === 'string'
+    const raw = typeof res === 'string'
       ? res
-      : (res as Record<string, unknown>).message as string || fallback;
+      : (res as Record<string, unknown>).message;
+    const message = Array.isArray(raw) ? raw.join(', ') : (typeof raw === 'string' ? raw : fallback);
     response.status(status).json({ error: message });
   }
 }

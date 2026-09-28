@@ -22,7 +22,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Edit, Image as ImageIcon, Loader2, Plus, Ticket, Trash2, Users, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/components/ui/toast';
 
 type HeroBanner = {
   id: string;
@@ -231,31 +231,29 @@ export default function SettingsTab() {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (editingItem && 'id' in editingItem && editingItem.id) {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/banners/${editingItem.id}`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/banners/${editingItem.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error('Gagal update banner');
-        toast.success('Banner berhasil diperbarui!');
+        toast.add({ type: 'success', title: 'Banner berhasil diperbarui!' });
       } else {
         if (!finalImageUrl) throw new Error('Gambar banner wajib diisi!');
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/banners`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/banners`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error('Gagal menyimpan banner');
-        toast.success('Banner baru berhasil ditambahkan!');
+        toast.add({ type: 'success', title: 'Banner baru berhasil ditambahkan!' });
       }
       closeModal();
       await fetchData();
     } catch (error) {
-      toast.error(
-        error instanceof Error
+      toast.add({ type: 'error', title: error instanceof Error
           ? error.message
-          : 'Terjadi kesalahan saat menyimpan banner.'
-      );
+          : 'Terjadi kesalahan saat menyimpan banner.' });
     } finally {
       setIsUploadingBanner(false);
     }
@@ -276,15 +274,15 @@ export default function SettingsTab() {
       }
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/banners/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/banners/${id}`, {
         method: 'DELETE',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
       if (!res.ok) throw new Error('Gagal menghapus banner dari backend');
-      toast.success('Banner berhasil dihapus!');
+      toast.add({ type: 'success', title: 'Banner berhasil dihapus!' });
       await fetchData();
     } catch {
-      toast.error('Terjadi kesalahan saat menghapus banner.');
+      toast.add({ type: 'error', title: 'Terjadi kesalahan saat menghapus banner.' });
     }
   };
 
@@ -306,34 +304,34 @@ export default function SettingsTab() {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (editingItem && 'id' in editingItem && editingItem.id) {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/promos/${editingItem.id}`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/promos/${editingItem.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
           const err = await res.json();
-          toast.error(`Gagal update promo: ${err.message || res.status}`);
+          toast.add({ type: 'error', title: `Gagal update promo: ${err.message || res.status}` });
           return;
         }
-        toast.success('Kode promo berhasil diperbarui!');
+        toast.add({ type: 'success', title: 'Kode promo berhasil diperbarui!' });
       } else {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/promos`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/promos`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
           const err = await res.json();
-          toast.error(`Gagal menambahkan promo: ${err.message || res.status}`);
+          toast.add({ type: 'error', title: `Gagal menambahkan promo: ${err.message || res.status}` });
           return;
         }
-        toast.success('Kode promo baru berhasil dibuat!');
+        toast.add({ type: 'success', title: 'Kode promo baru berhasil dibuat!' });
       }
       closeModal();
       await fetchData();
     } catch {
-      toast.error('Terjadi kesalahan saat menyimpan promo.');
+      toast.add({ type: 'error', title: 'Terjadi kesalahan saat menyimpan promo.' });
     }
   };
 
@@ -345,19 +343,19 @@ export default function SettingsTab() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/promos/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/promos/${id}`, {
         method: 'DELETE',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
       if (!res.ok) {
         const err = await res.json();
-        toast.error(`Gagal menghapus promo: ${err.message || res.status}`);
+        toast.add({ type: 'error', title: `Gagal menghapus promo: ${err.message || res.status}` });
         return;
       }
-      toast.success('Kode promo berhasil dihapus!');
+      toast.add({ type: 'success', title: 'Kode promo berhasil dihapus!' });
       await fetchData();
     } catch {
-      toast.error('Terjadi kesalahan saat menghapus promo.');
+      toast.add({ type: 'error', title: 'Terjadi kesalahan saat menghapus promo.' });
     }
   };
 
@@ -365,10 +363,10 @@ export default function SettingsTab() {
     e.preventDefault();
     const namaUser = adminForm.name.trim();
     const email = adminForm.email.trim().toLowerCase();
-    if (!namaUser) return toast.error('Nama admin wajib diisi.');
-    if (!email) return toast.error('Email admin wajib diisi.');
+    if (!namaUser) return toast.add({ type: 'error', title: 'Nama admin wajib diisi.' });
+    if (!email) return toast.add({ type: 'error', title: 'Email admin wajib diisi.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return toast.error('Format email tidak valid.');
+      return toast.add({ type: 'error', title: 'Format email tidak valid.' });
     }
     if (editingItem && 'id_user' in editingItem && editingItem.id_user) {
       try {
@@ -378,14 +376,14 @@ export default function SettingsTab() {
           .update({ nama_user: namaUser })
           .eq('id_user', editingItem.id_user);
         if (error) {
-          toast.error(`Gagal memperbarui admin: ${error.message}`);
+          toast.add({ type: 'error', title: `Gagal memperbarui admin: ${error.message}` });
           return;
         }
-        toast.success('Data admin berhasil diperbarui.');
+        toast.add({ type: 'success', title: 'Data admin berhasil diperbarui.' });
         closeModal();
         await fetchData();
       } catch {
-        toast.error('Terjadi kesalahan saat memperbarui admin.');
+        toast.add({ type: 'error', title: 'Terjadi kesalahan saat memperbarui admin.' });
       } finally {
         setSavingAdmin(false);
       }
@@ -395,11 +393,11 @@ export default function SettingsTab() {
       setSavingAdmin(true);
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) {
-        return toast.error(`Gagal mengambil sesi login: ${sessionError.message}`);
+        return toast.add({ type: 'error', title: `Gagal mengambil sesi login: ${sessionError.message}` });
       }
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) {
-        return toast.error('Sesi login tidak ditemukan. Silakan login ulang.');
+        return toast.add({ type: 'error', title: 'Sesi login tidak ditemukan. Silakan login ulang.' });
       }
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/users`, {
         method: 'POST',
@@ -417,31 +415,27 @@ export default function SettingsTab() {
       }
       if (!response.ok) {
         if (result?.alreadyAdmin) {
-          toast.error('Email tersebut sudah terdaftar sebagai admin.');
+          toast.add({ type: 'error', title: 'Email tersebut sudah terdaftar sebagai admin.' });
         } else {
-          toast.error(
-            result?.error ??
+          toast.add({ type: 'error', title: result?.error ??
             result?.message ??
-            `Gagal menambahkan admin. Status: ${response.status}`
-          );
+            `Gagal menambahkan admin. Status: ${response.status}` });
         }
         return;
       }
       if (result?.promoted) {
-        toast.success('User berhasil diubah menjadi admin.');
+        toast.add({ type: 'success', title: 'User berhasil diubah menjadi admin.' });
       } else if (result?.created) {
-        toast.success('Admin berhasil dibuat. Email undangan telah dikirim.');
+        toast.add({ type: 'success', title: 'Admin berhasil dibuat. Email undangan telah dikirim.' });
       } else {
-        toast.success(result?.message || 'Admin berhasil diproses.');
+        toast.add({ type: 'success', title: result?.message || 'Admin berhasil diproses.' });
       }
       closeModal();
       await fetchData();
     } catch (error) {
-      toast.error(
-        error instanceof Error
+      toast.add({ type: 'error', title: error instanceof Error
           ? error.message
-          : 'Terjadi kesalahan saat menambahkan akun admin.'
-      );
+          : 'Terjadi kesalahan saat menambahkan akun admin.' });
     } finally {
       setSavingAdmin(false);
     }
@@ -455,7 +449,7 @@ export default function SettingsTab() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/users/${id}/role`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/users/${id}/role`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -465,13 +459,13 @@ export default function SettingsTab() {
       });
       if (!res.ok) {
         const err = await res.json();
-        toast.error(`Gagal mengubah role admin: ${err.message || res.status}`);
+        toast.add({ type: 'error', title: `Gagal mengubah role admin: ${err.message || res.status}` });
         return;
       }
-      toast.success('Admin berhasil dikembalikan menjadi user biasa.');
+      toast.add({ type: 'success', title: 'Admin berhasil dikembalikan menjadi user biasa.' });
       await fetchData();
     } catch {
-      toast.error('Terjadi kesalahan saat mengubah role admin.');
+      toast.add({ type: 'error', title: 'Terjadi kesalahan saat mengubah role admin.' });
     }
   };
 

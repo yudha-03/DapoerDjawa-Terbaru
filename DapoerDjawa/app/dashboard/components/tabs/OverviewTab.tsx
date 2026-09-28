@@ -15,7 +15,7 @@ import {
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { supabase } from '@/lib/supabase';
-import toast, { Toaster } from 'react-hot-toast';
+import { toast } from '@/components/ui/toast';
 import FpGrowthVisualization from './FpGrowthVisualization';
 
 type TimeFrame = 'today' | 'last7' | 'last30' | 'thisMonth' | 'thisYear';
@@ -227,7 +227,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         setCurrentRulesCount(res.totalRules);
         setShowFpGrowthResults(true);
         if (res.processData) setFpGrowthProcessData(res.processData);
-        toast.success(`Berhasil! Ditemukan ${res.totalRules} rekomendasi bundling terbaru.`);
+        toast.add({ type: 'success', title: `Berhasil! Ditemukan ${res.totalRules} rekomendasi bundling terbaru.` });
         const statsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/dashboard`, {
           headers: {
             ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
@@ -236,10 +236,10 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         const statsData = await statsRes.json();
         if (statsData.success) setStats(statsData);
       } else {
-        toast.error(`Gagal memproses rekomendasi: ${res.error}`);
+        toast.add({ type: 'error', title: `Gagal memproses rekomendasi: ${res.error}` });
       }
     } catch {
-      toast.error('Terjadi kesalahan saat memproses data.');
+      toast.add({ type: 'error', title: 'Terjadi kesalahan saat memproses data.' });
     } finally {
       setIsLoadingFpGrowth(false);
     }
@@ -498,8 +498,6 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
 
   return (
     <div className="space-y-6">
-      <Toaster position="top-right" reverseOrder={false} />
-
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900">Ringkasan Bisnis</h2>

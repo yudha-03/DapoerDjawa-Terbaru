@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 
 import { Footer } from '@/components/layout/Navbar';
 import { STORE_NAME } from '@/lib/store-defaults';
-import { supabase } from '@/lib/supabase';
+import { supabaseServer as supabase } from '@/lib/supabase-server';
 import DetailClient from './components/DetailClient';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {

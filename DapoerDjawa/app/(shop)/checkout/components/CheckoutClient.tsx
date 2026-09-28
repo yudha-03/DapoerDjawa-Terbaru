@@ -102,7 +102,12 @@ export default function CheckoutClient() {
   const { data: searchResults, isFetching: isSearchingDest } = useQuery({
     queryKey: ['searchDest', debouncedKeyword],
     queryFn: async () => {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/shipping/areas?search=${encodeURIComponent(debouncedKeyword)}`);
+      const { data: { session: areasSession } } = await supabase.auth.getSession();
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/shipping/areas?search=${encodeURIComponent(debouncedKeyword)}`, {
+        headers: {
+          ...(areasSession?.access_token ? { Authorization: `Bearer ${areasSession.access_token}` } : {}),
+        },
+      });
       const result = await res.json();
       return (result.data as DestinationResult[]) || [];
     },

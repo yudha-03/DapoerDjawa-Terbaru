@@ -36,7 +36,12 @@ export async function api<T = unknown>(endpoint: string, options: ApiOptions = {
     headers: reqHeaders,
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = await response.json();
+  let data: any;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(response.ok ? 'Respons tidak valid' : `Server error (${response.status})`);
+  }
   if (!response.ok) {
     throw new Error(data.error || data.message || `API Error: ${response.status}`);
   }

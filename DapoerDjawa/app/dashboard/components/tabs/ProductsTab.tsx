@@ -15,6 +15,16 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 import { supabase } from '@/lib/supabase';
 
@@ -74,6 +84,7 @@ export default function ProductsTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductVariant | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ProductVariant | null>(null);
 
   const [formName, setFormName] = useState('');
   const [formDesc, setFormDesc] = useState('');
@@ -381,9 +392,7 @@ export default function ProductsTab() {
   };
 
   const handleDeleteClick = (product: ProductVariant): void => {
-    if (window.confirm(`Apakah kamu yakin ingin menghapus "${product.name}"?`)) {
-      void executeDelete(product);
-    }
+    setDeleteTarget(product);
   };
 
   const formatRupiah = (value: number): string =>
@@ -621,6 +630,26 @@ export default function ProductsTab() {
           </div>
         </div>
       )}
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus Produk</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah kamu yakin ingin menghapus &quot;{deleteTarget?.name}&quot;? Tindakan ini tidak bisa dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl">Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => { if (deleteTarget) { void executeDelete(deleteTarget); setDeleteTarget(null); } }}
+              className="rounded-xl bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            >
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

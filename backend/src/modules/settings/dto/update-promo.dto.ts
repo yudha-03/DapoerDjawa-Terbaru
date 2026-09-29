@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 
 export class UpdatePromoDto {
   @IsOptional()
@@ -18,29 +18,34 @@ export class UpdatePromoDto {
   discount_value?: number;
 
   @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
   @IsNumber()
   @Min(0)
-  max_discount?: number;
+  max_discount?: number | null;
 
   @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
   @IsNumber()
   @Min(0)
-  min_order_value?: number;
+  min_order_value?: number | null;
 
   @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
   @IsNumber()
   @Min(1)
-  usage_limit?: number;
+  usage_limit?: number | null;
 
   @IsOptional()
   @IsBoolean()
   is_active?: boolean;
 
   @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
   @IsString()
-  start_date?: string;
+  start_date?: string | null;
 
   @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
   @IsString()
-  end_date?: string;
+  end_date?: string | null;
 }

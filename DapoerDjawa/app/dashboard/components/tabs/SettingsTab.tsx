@@ -303,7 +303,6 @@ export default function SettingsTab() {
       end_date: promoForm.end_date ? new Date(promoForm.end_date).toISOString() : null,
       usage_limit: promoForm.usage_limit ? Number(promoForm.usage_limit) : null,
       is_active: promoForm.is_active,
-      updated_at: new Date().toISOString(),
     };
     try {
       const { data: { session } } = await supabase.auth.getSession();

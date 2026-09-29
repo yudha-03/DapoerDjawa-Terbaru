@@ -1078,14 +1078,14 @@ export default function SettingsTab() {
                   {editingItem ? 'Edit Admin' : 'Tambah Admin'}
                 </h3>
                 <div>
-                  <label className="text-xs font-bold text-gray-700">Nama</label>
+                  <label className="text-xs font-bold text-gray-700">Nama Lengkap</label>
                   <input
                     type="text"
                     required
                     value={adminForm.name}
                     onChange={(e) => setAdminForm({ ...adminForm, name: e.target.value })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
-                    placeholder="Nama admin"
+                    placeholder="Contoh: Budi Santoso"
                     disabled={savingAdmin}
                   />
                 </div>

@@ -11,7 +11,6 @@ import { MapPin, Truck, CheckCircle, Loader2, AlertCircle, Search, Map } from 'l
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
 import FormField from './FormField';
-import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
 
@@ -127,31 +126,24 @@ export default function CheckoutClient() {
         body: JSON.stringify({ destination: watchDestId, weight: totalWeight, length: totalLength, width: totalWidth, height: totalHeight, itemValue: orderData?.subtotal || 50000 })
       });
       const result = await res.json();
-      const courierLogos: Record<string, string> = {
-        jne: '/icons/couriers/jne.svg',
-        sicepat: '/icons/couriers/sicepat.svg',
-        jnt: '/icons/couriers/jnt.svg',
-        ide: '/icons/couriers/ide.svg',
-        sap: '/icons/couriers/sap.svg',
-        ninja: '/icons/couriers/ninja.svg',
-        pos: '/icons/couriers/pos.svg',
-        anteraja: '/icons/couriers/anteraja.svg',
-        wahana: '/icons/couriers/wahana.svg',
-        tiki: '/icons/couriers/tiki.svg',
+      const domainMap: Record<string, string> = {
+        jne: 'jne.co.id', sicepat: 'sicepat.com', jnt: 'jet.co.id', ide: 'idexpress.com',
+        sap: 'sap-express.id', ninja: 'ninjaxpress.co', pos: 'posindonesia.co.id',
+        anteraja: 'anteraja.id', wahana: 'wahana.com', tiki: 'tiki.id',
       };
-      const defaultLogo = '/icons/courier-default.svg';
       return (result.data || []).map((item: KomerceCostItem) => {
         const rawEtd = item.estimation || item.etd || '';
         const cleanedEtd = rawEtd.replace(/\s*(hari|days?)\s*/gi, '').trim();
         const formattedEtd = cleanedEtd === '0' || cleanedEtd === ''
           ? 'Same Day' : `Estimasi ${cleanedEtd} hari`;
         const courierCode = (item.code || 'jne').toLowerCase();
+        const courierDomain = domainMap[courierCode] || `${courierCode}.co.id`;
         return {
           id: item.id || item.code || Math.random().toString(),
           name: item.name || item.description || item.code || 'Layanan Kurir',
           price: item.price || item.cost || 0,
           estimasi: formattedEtd || 'Reguler',
-          img: courierLogos[courierCode] || defaultLogo,
+          img: `https://img.logo.dev/${courierDomain}?token=pk_anonymous&format=png&size=64`,
         } as ShippingCourier;
       });
     },
@@ -314,7 +306,8 @@ export default function CheckoutClient() {
                   >
                     <div className="flex justify-between items-center mb-3 w-full">
                       <div className="relative w-16 h-10 bg-white border border-gray-200 rounded shrink-0 flex justify-center items-center overflow-hidden">
-                        <Image src={courier.img} alt={courier.name} width={64} height={40} unoptimized className="w-full h-full object-contain p-1.5" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={courier.img} alt={courier.name} width={64} height={40} className="w-full h-full object-contain p-1.5" onError={(e) => { (e.target as HTMLImageElement).src = '/icons/courier-default.svg'; }} />
                       </div>
                       <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selectedCourierId === courier.id ? 'border-black' : 'border-gray-300'}`}>
                         {selectedCourierId === courier.id && <div className="w-2.5 h-2.5 bg-black rounded-full" />}

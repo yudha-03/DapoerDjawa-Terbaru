@@ -127,24 +127,31 @@ export default function CheckoutClient() {
         body: JSON.stringify({ destination: watchDestId, weight: totalWeight, length: totalLength, width: totalWidth, height: totalHeight, itemValue: orderData?.subtotal || 50000 })
       });
       const result = await res.json();
-      const domainMap: Record<string, string> = {
-        jne: 'jne.co.id', sicepat: 'sicepat.com', jnt: 'jet.co.id', ide: 'idexpress.com',
-        sap: 'sap-express.id', ninja: 'ninjaxpress.co', pos: 'posindonesia.co.id',
-        anteraja: 'anteraja.id', wahana: 'wahana.com', tiki: 'tiki.id'
+      const courierLogos: Record<string, string> = {
+        jne: '/icons/couriers/jne.svg',
+        sicepat: '/icons/couriers/sicepat.svg',
+        jnt: '/icons/couriers/jnt.svg',
+        ide: '/icons/couriers/ide.svg',
+        sap: '/icons/couriers/sap.svg',
+        ninja: '/icons/couriers/ninja.svg',
+        pos: '/icons/couriers/pos.svg',
+        anteraja: '/icons/couriers/anteraja.svg',
+        wahana: '/icons/couriers/wahana.svg',
+        tiki: '/icons/couriers/tiki.svg',
       };
+      const defaultLogo = '/icons/courier-default.svg';
       return (result.data || []).map((item: KomerceCostItem) => {
         const rawEtd = item.estimation || item.etd || '';
         const cleanedEtd = rawEtd.replace(/\s*(hari|days?)\s*/gi, '').trim();
         const formattedEtd = cleanedEtd === '0' || cleanedEtd === ''
           ? 'Same Day' : `Estimasi ${cleanedEtd} hari`;
         const courierCode = (item.code || 'jne').toLowerCase();
-        const courierDomain = domainMap[courierCode] || `${courierCode}.co.id`;
         return {
           id: item.id || item.code || Math.random().toString(),
           name: item.name || item.description || item.code || 'Layanan Kurir',
           price: item.price || item.cost || 0,
           estimasi: formattedEtd || 'Reguler',
-          img: `https://www.google.com/s2/favicons?domain=${courierDomain}&sz=64`
+          img: courierLogos[courierCode] || defaultLogo,
         } as ShippingCourier;
       });
     },

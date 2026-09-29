@@ -40,16 +40,22 @@ export class BiteshipController {
     @Body() body: Record<string, any>,
     @Headers('x-biteship-signature') signature?: string,
   ) {
+    // Biteship sends empty body ping on webhook installation — respond OK immediately
+    if (!body || Object.keys(body).length === 0) {
+      return { success: true, message: 'Webhook endpoint is active' };
+    }
+
     const webhookSecret = this.configService.get<string>('BITESHIP_WEBHOOK_SECRET');
-    if (!webhookSecret) {
-      this.logger.error('BITESHIP_WEBHOOK_SECRET is not configured — rejecting all webhooks');
-      throw new ForbiddenException('Webhook tidak dikonfigurasi');
+    if (webhookSecret) {
+      const sig = String(signature || '');
+      if (!sig || sig.length !== webhookSecret.length ||
+          !crypto.timingSafeEqual(Buffer.from(sig, 'utf8'), Buffer.from(webhookSecret, 'utf8'))) {
+        throw new ForbiddenException('Webhook signature tidak valid');
+      }
+    } else {
+      this.logger.warn('BITESHIP_WEBHOOK_SECRET not configured — skipping signature validation');
     }
-    const sig = String(signature || '');
-    if (!sig || sig.length !== webhookSecret.length ||
-        !crypto.timingSafeEqual(Buffer.from(sig, 'utf8'), Buffer.from(webhookSecret, 'utf8'))) {
-      throw new ForbiddenException('Webhook signature tidak valid');
-    }
+
     return this.biteshipService.handleWebhook(body);
   }
 

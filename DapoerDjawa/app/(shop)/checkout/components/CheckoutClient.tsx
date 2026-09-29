@@ -126,10 +126,17 @@ export default function CheckoutClient() {
         body: JSON.stringify({ destination: watchDestId, weight: totalWeight, length: totalLength, width: totalWidth, height: totalHeight, itemValue: orderData?.subtotal || 50000 })
       });
       const result = await res.json();
-      const domainMap: Record<string, string> = {
-        jne: 'jne.co.id', sicepat: 'sicepat.com', jnt: 'jet.co.id', ide: 'idexpress.com',
-        sap: 'sap-express.id', ninja: 'ninjaxpress.co', pos: 'posindonesia.co.id',
-        anteraja: 'anteraja.id', wahana: 'wahana.com', tiki: 'tiki.id',
+      const courierLogos: Record<string, string> = {
+        jne: '/icons/couriers/jne.png',
+        sicepat: '/icons/couriers/sicepat.png',
+        jnt: '/icons/couriers/jnt.svg',
+        ide: '/icons/couriers/ide.png',
+        sap: '/icons/couriers/sap.png',
+        ninja: '/icons/couriers/ninja.png',
+        pos: '/icons/couriers/pos.svg',
+        anteraja: '/icons/couriers/anteraja.png',
+        wahana: '/icons/couriers/wahana.png',
+        tiki: '/icons/couriers/tiki.png',
       };
       return (result.data || []).map((item: KomerceCostItem) => {
         const rawEtd = item.estimation || item.etd || '';
@@ -137,13 +144,12 @@ export default function CheckoutClient() {
         const formattedEtd = cleanedEtd === '0' || cleanedEtd === ''
           ? 'Same Day' : `Estimasi ${cleanedEtd} hari`;
         const courierCode = (item.code || 'jne').toLowerCase();
-        const courierDomain = domainMap[courierCode] || `${courierCode}.co.id`;
         return {
           id: item.id || item.code || Math.random().toString(),
           name: item.name || item.description || item.code || 'Layanan Kurir',
           price: item.price || item.cost || 0,
           estimasi: formattedEtd || 'Reguler',
-          img: `https://img.logo.dev/${courierDomain}?token=pk_anonymous&format=png&size=64`,
+          img: courierLogos[courierCode] || '/icons/courier-default.svg',
         } as ShippingCourier;
       });
     },

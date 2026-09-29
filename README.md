@@ -10,7 +10,7 @@ Skripsi oleh **Rahmat RohmatDoni**
 
 ## 📖 Deskripsi
 
-Sistem e-commerce single-merchant untuk UMKM DapoerDjawa yang menjual berbagai kue kering khas hari raya seperti nastar, lidah kucing, kastengel, putri salju, dan lainnya — yang biasa hadir di momen spesial seperti Lebaran, Imlek, Natal, dan acara perayaan lainnya. Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules.
+Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual berbagai kue kering khas hari raya seperti nastar, lidah kucing, kastengel, putri salju, dan lainnya — yang biasa hadir di momen spesial seperti Lebaran, Imlek, Natal, dan acara perayaan lainnya. Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules.
 
 ## 🧠 Implementasi Algoritma FP-Growth
 

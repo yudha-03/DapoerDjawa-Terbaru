@@ -8,6 +8,12 @@
     "start": "next start",
     "lint": "eslint"
   },
+  "allowScripts": {
+    "@firebase/util": true,
+    "core-js": true,
+    "protobufjs": true,
+    "unrs-resolver": true
+  },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@hookform/resolvers": "^5.9.1",

@@ -46,16 +46,17 @@ export class AdminService {
       if (existingProfile.role === 'admin' || existingProfile.role === 'owner') {
         throw new ConflictException(`User dengan email tersebut sudah terdaftar dengan role ${existingProfile.role}.`);
       }
+      // Only update role — keep existing user's name, phone, address
       const { data: userData, error: userError } = await supabaseAdmin
         .from('users')
-        .update({ role: 'admin', nama_user: finalNama, no_hp: noHp, alamat })
+        .update({ role: 'admin' })
         .eq('email', email)
         .select(ADMIN_FIELDS)
         .single();
       if (userError) throw userError;
       return {
         success: true,
-        message: 'Akun pelanggan berhasil di-upgrade menjadi Admin.',
+        message: `Akun "${userData.nama_user}" berhasil di-upgrade menjadi Admin.`,
         data: userData,
         promoted: true,
         redirectTo: null,

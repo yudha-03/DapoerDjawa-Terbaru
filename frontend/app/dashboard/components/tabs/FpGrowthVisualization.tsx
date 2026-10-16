@@ -28,8 +28,10 @@ interface FpGrowthProcessData {
     product_b: string;
     support: number;
     confidence: number;
+    lift: number;
     supportPercent: string;
     confidencePercent: string;
+    liftRatio: string;
   }>;
 }
 
@@ -338,6 +340,7 @@ export default function FpGrowthVisualization({ processData }: Props) {
                     <th className="text-left py-2 px-3 font-bold text-gray-500">Rule</th>
                     <th className="text-center py-2 px-3 font-bold text-gray-500">Support</th>
                     <th className="text-center py-2 px-3 font-bold text-gray-500">Confidence</th>
+                    <th className="text-center py-2 px-3 font-bold text-gray-500">Lift</th>
                     <th className="text-left py-2 px-3 font-bold text-gray-500">Interpretasi</th>
                   </tr>
                 </thead>
@@ -351,6 +354,7 @@ export default function FpGrowthVisualization({ processData }: Props) {
                       </td>
                       <td className="py-2 px-3 text-center font-mono text-blue-600">{rule.supportPercent}</td>
                       <td className="py-2 px-3 text-center font-mono font-bold text-emerald-600">{rule.confidencePercent}</td>
+                      <td className="py-2 px-3 text-center font-mono text-purple-600">{rule.liftRatio}</td>
                       <td className="py-2 px-3 text-gray-500">
                         {rule.confidencePercent} pembeli <strong>{rule.product_a}</strong> juga membeli <strong>{rule.product_b}</strong>
                       </td>

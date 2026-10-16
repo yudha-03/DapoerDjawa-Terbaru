@@ -57,7 +57,7 @@ export class AnalyticsService {
 
       const { data: rules, error } = await supabase
         .from('fp_growth_rules')
-        .select('product_b, support, confidence')
+        .select('product_b, support, confidence, lift')
         .eq('product_a', trimmedName)
         .order('confidence', { ascending: false })
         .limit(10);
@@ -113,7 +113,7 @@ export class AnalyticsService {
 
       const { data: rules, error } = await supabase
         .from('fp_growth_rules')
-        .select('product_a, product_b, support, confidence')
+        .select('product_a, product_b, support, confidence, lift')
         .in('product_a', trimmedNames)
         .order('confidence', { ascending: false });
 
@@ -196,7 +196,7 @@ export class AnalyticsService {
 
       const { data: rulesData } = await supabase
         .from('fp_growth_rules')
-        .select('product_a, product_b, support, confidence')
+        .select('product_a, product_b, support, confidence, lift')
         .order('confidence', { ascending: false });
 
       const { data: variantsData, error: variantError } = await supabase
@@ -478,21 +478,24 @@ export class AnalyticsService {
         return { itemA, itemB, count, support: count / numTransactions };
       });
 
-      const rules: Array<{ product_a: string; product_b: string; support: number; confidence: number }> = [];
+      const rules: Array<{ product_a: string; product_b: string; support: number; confidence: number; lift: number }> = [];
 
       for (const [pairKey, pairCount] of uniqueItemsets.entries()) {
         const support = pairCount / numTransactions;
         const [itemA, itemB] = pairKey.split('|');
+        const supportA = itemFrequencies[itemA] / numTransactions;
+        const supportB = itemFrequencies[itemB] / numTransactions;
         const confAB = pairCount / itemFrequencies[itemA];
-        if (confAB >= minConfidence) rules.push({ product_a: itemA, product_b: itemB, support, confidence: confAB });
+        if (confAB >= minConfidence) rules.push({ product_a: itemA, product_b: itemB, support, confidence: confAB, lift: confAB / supportB });
         const confBA = pairCount / itemFrequencies[itemB];
-        if (confBA >= minConfidence) rules.push({ product_a: itemB, product_b: itemA, support, confidence: confBA });
+        if (confBA >= minConfidence) rules.push({ product_a: itemB, product_b: itemA, support, confidence: confBA, lift: confBA / supportA });
       }
 
       const processStep8_rules = rules.map((r) => ({
         ...r,
         supportPercent: (r.support * 100).toFixed(2) + '%',
         confidencePercent: (r.confidence * 100).toFixed(2) + '%',
+        liftRatio: r.lift.toFixed(4),
       }));
 
       if (rules.length) {

@@ -10,7 +10,7 @@ Skripsi oleh **Rahmat RohmatDoni**
 
 ## 📖 Deskripsi
 
-Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual berbagai kue kering khas hari raya seperti nastar, lidah kucing, kastengel, putri salju, dan lainnya — yang biasa hadir di momen spesial seperti Lebaran, Imlek, Natal, dan acara perayaan lainnya. Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules.
+Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual 8 jenis kue kering khas hari raya: **Nastar**, **Lidah Kucing**, **Kastengel**, **Putri Salju**, **Kue Semprit**, **Sagu Keju**, **Choco Chip Cookies**, dan **Peanut Cookies** — yang biasa hadir di momen spesial seperti Lebaran, Imlek, Natal, dan acara perayaan lainnya. Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules.
 
 ## 🧠 Implementasi Algoritma FP-Growth
 
@@ -175,11 +175,25 @@ DapoerDjawa/
 
 ---
 
+---
+
+## 📚 Referensi Akademis
+
+Implementasi sistem ini mengadaptasi metode dari:
+
+**Tjandra, E., & Liliana. (2025).** _Product bundling and substitution recommendation system: Facilitating marketing improvement strategy of retail business_. AITI: Jurnal Teknologi Informasi, **22**(1), 29–45.
+
+**Link:** [https://ejournal.uksw.edu/aiti/article/view/12908](https://ejournal.uksw.edu/aiti/article/view/12908)
+
+Penelitian tersebut mengimplementasikan algoritma **Apriori** untuk menentukan pasangan produk yang sering dibeli bersamaan dan metode **TOPSIS** untuk rekomendasi produk substitusi. Sistem DapoerDjawa mengadaptasi pendekatan tersebut dengan menggunakan **FP-Growth** sebagai alternatif yang lebih efisien dalam membangun FP-Tree untuk dataset transaksi besar, serta fokus pada rekomendasi bundling tanpa fitur substitusi produk.
+
+---
+
 ## 🚀 Setup & Instalasi
 
 ### Prasyarat
 - Node.js v20+
-- npm
+- npm atau pnpm
 
 ### 1. Clone repo
 ```bash

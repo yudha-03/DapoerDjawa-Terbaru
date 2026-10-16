@@ -57,6 +57,7 @@ interface OverviewTabProps {
       product_b: string;
       support: number;
       confidence: number;
+      lift?: number;
       image_a?: string;
       image_b?: string;
     }>;
@@ -742,7 +743,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                   <p>
                     <span className="font-bold text-emerald-600">{(rule.confidence * 100).toFixed(0)}%</span> pembeli <strong>{rule.product_a}</strong> juga membeli <strong>{rule.product_b}</strong>.
                   </p>
-                  <p className="text-[10px] text-gray-400">*Muncul di {(rule.support * 100).toFixed(1)}% total transaksi.</p>
+                  <p className="text-[10px] text-gray-400">*Muncul di {(rule.support * 100).toFixed(1)}% total transaksi. Lift: {rule.lift != null ? Number(rule.lift).toFixed(2) : '-'}</p>
                 </div>
               </div>
             ))}

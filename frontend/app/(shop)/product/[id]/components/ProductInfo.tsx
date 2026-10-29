@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
 
@@ -31,6 +31,20 @@ export default function ProductInfo({
   ].filter(Boolean);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [slideDir, setSlideDir] = useState(0);
+
+  const goTo = (next: number, dir: number) => {
+    setSlideDir(dir);
+    setActiveIndex(next);
+  };
+  const goPrev = () => goTo((activeIndex - 1 + galleryImages.length) % galleryImages.length, -1);
+  const goNext = () => goTo((activeIndex + 1) % galleryImages.length, 1);
+
+  const swipeThreshold = 50;
+  const handleDragEnd = (_: unknown, info: { offset: { x: number } }) => {
+    if (info.offset.x < -swipeThreshold) goNext();
+    else if (info.offset.x > swipeThreshold) goPrev();
+  };
 
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 mb-12 md:mb-20 items-start">
@@ -40,31 +54,57 @@ export default function ProductInfo({
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
-        <div className="relative w-full aspect-square overflow-hidden rounded-2xl md:rounded-[2rem] bg-[#F5F5F5] shadow-sm group">
-          <Image
-            src={galleryImages[activeIndex] || '/placeholder.png'}
-            alt={product.nama_produk}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
+        <div className="relative w-full aspect-square overflow-hidden rounded-2xl md:rounded-[2rem] bg-[#F5F5F5] shadow-sm">
+          <AnimatePresence initial={false} custom={slideDir}>
+            <motion.div
+              key={activeIndex}
+              custom={slideDir}
+              initial={{ x: slideDir > 0 ? '100%' : '-100%', opacity: 0.5 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: slideDir > 0 ? '-100%' : '100%', opacity: 0.5 }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              drag={galleryImages.length > 1 ? 'x' : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.3}
+              onDragEnd={handleDragEnd}
+              className="absolute inset-0"
+            >
+              <Image
+                src={galleryImages[activeIndex] || '/placeholder.png'}
+                alt={product.nama_produk}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover pointer-events-none"
+              />
+            </motion.div>
+          </AnimatePresence>
           {galleryImages.length > 1 && (
             <>
               <button
-                onClick={() => setActiveIndex((activeIndex - 1 + galleryImages.length) % galleryImages.length)}
-                className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm shadow-md text-gray-700 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white active:scale-95"
+                onClick={goPrev}
+                className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm shadow-md text-gray-700 transition-colors hover:bg-white active:scale-95"
                 aria-label="Foto sebelumnya"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
-                onClick={() => setActiveIndex((activeIndex + 1) % galleryImages.length)}
-                className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm shadow-md text-gray-700 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white active:scale-95"
+                onClick={goNext}
+                className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm shadow-md text-gray-700 transition-colors hover:bg-white active:scale-95"
                 aria-label="Foto berikutnya"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
+                {galleryImages.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
+                    className={`h-2 rounded-full transition-all ${activeIndex === i ? 'w-6 bg-white shadow' : 'w-2 bg-white/50'}`}
+                    aria-label={`Foto ${i + 1}`}
+                  />
+                ))}
+              </div>
             </>
           )}
         </div>
@@ -73,7 +113,7 @@ export default function ProductInfo({
             {galleryImages.map((src, i) => (
               <button
                 key={i}
-                onClick={() => setActiveIndex(i)}
+                onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
                 className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl md:rounded-2xl overflow-hidden border-2 transition-all ${activeIndex === i ? 'border-[#111111] shadow-md' : 'border-gray-200 opacity-60 hover:opacity-100'}`}
               >
                 <Image src={src} alt={`${product.nama_produk} ${i + 1}`} fill sizes="80px" className="object-cover" />

@@ -123,8 +123,8 @@ export default function SignUpForm() {
       setIsVerifying(false);
       return;
     }
-    toast.add({ title: 'Verifikasi Berhasil!', description: 'Akun kamu sudah aktif. Mengalihkan ke halaman login...', type: 'success' });
-    setTimeout(() => router.push('/login'), 1500);
+    toast.add({ title: 'Verifikasi Berhasil!', description: 'Selamat datang di DapoerDjawa!', type: 'success' });
+    setTimeout(() => router.push('/'), 1000);
   };
 
   const handleResendOtp = async () => {

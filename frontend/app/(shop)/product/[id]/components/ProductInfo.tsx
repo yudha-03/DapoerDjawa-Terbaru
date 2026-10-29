@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -32,8 +32,10 @@ export default function ProductInfo({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [slideDir, setSlideDir] = useState(0);
+  const hasInteracted = useRef(false);
 
   const goTo = (next: number, dir: number) => {
+    hasInteracted.current = true;
     setSlideDir(dir);
     setActiveIndex(next);
   };
@@ -59,7 +61,7 @@ export default function ProductInfo({
             <motion.div
               key={activeIndex}
               custom={slideDir}
-              initial={{ x: slideDir > 0 ? '100%' : '-100%', opacity: 0.5 }}
+              initial={hasInteracted.current ? { x: slideDir > 0 ? '100%' : '-100%', opacity: 0.5 } : false}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: slideDir > 0 ? '-100%' : '100%', opacity: 0.5 }}
               transition={{ duration: 0.3, ease: 'easeInOut' }}

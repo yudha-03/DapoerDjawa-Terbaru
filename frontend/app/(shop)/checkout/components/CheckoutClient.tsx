@@ -83,20 +83,43 @@ export default function CheckoutClient() {
     enabled: !!orderId,
   });
 
-  let maxDiameter = 0;
-  let totalItemHeight = 0;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const baseWeight = orderData?.order_items?.reduce((acc: number, item: any) => {
-    const { berat = 300, diameter = 12, tinggi = 5 } = item.produk_varian || {};
-    maxDiameter = Math.max(maxDiameter, diameter);
-    totalItemHeight += (tinggi * item.qty);
-    return acc + (berat * item.qty);
-  }, 0) || 300;
+  // --- Kalkulasi dimensi & berat paket realistis ---
+  // Toples diameter 9cm, gap 1cm, padding kardus 4cm per axis
+  // Bubble wrap 30gr/toples, base kardus 100gr, maks tumpuk 2 tingkat
+  const TOPLES_DIAMETER = 9;
+  const GAP = 1;
+  const PADDING = 4;
+  const BASE_KARDUS_GR = 100;
+  const BUBBLE_PER_TOPLES_GR = 30;
+  const MAX_LAYERS = 2;
+  const STACK_THRESHOLD = 4;
 
-  const totalWeight = baseWeight + 150;
-  const totalLength = (maxDiameter || 12) + 2;
-  const totalWidth = (maxDiameter || 12) + 2;
-  const totalHeight = (totalItemHeight || 5) + 3;
+  let baseWeight = 0;
+  let maxTinggi = 0;
+  let totalToples = 0;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  orderData?.order_items?.forEach((item: any) => {
+    const { berat = 340, tinggi = 7 } = item.produk_varian || {};
+    const qty = Number(item.qty) || 1;
+    baseWeight += berat * qty;
+    maxTinggi = Math.max(maxTinggi, Number(tinggi));
+    totalToples += qty;
+  });
+
+  if (!totalToples) { totalToples = 1; baseWeight = 340; maxTinggi = 7; }
+
+  const layers = totalToples <= STACK_THRESHOLD ? 1 : Math.min(MAX_LAYERS, 2);
+  const toplesPerLayer = Math.ceil(totalToples / layers);
+  const cols = Math.ceil(Math.sqrt(toplesPerLayer));
+  const rows = Math.ceil(toplesPerLayer / cols);
+  const cellSize = TOPLES_DIAMETER + GAP;
+
+  const totalLength = (cols * cellSize) + PADDING;
+  const totalWidth = (rows * cellSize) + PADDING;
+  const totalHeight = (maxTinggi * layers) + PADDING;
+  const packagingWeight = BASE_KARDUS_GR + (BUBBLE_PER_TOPLES_GR * totalToples);
+  const totalWeight = baseWeight + packagingWeight;
 
   const { data: searchResults, isFetching: isSearchingDest } = useQuery({
     queryKey: ['searchDest', debouncedKeyword],

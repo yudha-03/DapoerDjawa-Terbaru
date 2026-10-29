@@ -32,10 +32,10 @@ export class ShippingService {
         name: 'Pesanan Produk',
         description: 'Produk DapoerDjawa',
         value: itemValue ?? 50000,
-        length: length ?? 10,
-        width: width ?? 10,
-        height: height ?? 10,
-        weight: weight ?? 150,
+        length: length ?? 14,
+        width: width ?? 14,
+        height: height ?? 11,
+        weight: weight ?? 470,
       }],
     };
 

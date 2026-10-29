@@ -41,6 +41,7 @@ type ProductVariant = {
   diameter: number;
   image_url: string | null;
   foto_2: string | null;
+  foto_3: string | null;
   size: string;
 };
 
@@ -54,6 +55,7 @@ type SupabaseProductVariant = {
   diameter: number;
   img: string | null;
   foto_2: string | null;
+  foto_3: string | null;
   ukuran: string;
   produk:
     | {
@@ -103,6 +105,10 @@ export default function ProductsTab() {
   const [imagePreview2, setImagePreview2] = useState<string | null>(null);
   const fileInputRef2 = useRef<HTMLInputElement>(null);
 
+  const [imageFile3, setImageFile3] = useState<File | null>(null);
+  const [imagePreview3, setImagePreview3] = useState<string | null>(null);
+  const fileInputRef3 = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     let isMounted = true;
     const loadProducts = async () => {
@@ -119,6 +125,7 @@ export default function ProductsTab() {
             diameter,
             img,
             foto_2,
+            foto_3,
             ukuran,
             produk:produk_id (
               id,
@@ -145,11 +152,12 @@ export default function ProductsTab() {
             description: item.produk?.deskripsi || '',
             price: Number(item.price),
             stock: Number(item.stok),
-            weight: Number(item.berat) || 500,
-            tinggi: Number(item.tinggi) || 5,
-            diameter: Number(item.diameter) || 12,
+            weight: Number(item.berat) || 340,
+            tinggi: Number(item.tinggi) || 7,
+            diameter: Number(item.diameter) || 9,
             image_url: item.img,
             foto_2: item.foto_2,
+            foto_3: item.foto_3,
             size: item.ukuran,
           }))
         );
@@ -162,7 +170,7 @@ export default function ProductsTab() {
     return () => { isMounted = false; };
   }, [refreshKey]);
 
-  const deleteImageIfUnused = async (imageUrl: string, column: 'img' | 'foto_2') => {
+  const deleteImageIfUnused = async (imageUrl: string, column: 'img' | 'foto_2' | 'foto_3') => {
     try {
       const { data: sharedImages } = await supabase
         .from('produk_varian')
@@ -183,13 +191,19 @@ export default function ProductsTab() {
 
   const handleImageChange = (
     event: React.ChangeEvent<HTMLInputElement>,
-    isSecondImage: boolean = false
+    imageSlot: 'main' | 'detail' | 'macro' = 'main'
   ): void => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) { toast.add({ type: 'error', title: 'File yang dipilih harus berupa gambar.' }); return; }
     if (file.size > 5 * 1024 * 1024) { toast.add({ type: 'error', title: 'Ukuran gambar maksimal 5 MB.' }); return; }
-    if (isSecondImage) {
+    if (imageSlot === 'macro') {
+      setImageFile3(file);
+      setImagePreview3((prev) => {
+        if (prev && !prev.startsWith('http')) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(file);
+      });
+    } else if (imageSlot === 'detail') {
       setImageFile2(file);
       setImagePreview2((prev) => {
         if (prev && !prev.startsWith('http')) URL.revokeObjectURL(prev);
@@ -226,6 +240,12 @@ export default function ProductsTab() {
       return null;
     });
     if (fileInputRef2.current) fileInputRef2.current.value = '';
+    setImageFile3(null);
+    setImagePreview3((prev) => {
+      if (prev && !prev.startsWith('http')) URL.revokeObjectURL(prev);
+      return null;
+    });
+    if (fileInputRef3.current) fileInputRef3.current.value = '';
   };
 
   const closeModal = (): void => {
@@ -246,6 +266,7 @@ export default function ProductsTab() {
     setFormDiameter(product.diameter.toString());
     setImagePreview(product.image_url);
     setImagePreview2(product.foto_2);
+    setImagePreview3(product.foto_3);
     setIsModalOpen(true);
   };
 
@@ -269,6 +290,7 @@ export default function ProductsTab() {
     try {
       let finalImageUrl = imagePreview || '';
       let finalImageUrl2 = imagePreview2 || null;
+      let finalImageUrl3 = imagePreview3 || null;
       if (imageFile) {
         const fileExt = imageFile.name.split('.').pop()?.toLowerCase() || 'jpg';
         const safeExt = fileExt.replace(/[^a-z0-9]/g, '');
@@ -291,6 +313,17 @@ export default function ProductsTab() {
         const { data: publicUrlData } = supabase.storage.from('foto-produk').getPublicUrl(fileName);
         finalImageUrl2 = publicUrlData.publicUrl;
       }
+      if (imageFile3) {
+        const fileExt = imageFile3.name.split('.').pop()?.toLowerCase() || 'jpg';
+        const safeExt = fileExt.replace(/[^a-z0-9]/g, '');
+        const fileName = `macro-${crypto.randomUUID()}.${safeExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('foto-produk')
+          .upload(fileName, imageFile3, { cacheControl: '3600', upsert: false, contentType: imageFile3.type });
+        if (uploadError) throw new Error(`Gagal mengunggah foto makro: ${uploadError.message}`);
+        const { data: publicUrlData } = supabase.storage.from('foto-produk').getPublicUrl(fileName);
+        finalImageUrl3 = publicUrlData.publicUrl;
+      }
       if (editingProduct) {
         const { error: parentError } = await supabase
           .from('produk')
@@ -299,11 +332,12 @@ export default function ProductsTab() {
         if (parentError) throw new Error(`Gagal memperbarui data induk: ${parentError.message}`);
         const { error: variantError } = await supabase
           .from('produk_varian')
-          .update({ ukuran: formSize.trim(), price, stok: stock, berat: weight, tinggi, diameter, img: finalImageUrl, foto_2: finalImageUrl2 })
+          .update({ ukuran: formSize.trim(), price, stok: stock, berat: weight, tinggi, diameter, img: finalImageUrl, foto_2: finalImageUrl2, foto_3: finalImageUrl3 })
           .eq('id', editingProduct.id);
         if (variantError) throw new Error(`Gagal memperbarui varian: ${variantError.message}`);
         if (imageFile && editingProduct.image_url) await deleteImageIfUnused(editingProduct.image_url, 'img');
         if (imageFile2 && editingProduct.foto_2) await deleteImageIfUnused(editingProduct.foto_2, 'foto_2');
+        if (imageFile3 && editingProduct.foto_3) await deleteImageIfUnused(editingProduct.foto_3, 'foto_3');
         toast.add({ type: 'success', title: 'Produk berhasil diperbarui!' });
       } else {
         let productId = '';
@@ -325,24 +359,25 @@ export default function ProductsTab() {
           if (!newProduct?.id) throw new Error('ID produk tidak ditemukan setelah penyimpanan.');
           productId = newProduct.id;
         }
-        if (!imageFile || !imageFile2) {
+        if (!imageFile || !imageFile2 || !imageFile3) {
           if (existingProduct?.id) {
             const { data: existingVariant } = await supabase
               .from('produk_varian')
-              .select('img, foto_2')
+              .select('img, foto_2, foto_3')
               .eq('produk_id', existingProduct.id)
               .not('img', 'is', null)
               .limit(1)
               .single();
             if (!imageFile && existingVariant?.img) finalImageUrl = existingVariant.img;
             if (!imageFile2 && existingVariant?.foto_2) finalImageUrl2 = existingVariant.foto_2;
+            if (!imageFile3 && existingVariant?.foto_3) finalImageUrl3 = existingVariant.foto_3;
           }
           if (!imageFile && !finalImageUrl) throw new Error('Ini adalah produk baru, kamu WAJIB mengunggah Foto Utama.');
           if (!imageFile2 && !finalImageUrl2 && !existingProduct?.id) throw new Error('Ini adalah produk baru, kamu WAJIB mengunggah Foto Detail.');
         }
         const { error: variantInsertError } = await supabase
           .from('produk_varian')
-          .insert([{ produk_id: productId, ukuran: formSize.trim(), price, stok: stock, berat: weight, tinggi, diameter, img: finalImageUrl, foto_2: finalImageUrl2 }]);
+          .insert([{ produk_id: productId, ukuran: formSize.trim(), price, stok: stock, berat: weight, tinggi, diameter, img: finalImageUrl, foto_2: finalImageUrl2, foto_3: finalImageUrl3 }]);
         if (variantInsertError) {
           if (!existingProduct?.id) await supabase.from('produk').delete().eq('id', productId);
           throw new Error(`Gagal menyimpan varian produk: ${variantInsertError.message}`);
@@ -364,7 +399,7 @@ export default function ProductsTab() {
     try {
       const { data: variantData, error: variantFetchError } = await supabase
         .from('produk_varian')
-        .select('id, img, foto_2')
+        .select('id, img, foto_2, foto_3')
         .eq('id', product.id)
         .single();
       if (variantFetchError) throw new Error(`Gagal menemukan varian produk: ${variantFetchError.message}`);
@@ -382,6 +417,7 @@ export default function ProductsTab() {
       }
       if (variantData?.img) await deleteImageIfUnused(variantData.img, 'img');
       if (variantData?.foto_2) await deleteImageIfUnused(variantData.foto_2, 'foto_2');
+      if (variantData?.foto_3) await deleteImageIfUnused(variantData.foto_3, 'foto_3');
       toast.close(loadingToast);
       toast.add({ type: 'success', title: 'Produk berhasil dihapus.' });
       setRefreshKey((current) => current + 1);
@@ -543,7 +579,7 @@ export default function ProductsTab() {
               </button>
             </div>
             <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6 p-6">
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 <div>
                   <label className="mb-2 block text-sm font-medium text-gray-700">Foto Utama (Halaman Depan)</label>
                   <div onClick={() => fileInputRef.current?.click()} className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition-colors hover:border-amber-500 hover:bg-amber-50">
@@ -555,14 +591,14 @@ export default function ProductsTab() {
                       <>
                         <Upload className="mb-2 h-8 w-8 text-gray-400" />
                         <p className="text-sm text-gray-500">Klik untuk upload foto</p>
-                        <p className="mt-1 text-xs text-gray-400">Kosongkan jika tambah ukuran</p>
+                        <p className="mt-1 text-xs text-gray-400">Toples tertutup</p>
                       </>
                     )}
-                    <input type="file" ref={fileInputRef} className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImageChange(e, false)} />
+                    <input type="file" ref={fileInputRef} className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImageChange(e, 'main')} />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">Foto Detail (Halaman Produk)</label>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">Foto Detail (Toples Terbuka)</label>
                   <div onClick={() => fileInputRef2.current?.click()} className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition-colors hover:border-amber-500 hover:bg-amber-50">
                     {imagePreview2 ? (
                       <div className="relative h-28 w-full">
@@ -572,10 +608,27 @@ export default function ProductsTab() {
                       <>
                         <Upload className="mb-2 h-8 w-8 text-gray-400" />
                         <p className="text-sm text-gray-500">Klik untuk upload foto</p>
-                        <p className="mt-1 text-xs text-gray-400">Kosongkan jika tambah ukuran</p>
+                        <p className="mt-1 text-xs text-gray-400">Toples terbuka</p>
                       </>
                     )}
-                    <input type="file" ref={fileInputRef2} className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImageChange(e, true)} />
+                    <input type="file" ref={fileInputRef2} className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImageChange(e, 'detail')} />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">Foto Makro (Close-up)</label>
+                  <div onClick={() => fileInputRef3.current?.click()} className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition-colors hover:border-amber-500 hover:bg-amber-50">
+                    {imagePreview3 ? (
+                      <div className="relative h-28 w-full">
+                        <Image src={imagePreview3} alt="Preview Makro" fill unoptimized className="rounded-md object-contain" />
+                      </div>
+                    ) : (
+                      <>
+                        <Upload className="mb-2 h-8 w-8 text-gray-400" />
+                        <p className="text-sm text-gray-500">Klik untuk upload foto</p>
+                        <p className="mt-1 text-xs text-gray-400">Close-up tekstur</p>
+                      </>
+                    )}
+                    <input type="file" ref={fileInputRef3} className="hidden" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImageChange(e, 'macro')} />
                   </div>
                 </div>
               </div>
@@ -601,8 +654,8 @@ export default function ProductsTab() {
                 </div>
                 <div className="space-y-1">
                   <label className="block text-sm font-medium text-gray-700">Berat Total Kemasan (gram)</label>
-                  <input required type="number" min="1" value={formWeight} onChange={(e) => setFormWeight(e.target.value)} className="w-full rounded-lg border px-4 py-2 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Cth: 580" />
-                  <p className="text-[11px] text-gray-500 leading-tight">*Produk satuan: berat produk + kemasan (misal 500gr + 80gr toples = 580gr). Produk bundle/paket: total berat semua isi + kardus.</p>
+                  <input required type="number" min="1" value={formWeight} onChange={(e) => setFormWeight(e.target.value)} className="w-full rounded-lg border px-4 py-2 outline-none focus:ring-2 focus:ring-amber-500" placeholder="Cth: 340 atau 550" />
+                  <p className="text-[11px] text-gray-500 leading-tight">*Berat produk + toples plastik. 300gr→340gr, 500gr→550gr. Packaging luar (kardus, bubble wrap) dihitung otomatis.</p>
                 </div>
                 <div className="space-y-1">
                   <label className="block text-sm font-medium text-gray-700">Lebar / Diameter Kemasan (cm)</label>

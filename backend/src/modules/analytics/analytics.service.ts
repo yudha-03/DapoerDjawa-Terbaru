@@ -57,7 +57,7 @@ export class AnalyticsService {
 
       const { data: rules, error } = await supabase
         .from('fp_growth_rules')
-        .select('product_b, support, confidence, lift')
+        .select('product_b, product_c, support, confidence, lift')
         .eq('product_a', trimmedName)
         .order('confidence', { ascending: false })
         .limit(10);
@@ -113,7 +113,7 @@ export class AnalyticsService {
 
       const { data: rules, error } = await supabase
         .from('fp_growth_rules')
-        .select('product_a, product_b, support, confidence, lift')
+        .select('product_a, product_b, product_c, support, confidence, lift')
         .in('product_a', trimmedNames)
         .order('confidence', { ascending: false });
 
@@ -196,7 +196,7 @@ export class AnalyticsService {
 
       const { data: rulesData } = await supabase
         .from('fp_growth_rules')
-        .select('product_a, product_b, support, confidence, lift')
+        .select('product_a, product_b, product_c, support, confidence, lift')
         .order('confidence', { ascending: false });
 
       const { data: variantsData, error: variantError } = await supabase
@@ -316,6 +316,7 @@ export class AnalyticsService {
         ...rule,
         image_a: imageMap.get(rule.product_a.trim().toLowerCase()),
         image_b: imageMap.get(rule.product_b.trim().toLowerCase()),
+        image_c: rule.product_c ? imageMap.get(rule.product_c.trim().toLowerCase()) : null,
       }));
 
       return {
@@ -432,6 +433,7 @@ export class AnalyticsService {
         item: string;
         patterns: Array<{ path: string[]; count: number }>;
         frequentCondItems: Array<{ item: string; count: number }>;
+        frequent3Itemsets: Array<{ items: string[]; count: number }>;
       }> = [];
 
       for (const [item] of reversedItems) {
@@ -456,14 +458,38 @@ export class AnalyticsService {
 
         const freqCondItems = Object.entries(condItemFreq).filter(([, count]) => count >= minSupportCount);
 
+        // 2-itemsets: {condItem, item}
+        freqCondItems.forEach(([condItem, count]) => {
+          frequentItemsets.push({ items: [condItem, item].sort(), count });
+        });
+
+        // 3-itemsets: cari pasangan dari freqCondItems yang co-occur di conditional pattern base
+        const found3Itemsets: Array<{ items: string[]; count: number }> = [];
+        if (freqCondItems.length >= 2) {
+          const freqCondNames = freqCondItems.map(([name]) => name);
+          for (let i = 0; i < freqCondNames.length; i++) {
+            for (let j = i + 1; j < freqCondNames.length; j++) {
+              const a = freqCondNames[i];
+              const b = freqCondNames[j];
+              // Hitung co-occurrence a dan b di conditional pattern base
+              let coCount = 0;
+              conditionalPatternBase.forEach(({ path, count }) => {
+                if (path.includes(a) && path.includes(b)) coCount += count;
+              });
+              if (coCount >= minSupportCount) {
+                const sorted = [a, b, item].sort();
+                frequentItemsets.push({ items: sorted, count: coCount });
+                found3Itemsets.push({ items: sorted, count: coCount });
+              }
+            }
+          }
+        }
+
         processStep6_conditionalPatterns.push({
           item,
           patterns: conditionalPatternBase,
           frequentCondItems: freqCondItems.map(([condItem, count]) => ({ item: condItem, count })),
-        });
-
-        freqCondItems.forEach(([condItem, count]) => {
-          frequentItemsets.push({ items: [condItem, item].sort(), count });
+          frequent3Itemsets: found3Itemsets,
         });
       }
 
@@ -474,21 +500,51 @@ export class AnalyticsService {
       });
 
       const processStep7_frequentItemsets = Array.from(uniqueItemsets.entries()).map(([key, count]) => {
-        const [itemA, itemB] = key.split('|');
-        return { itemA, itemB, count, support: count / numTransactions };
+        const items = key.split('|');
+        return { items, count, support: count / numTransactions };
       });
 
-      const rules: Array<{ product_a: string; product_b: string; support: number; confidence: number; lift: number }> = [];
+      const rules: Array<{ product_a: string; product_b: string; product_c: string | null; support: number; confidence: number; lift: number }> = [];
 
-      for (const [pairKey, pairCount] of uniqueItemsets.entries()) {
-        const support = pairCount / numTransactions;
-        const [itemA, itemB] = pairKey.split('|');
-        const supportA = itemFrequencies[itemA] / numTransactions;
-        const supportB = itemFrequencies[itemB] / numTransactions;
-        const confAB = pairCount / itemFrequencies[itemA];
-        if (confAB >= minConfidence) rules.push({ product_a: itemA, product_b: itemB, support, confidence: confAB, lift: confAB / supportB });
-        const confBA = pairCount / itemFrequencies[itemB];
-        if (confBA >= minConfidence) rules.push({ product_a: itemB, product_b: itemA, support, confidence: confBA, lift: confBA / supportA });
+      for (const [setKey, setCount] of uniqueItemsets.entries()) {
+        const items = setKey.split('|');
+        const support = setCount / numTransactions;
+
+        if (items.length === 2) {
+          // 2-itemset rules: A → B, B → A
+          const [itemA, itemB] = items;
+          const supportA = itemFrequencies[itemA] / numTransactions;
+          const supportB = itemFrequencies[itemB] / numTransactions;
+          const confAB = setCount / itemFrequencies[itemA];
+          if (confAB >= minConfidence) rules.push({ product_a: itemA, product_b: itemB, product_c: null, support, confidence: confAB, lift: confAB / supportB });
+          const confBA = setCount / itemFrequencies[itemB];
+          if (confBA >= minConfidence) rules.push({ product_a: itemB, product_b: itemA, product_c: null, support, confidence: confBA, lift: confBA / supportA });
+        } else if (items.length === 3) {
+          // 3-itemset rules: {A,B} → C, {A,C} → B, {B,C} → A
+          const [a, b, c] = items;
+          const pairKeys = [
+            { ante: [a, b], cons: c },
+            { ante: [a, c], cons: b },
+            { ante: [b, c], cons: a },
+          ];
+          for (const { ante, cons } of pairKeys) {
+            const anteKey = ante.sort().join('|');
+            const anteCount = uniqueItemsets.get(anteKey);
+            if (!anteCount) continue;
+            const conf = setCount / anteCount;
+            const supportCons = itemFrequencies[cons] / numTransactions;
+            if (conf >= minConfidence) {
+              rules.push({
+                product_a: ante.join(', '),
+                product_b: cons,
+                product_c: ante[1] || null,
+                support,
+                confidence: conf,
+                lift: conf / supportCons,
+              });
+            }
+          }
+        }
       }
 
       const processStep8_rules = rules.map((r) => ({

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -11,6 +11,9 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { supabase } from '@/lib/supabase';
 
+const OTP_LENGTH = 6;
+const RESEND_COOLDOWN = 60;
+
 export default function SignUpForm() {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -18,6 +21,25 @@ export default function SignUpForm() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // OTP state
+  const [step, setStep] = useState<'form' | 'otp'>('form');
+  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [resendTimer, setResendTimer] = useState(0);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Resend cooldown timer
+  useEffect(() => {
+    if (resendTimer <= 0) return;
+    const interval = setInterval(() => setResendTimer((t) => t - 1), 1000);
+    return () => clearInterval(interval);
+  }, [resendTimer]);
+
+  // Auto-focus first OTP input
+  useEffect(() => {
+    if (step === 'otp') inputRefs.current[0]?.focus();
+  }, [step]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (/^[a-zA-Z\s]*$/.test(e.target.value)) setName(e.target.value);
@@ -34,7 +56,7 @@ export default function SignUpForm() {
       return toast.add({ title: 'Password Lemah', description: 'Password minimal terdiri dari 6 karakter.', type: 'error' });
     }
     setIsLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password,
       options: { data: { full_name: cleanName } },
@@ -50,8 +72,77 @@ export default function SignUpForm() {
       setIsLoading(false);
       return;
     }
-    toast.add({ title: 'Pendaftaran Berhasil!', description: 'Akun Anda berhasil dibuat. Silakan login.', type: 'success' });
-    setTimeout(() => router.push('/login'), 1000);
+    // Sign out immediately to prevent auto-login before email verification
+    if (data?.session) await supabase.auth.signOut();
+    setStep('otp');
+    setResendTimer(RESEND_COOLDOWN);
+    setIsLoading(false);
+  };
+
+  const handleOtpChange = (index: number, value: string) => {
+    if (!/^\d*$/.test(value)) return;
+    const digit = value.slice(-1);
+    const next = [...otp];
+    next[index] = digit;
+    setOtp(next);
+    if (digit && index < OTP_LENGTH - 1) inputRefs.current[index + 1]?.focus();
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
+    if (!pasted) return;
+    const next = [...otp];
+    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
+    setOtp(next);
+    const focusIdx = Math.min(pasted.length, OTP_LENGTH - 1);
+    inputRefs.current[focusIdx]?.focus();
+  };
+
+  const handleVerifyOtp = async () => {
+    const code = otp.join('');
+    if (code.length !== OTP_LENGTH) {
+      return toast.add({ title: 'Kode Tidak Lengkap', description: `Masukkan ${OTP_LENGTH} digit kode OTP.`, type: 'error' });
+    }
+    setIsVerifying(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: code,
+      type: 'signup',
+    });
+    if (error) {
+      toast.add({ title: 'Verifikasi Gagal', description: 'Kode OTP salah atau sudah kadaluarsa. Coba lagi.', type: 'error' });
+      setOtp(Array(OTP_LENGTH).fill(''));
+      inputRefs.current[0]?.focus();
+      setIsVerifying(false);
+      return;
+    }
+    toast.add({ title: 'Verifikasi Berhasil!', description: 'Akun kamu sudah aktif. Mengalihkan ke halaman login...', type: 'success' });
+    setTimeout(() => router.push('/login'), 1500);
+  };
+
+  const handleResendOtp = async () => {
+    if (resendTimer > 0) return;
+    setIsVerifying(true);
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim().toLowerCase(),
+    });
+    setIsVerifying(false);
+    if (error) {
+      toast.add({ title: 'Gagal Kirim Ulang', description: error.message, type: 'error' });
+      return;
+    }
+    toast.add({ title: 'Kode Terkirim!', description: 'Kode OTP baru sudah dikirim ke email kamu.', type: 'success' });
+    setResendTimer(RESEND_COOLDOWN);
+    setOtp(Array(OTP_LENGTH).fill(''));
+    inputRefs.current[0]?.focus();
   };
 
   const handleGoogleSignup = async () => {
@@ -68,6 +159,66 @@ export default function SignUpForm() {
 
   return (
     <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-xl md:p-8">
+      {step === 'otp' ? (
+        <div className="py-2">
+          <div className="text-center mb-6">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
+              <svg className="h-8 w-8 text-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+              </svg>
+            </div>
+            <h2 className="mb-1 text-xl font-bold text-gray-900">Verifikasi Email</h2>
+            <p className="text-sm text-gray-500">
+              Masukkan kode {OTP_LENGTH} digit yang dikirim ke
+            </p>
+            <p className="mt-1 text-sm font-bold text-gray-900">{email.trim().toLowerCase()}</p>
+          </div>
+
+          <div className="flex justify-center gap-2 mb-6" onPaste={handleOtpPaste}>
+            {otp.map((digit, i) => (
+              <input
+                key={i}
+                ref={(el) => { inputRefs.current[i] = el; }}
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={1}
+                value={digit}
+                onChange={(e) => handleOtpChange(i, e.target.value)}
+                onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                disabled={isVerifying}
+                className="h-12 w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-all focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
+              />
+            ))}
+          </div>
+
+          <Button onClick={handleVerifyOtp} disabled={isVerifying || otp.join('').length !== OTP_LENGTH} className="w-full bg-black text-white hover:bg-gray-800">
+            {isVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Verifikasi'}
+          </Button>
+
+          <div className="mt-4 text-center text-sm text-gray-500">
+            Tidak menerima kode?{' '}
+            {resendTimer > 0 ? (
+              <span className="text-gray-400">Kirim ulang dalam {resendTimer}s</span>
+            ) : (
+              <button onClick={handleResendOtp} disabled={isVerifying} className="font-semibold text-black hover:underline disabled:opacity-50">
+                Kirim Ulang
+              </button>
+            )}
+          </div>
+
+          <div className="mt-3 text-center">
+            <button onClick={() => { setStep('form'); setOtp(Array(OTP_LENGTH).fill('')); }} className="text-xs text-gray-400 hover:text-gray-600 hover:underline">
+              Ganti email
+            </button>
+          </div>
+
+          <p className="mt-4 text-center text-[11px] text-gray-400">
+            Cek folder spam apabila email tidak ditemukan di inbox.
+          </p>
+        </div>
+      ) : (
+      <>
       <div className="mb-8 text-center">
         <h1 className="mb-2 text-2xl font-bold">Create An Account</h1>
         <p className="text-sm text-gray-500">Enter your details below to create your account</p>
@@ -113,6 +264,8 @@ export default function SignUpForm() {
         Already have an account?{' '}
         <Link href="/login" className="font-semibold text-black hover:underline">Login</Link>
       </div>
+      </>
+      )}
     </div>
   );
 }

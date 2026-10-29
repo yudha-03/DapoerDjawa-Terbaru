@@ -21,11 +21,13 @@ interface FpGrowthProcessData {
     item: string;
     patterns: Array<{ path: string[]; count: number }>;
     frequentCondItems: Array<{ item: string; count: number }>;
+    frequent3Itemsets: Array<{ items: string[]; count: number }>;
   }>;
-  step7_frequentItemsets: Array<{ itemA: string; itemB: string; count: number; support: number }>;
+  step7_frequentItemsets: Array<{ items: string[]; count: number; support: number }>;
   step8_rules: Array<{
     product_a: string;
     product_b: string;
+    product_c: string | null;
     support: number;
     confidence: number;
     lift: number;
@@ -288,12 +290,23 @@ export default function FpGrowthVisualization({ processData }: Props) {
                     <p className="text-[10px] text-gray-400 mb-2 italic">Tidak ada path (item ini hanya muncul sebagai root child)</p>
                   )}
                   {cp.frequentCondItems.length > 0 && (
-                    <div className="flex items-center gap-2 mt-1 pt-2 border-t border-gray-100">
+                    <div className="flex flex-wrap items-center gap-2 mt-1 pt-2 border-t border-gray-100">
                       <ArrowRight className="h-3 w-3 text-emerald-500 shrink-0" />
                       <span className="text-[10px] text-emerald-700 font-bold">Frequent 2-itemset:</span>
                       {cp.frequentCondItems.map((fi) => (
                         <span key={fi.item} className="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-semibold">
                           {`{${fi.item}, ${cp.item}}`} (count: {fi.count})
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {cp.frequent3Itemsets?.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 mt-1 pt-2 border-t border-gray-100">
+                      <ArrowRight className="h-3 w-3 text-purple-500 shrink-0" />
+                      <span className="text-[10px] text-purple-700 font-bold">Frequent 3-itemset:</span>
+                      {cp.frequent3Itemsets.map((is3, idx) => (
+                        <span key={idx} className="text-[10px] bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-semibold">
+                          {`{${is3.items.join(', ')}}`} (count: {is3.count})
                         </span>
                       ))}
                     </div>
@@ -304,13 +317,14 @@ export default function FpGrowthVisualization({ processData }: Props) {
           )}
         </div>
         <div>
-          <StepHeader step={7} title="Frequent 2-Itemsets (Setelah Deduplikasi)" icon={Layers} isOpen={openSteps.has(7)} onToggle={() => toggleStep(7)} badge={`${processData.step7_frequentItemsets.length} itemset`} />
+          <StepHeader step={7} title="Frequent Itemsets (Setelah Deduplikasi)" icon={Layers} isOpen={openSteps.has(7)} onToggle={() => toggleStep(7)} badge={`${processData.step7_frequentItemsets.length} itemset`} />
           {openSteps.has(7) && (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-gray-200">
                     <th className="text-left py-2 px-3 font-bold text-gray-500">Itemset</th>
+                    <th className="text-center py-2 px-3 font-bold text-gray-500">Ukuran</th>
                     <th className="text-center py-2 px-3 font-bold text-gray-500">Count</th>
                     <th className="text-center py-2 px-3 font-bold text-gray-500">Support</th>
                   </tr>
@@ -319,7 +333,12 @@ export default function FpGrowthVisualization({ processData }: Props) {
                   {processData.step7_frequentItemsets.map((is, idx) => (
                     <tr key={idx} className="border-b border-gray-50">
                       <td className="py-2 px-3">
-                        <span className="font-semibold text-gray-800">{`{${is.itemA}, ${is.itemB}}`}</span>
+                        <span className="font-semibold text-gray-800">{`{${is.items.join(', ')}}`}</span>
+                      </td>
+                      <td className="py-2 px-3 text-center">
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${is.items.length === 2 ? 'bg-emerald-50 text-emerald-700' : 'bg-purple-50 text-purple-700'}`}>
+                          {is.items.length}-itemset
+                        </span>
                       </td>
                       <td className="py-2 px-3 text-center font-mono">{is.count}</td>
                       <td className="py-2 px-3 text-center font-mono">{(is.support * 100).toFixed(2)}%</td>
@@ -351,6 +370,7 @@ export default function FpGrowthVisualization({ processData }: Props) {
                         <span className="font-bold text-gray-800">{rule.product_a}</span>
                         <span className="text-amber-500 mx-1">→</span>
                         <span className="font-bold text-gray-800">{rule.product_b}</span>
+                        {rule.product_c && <span className="ml-1 text-[10px] bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-bold">3-item</span>}
                       </td>
                       <td className="py-2 px-3 text-center font-mono text-blue-600">{rule.supportPercent}</td>
                       <td className="py-2 px-3 text-center font-mono font-bold text-emerald-600">{rule.confidencePercent}</td>

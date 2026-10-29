@@ -172,25 +172,43 @@ export class OrdersService {
     }
     if (!orderItems?.length) throw new BadRequestException('Pesanan tidak memiliki item');
 
+    // --- Kalkulasi dimensi & berat paket realistis ---
+    // Toples diameter 9cm, gap 1cm, padding kardus 4cm per axis
+    // Bubble wrap 30gr/toples, base kardus 100gr, maks tumpuk 2 tingkat
+    const TOPLES_DIAMETER = 9;
+    const GAP = 1;
+    const PADDING = 4;
+    const BASE_KARDUS_GR = 100;
+    const BUBBLE_PER_TOPLES_GR = 30;
+    const MAX_LAYERS = 2;
+    const STACK_THRESHOLD = 4;
+
     let baseWeight = 0;
-    let maxDiameter = 0;
-    let totalItemHeight = 0;
+    let maxTinggi = 0;
+    let totalToples = 0;
 
     for (const item of orderItems) {
       const variant = item.produk_varian as any;
-      const berat = Number(variant?.berat) || 300;
-      const diameter = Number(variant?.diameter) || 12;
-      const tinggi = Number(variant?.tinggi) || 5;
+      const berat = Number(variant?.berat) || 340;
+      const tinggi = Number(variant?.tinggi) || 7;
       const qty = Number(item.qty) || 1;
       baseWeight += berat * qty;
-      maxDiameter = Math.max(maxDiameter, diameter);
-      totalItemHeight += tinggi * qty;
+      maxTinggi = Math.max(maxTinggi, tinggi);
+      totalToples += qty;
     }
 
-    const totalWeight = (baseWeight || 300) + 150;
-    const totalLength = (maxDiameter || 12) + 2;
-    const totalWidth = (maxDiameter || 12) + 2;
-    const totalHeight = (totalItemHeight || 5) + 3;
+    if (!totalToples) { totalToples = 1; baseWeight = 340; maxTinggi = 7; }
+
+    const layers = totalToples <= STACK_THRESHOLD ? 1 : Math.min(MAX_LAYERS, 2);
+    const toplesPerLayer = Math.ceil(totalToples / layers);
+    const cols = Math.ceil(Math.sqrt(toplesPerLayer));
+    const rows = Math.ceil(toplesPerLayer / cols);
+    const cellSize = TOPLES_DIAMETER + GAP;
+
+    const totalWeight = baseWeight + BASE_KARDUS_GR + (BUBBLE_PER_TOPLES_GR * totalToples);
+    const totalLength = (cols * cellSize) + PADDING;
+    const totalWidth = (rows * cellSize) + PADDING;
+    const totalHeight = (maxTinggi * layers) + PADDING;
 
     const clientCourier = String(payload.shippingCourier || '').trim();
     const clientCost = Number(payload.shippingCost);

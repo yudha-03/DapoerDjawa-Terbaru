@@ -27,7 +27,7 @@ export async function getDashboardStats() {
 
     const { data: rulesData } = await adminSupabase
       .from('fp_growth_rules')
-      .select('product_a, product_b, support, confidence')
+      .select('product_a, product_b, product_c, support, confidence, lift')
       .order('confidence', { ascending: false });
 
     const { data: variantsData } = await adminSupabase
@@ -116,6 +116,7 @@ export async function getDashboardStats() {
       ...rule,
       image_a: imageMap.get(rule.product_a.trim().toLowerCase()),
       image_b: imageMap.get(rule.product_b.trim().toLowerCase()),
+      image_c: rule.product_c ? imageMap.get(rule.product_c.trim().toLowerCase()) : null,
     }));
 
     return {

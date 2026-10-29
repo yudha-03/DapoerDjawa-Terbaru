@@ -55,11 +55,13 @@ interface OverviewTabProps {
     fpGrowthRules?: Array<{
       product_a: string;
       product_b: string;
+      product_c?: string | null;
       support: number;
       confidence: number;
       lift?: number;
       image_a?: string;
       image_b?: string;
+      image_c?: string | null;
     }>;
   };
 }
@@ -454,10 +456,11 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         r.product_b,
         `${(r.confidence * 100).toFixed(0)}%`,
         `${(r.support * 100).toFixed(1)}%`,
+        r.lift != null ? Number(r.lift).toFixed(2) : '-',
       ]);
       autoTable(doc, {
         startY: y,
-        head: [['No', 'Produk A', 'Produk B', 'Confidence', 'Support']],
+        head: [['No', 'Antecedent', 'Consequent', 'Confidence', 'Support', 'Lift']],
         body: fpGrowthData,
         theme: 'plain',
         showHead: 'everyPage',
@@ -470,8 +473,9 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           0: { cellWidth: 14, halign: 'center', fontStyle: 'bold' },
           1: { cellWidth: 'auto', fontStyle: 'bold' },
           2: { cellWidth: 'auto', fontStyle: 'bold' },
-          3: { cellWidth: 30, halign: 'center', fontStyle: 'bold', textColor: COLORS.emerald600 },
-          4: { cellWidth: 28, halign: 'center', textColor: COLORS.blue600 },
+          3: { cellWidth: 28, halign: 'center', fontStyle: 'bold', textColor: COLORS.emerald600 },
+          4: { cellWidth: 24, halign: 'center', textColor: COLORS.blue600 },
+          5: { cellWidth: 20, halign: 'center', textColor: COLORS.slate700 },
         },
       });
       y = (doc as JsPDFCustom).lastAutoTable.finalY + 6;
@@ -718,7 +722,10 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {fpGrowthRules.slice(0, 6).map((rule, idx) => (
               <div key={idx} className="rounded-xl border border-amber-100 bg-amber-50/40 p-4 transition-all hover:border-amber-200 hover:bg-amber-50">
-                <div className="text-xs font-bold tracking-wide text-amber-700 uppercase">Paket Bundling #{idx + 1}</div>
+                <div className="flex items-center gap-2">
+                  <div className="text-xs font-bold tracking-wide text-amber-700 uppercase">Paket Bundling #{idx + 1}</div>
+                  {rule.product_c && <span className="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full font-bold">3-item</span>}
+                </div>
                 <div className="my-3 flex items-center gap-3">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-white shadow-xs">
                     {rule.image_a ? (
@@ -727,7 +734,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                       <span className="text-base font-bold text-amber-700">{rule.product_a.charAt(0)}</span>
                     )}
                   </div>
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-800 text-xs font-bold">+</div>
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-800 text-xs font-bold">→</div>
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-white shadow-xs">
                     {rule.image_b ? (
                       <Image src={rule.image_b} alt={rule.product_b} width={48} height={48} className="h-full w-full object-cover" />
@@ -737,7 +744,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                   </div>
                 </div>
                 <div className="text-sm font-bold text-gray-800">
-                  {rule.product_a} <span className="text-amber-600">+</span> {rule.product_b}
+                  {rule.product_a} <span className="text-amber-600">→</span> {rule.product_b}
                 </div>
                 <div className="mt-2 space-y-1 text-xs text-gray-600">
                   <p>

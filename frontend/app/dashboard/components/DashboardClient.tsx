@@ -34,10 +34,13 @@ export interface DashboardStats {
   fpGrowthRules?: Array<{
     product_a: string;
     product_b: string;
+    product_c?: string | null;
     support: number;
     confidence: number;
+    lift?: number;
     image_a?: string;
     image_b?: string;
+    image_c?: string | null;
   }>;
   error?: string;
 }

@@ -37,6 +37,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     nama_produk: produkRes.data.nama_produk,
     deskripsi: produkRes.data.deskripsi,
     foto_2: produkRes.data.foto_2,
+    foto_3: (varianRes.data || [])[0]?.foto_3 ?? null,
     variants: varianRes.data || [],
   };
 

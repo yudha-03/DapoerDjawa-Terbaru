@@ -1,11 +1,12 @@
 import Image from 'next/image';
+import { useState } from 'react';
 import { Loader2, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
 
-export interface ProductVariant { id: string; ukuran: string; price: number; stok: number; img: string | null; foto_2?: string | null; }
-export interface ProductDisplay { id: string; nama_produk: string; deskripsi: string; foto_2: string | null; variants: ProductVariant[]; }
+export interface ProductVariant { id: string; ukuran: string; price: number; stok: number; img: string | null; foto_2?: string | null; foto_3?: string | null; }
+export interface ProductDisplay { id: string; nama_produk: string; deskripsi: string; foto_2: string | null; foto_3: string | null; variants: ProductVariant[]; }
 
 interface ProductInfoProps {
   product: ProductDisplay;
@@ -24,6 +25,13 @@ export default function ProductInfo({
   product, selectedVariant, setSelectedVariant, setReviewVariantId,
   qty, setQty, isAddingToCart, handleAddToCart, averageRating, reviewCount,
 }: ProductInfoProps) {
+  const galleryImages = [
+    product.foto_2 || selectedVariant?.foto_2 || '/placeholder.png',
+    product.foto_3 || selectedVariant?.foto_3 || '',
+  ].filter(Boolean);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 mb-12 md:mb-20 items-start">
       <motion.div
@@ -34,7 +42,7 @@ export default function ProductInfo({
       >
         <div className="relative w-full aspect-square overflow-hidden rounded-2xl md:rounded-[2rem] bg-[#F5F5F5] shadow-sm group">
           <Image
-            src={product.foto_2 || selectedVariant?.foto_2 || '/placeholder.png'}
+            src={galleryImages[activeIndex] || '/placeholder.png'}
             alt={product.nama_produk}
             fill
             priority
@@ -42,6 +50,19 @@ export default function ProductInfo({
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         </div>
+        {galleryImages.length > 1 && (
+          <div className="flex gap-2 md:gap-3 mt-3 md:mt-4">
+            {galleryImages.map((src, i) => (
+              <button
+                key={i}
+                onClick={() => setActiveIndex(i)}
+                className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl md:rounded-2xl overflow-hidden border-2 transition-all ${activeIndex === i ? 'border-[#111111] shadow-md' : 'border-gray-200 opacity-60 hover:opacity-100'}`}
+              >
+                <Image src={src} alt={`${product.nama_produk} ${i + 1}`} fill sizes="80px" className="object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
       </motion.div>
 
       <motion.div

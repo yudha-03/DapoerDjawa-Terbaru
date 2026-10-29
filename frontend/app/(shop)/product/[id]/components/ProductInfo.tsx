@@ -56,7 +56,7 @@ export default function ProductInfo({
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
-        <div className="relative w-full aspect-square overflow-hidden rounded-2xl md:rounded-[2rem] bg-[#F5F5F5] shadow-sm">
+        <div className="relative w-full aspect-square overflow-hidden rounded-2xl md:rounded-[2rem] bg-[#F5F5F5] shadow-sm group">
           <AnimatePresence initial={false} mode="popLayout" custom={slideDir}>
             <motion.div
               key={activeIndex}
@@ -77,7 +77,7 @@ export default function ProductInfo({
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover pointer-events-none"
+                className="object-cover pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105"
               />
             </motion.div>
           </AnimatePresence>

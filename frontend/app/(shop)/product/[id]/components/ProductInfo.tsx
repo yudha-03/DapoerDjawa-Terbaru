@@ -57,14 +57,14 @@ export default function ProductInfo({
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >
         <div className="relative w-full aspect-square overflow-hidden rounded-2xl md:rounded-[2rem] bg-[#F5F5F5] shadow-sm">
-          <AnimatePresence initial={false} custom={slideDir}>
+          <AnimatePresence initial={false} mode="popLayout" custom={slideDir}>
             <motion.div
               key={activeIndex}
               custom={slideDir}
-              initial={hasInteracted.current ? { x: slideDir > 0 ? '100%' : '-100%', opacity: 0.5 } : false}
+              initial={hasInteracted.current ? { x: slideDir > 0 ? '40%' : '-40%', opacity: 0 } : false}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: slideDir > 0 ? '-100%' : '100%', opacity: 0.5 }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              exit={{ x: slideDir > 0 ? '-40%' : '40%', opacity: 0 }}
+              transition={{ duration: 0.25, ease: 'easeInOut' }}
               drag={galleryImages.length > 1 ? 'x' : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.3}

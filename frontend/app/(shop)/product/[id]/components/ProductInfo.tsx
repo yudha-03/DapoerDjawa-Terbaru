@@ -26,8 +26,8 @@ export default function ProductInfo({
   qty, setQty, isAddingToCart, handleAddToCart, averageRating, reviewCount,
 }: ProductInfoProps) {
   const galleryImages = [
-    product.foto_2 || selectedVariant?.foto_2 || '/placeholder.png',
-    product.foto_3 || selectedVariant?.foto_3 || '',
+    selectedVariant?.foto_2 || product.foto_2 || '/placeholder.png',
+    selectedVariant?.foto_3 || product.foto_3 || '',
   ].filter(Boolean);
 
   const [activeIndex, setActiveIndex] = useState(0);

@@ -55,18 +55,30 @@ export class AnalyticsService {
       const supabase = this.supabaseService.adminClient;
       const trimmedName = productName.trim();
 
-      const { data: rules, error } = await supabase
+      // Fetch 2-itemset rules (exact match on product_a)
+      const { data: rules2, error: err2 } = await supabase
         .from('fp_growth_rules')
         .select('product_b, product_c, support, confidence, lift')
         .eq('product_a', trimmedName)
         .order('confidence', { ascending: false })
         .limit(10);
 
-      if (error) {
-        this.logger.error('Error fetch FP-Growth rules:', error.message);
+      if (err2) {
+        this.logger.error('Error fetch FP-Growth rules:', err2.message);
         return EMPTY_RESULT;
       }
-      if (!rules?.length) return EMPTY_RESULT;
+
+      // Fetch 3-itemset rules where this product is part of the antecedent
+      const { data: rules3 } = await supabase
+        .from('fp_growth_rules')
+        .select('product_b, product_c, support, confidence, lift')
+        .not('product_c', 'is', null)
+        .ilike('product_a', `%${trimmedName}%`)
+        .order('confidence', { ascending: false })
+        .limit(10);
+
+      const rules = [...(rules2 || []), ...(rules3 || [])];
+      if (!rules.length) return EMPTY_RESULT;
 
       const recommendedNames = rules.map((r) => r.product_b);
       const { data: produkData } = await supabase

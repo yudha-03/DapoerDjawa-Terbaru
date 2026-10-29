@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -27,6 +27,17 @@ export default function ProductGrid({ products }: { products: Product[] }) {
   const [sortOrder, setSortOrder] = useState('');
   const [showSort, setShowSort] = useState(false);
 
+  // Close sort dropdown on outside click
+  const sortRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showSort) return;
+    const handler = (e: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) setShowSort(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [showSort]);
+
   const filteredProducts = useMemo(() =>
     products
       .filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -51,7 +62,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
               <h2 className="uppercase font-bold text-gray-900 text-lg md:text-2xl">Our Products</h2>
             )}
           </div>
-          <div className="flex items-center gap-2 relative">
+          <div className="flex items-center gap-2 relative" ref={sortRef}>
             <Button variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-8 h-8 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)}>
               <svg className="fill-current w-5 h-5 md:w-6 md:h-6 text-gray-600" viewBox="0 0 24 24"><path d="M7 11H17V13H7zM4 7H20V9H4zM10 15H14V17H10z" /></svg>
             </Button>

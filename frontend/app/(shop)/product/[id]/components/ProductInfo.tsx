@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { useState } from 'react';
-import { Loader2, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
@@ -49,6 +49,24 @@ export default function ProductInfo({
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
+          {galleryImages.length > 1 && (
+            <>
+              <button
+                onClick={() => setActiveIndex((activeIndex - 1 + galleryImages.length) % galleryImages.length)}
+                className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm shadow-md text-gray-700 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white active:scale-95"
+                aria-label="Foto sebelumnya"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                onClick={() => setActiveIndex((activeIndex + 1) % galleryImages.length)}
+                className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm shadow-md text-gray-700 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white active:scale-95"
+                aria-label="Foto berikutnya"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
         </div>
         {galleryImages.length > 1 && (
           <div className="flex gap-2 md:gap-3 mt-3 md:mt-4">

@@ -726,14 +726,26 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                   <div className="text-xs font-bold tracking-wide text-amber-700 uppercase">Paket Bundling #{idx + 1}</div>
                   {rule.product_c && <span className="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full font-bold">3-item</span>}
                 </div>
-                <div className="my-3 flex items-center gap-3">
+                <div className="my-3 flex items-center gap-2">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-white shadow-xs">
                     {rule.image_a ? (
-                      <Image src={rule.image_a} alt={rule.product_a} width={48} height={48} className="h-full w-full object-cover" />
+                      <Image src={rule.image_a} alt={rule.product_a.split(', ')[0]} width={48} height={48} className="h-full w-full object-cover" />
                     ) : (
                       <span className="text-base font-bold text-amber-700">{rule.product_a.charAt(0)}</span>
                     )}
                   </div>
+                  {rule.product_c && (
+                    <>
+                      <span className="text-[10px] font-bold text-gray-400">+</span>
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-white shadow-xs">
+                        {rule.image_c ? (
+                          <Image src={rule.image_c} alt={rule.product_c} width={48} height={48} className="h-full w-full object-cover" />
+                        ) : (
+                          <span className="text-base font-bold text-amber-700">{rule.product_c.charAt(0)}</span>
+                        )}
+                      </div>
+                    </>
+                  )}
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200 text-amber-800 text-xs font-bold">→</div>
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-white shadow-xs">
                     {rule.image_b ? (

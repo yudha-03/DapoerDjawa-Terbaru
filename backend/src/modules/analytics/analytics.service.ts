@@ -324,12 +324,17 @@ export class AnalyticsService {
         .slice(0, 5)
         .map((p) => ({ ...p, gambar: imageMap.get(p.nama.trim().toLowerCase()) }));
 
-      const fpGrowthRules = (rulesData || []).map((rule) => ({
-        ...rule,
-        image_a: imageMap.get(rule.product_a.trim().toLowerCase()),
-        image_b: imageMap.get(rule.product_b.trim().toLowerCase()),
-        image_c: rule.product_c ? imageMap.get(rule.product_c.trim().toLowerCase()) : null,
-      }));
+      const fpGrowthRules = (rulesData || []).map((rule) => {
+        // Untuk 3-itemset, product_a = "Produk1, Produk2" (comma-separated)
+        // Split untuk lookup image masing-masing
+        const antecedents = rule.product_a.split(', ').map((s: string) => s.trim());
+        return {
+          ...rule,
+          image_a: imageMap.get(antecedents[0].toLowerCase()),
+          image_b: imageMap.get(rule.product_b.trim().toLowerCase()),
+          image_c: antecedents[1] ? imageMap.get(antecedents[1].toLowerCase()) : null,
+        };
+      });
 
       return {
         success: true,

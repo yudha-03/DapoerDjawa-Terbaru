@@ -21,6 +21,12 @@ const socialLinks = [
   { href: 'https://wa.me/62895383270632', img: '/wa.png', alt: 'WhatsApp DapoerDjawa' },
 ];
 
+const footerLinks = [
+  { href: '/terms-conditions', label: 'Syarat & Ketentuan' },
+  { href: '/return-policy', label: 'Kebijakan Pengembalian' },
+  { href: '/privacy-policy', label: 'Kebijakan Privasi' },
+];
+
 export const Footer = () => (
   <motion.footer
     className="mt-auto w-full border-t border-gray-200 bg-gray-50 py-10"
@@ -29,16 +35,27 @@ export const Footer = () => (
     viewport={{ once: true, margin: '-40px' }}
     transition={{ duration: 0.5 }}
   >
-    <div className="container mx-auto flex flex-col items-center justify-between px-6 md:flex-row">
-      <p className="mb-4 text-center text-sm text-gray-600 md:mb-0 md:text-left">
-        &copy; 2026 DapoerDjawa. All rights reserved.
-      </p>
-      <div className="flex items-center gap-6">
-        {socialLinks.map(({ href, img, alt }) => (
-          <a key={alt} href={href} target="_blank" rel="noopener noreferrer" aria-label={alt} className="transition-transform hover:scale-110">
-            <Image src={img} alt={alt} width={32} height={32} className="h-8 w-8" />
-          </a>
-        ))}
+    <div className="container mx-auto px-6">
+      <div className="flex flex-col items-center gap-6 md:flex-row md:justify-between">
+        <div className="flex flex-col items-center gap-4 md:items-start">
+          <p className="text-center text-sm text-gray-600 md:text-left">
+            &copy; 2026 DapoerDjawa. All rights reserved.
+          </p>
+          <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:justify-start">
+            {footerLinks.map(({ href, label }) => (
+              <Link key={href} href={href} className="text-xs text-gray-500 transition-colors hover:text-black hover:underline">
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="flex items-center gap-6">
+          {socialLinks.map(({ href, img, alt }) => (
+            <a key={alt} href={href} target="_blank" rel="noopener noreferrer" aria-label={alt} className="transition-transform hover:scale-110">
+              <Image src={img} alt={alt} width={32} height={32} className="h-8 w-8" />
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   </motion.footer>

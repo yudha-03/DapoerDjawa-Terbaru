@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
+import { useCartModal } from '@/components/ui/AddToCartModal';
 
 interface BundlingSuggestion {
   id: string;
@@ -29,6 +30,7 @@ interface CartBundlingSuggestionProps {
 
 export default function CartBundlingSuggestion({ cartProductNames, userId }: CartBundlingSuggestionProps) {
   const queryClient = useQueryClient();
+  const showCartModal = useCartModal();
   const [suggestions, setSuggestions] = useState<BundlingSuggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [addingItemId, setAddingItemId] = useState<string | null>(null);
@@ -92,7 +94,13 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
       }
 
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.add({ type: 'success', title: 'Ditambahkan!', description: `${suggestion.name} berhasil ditambahkan ke keranjang.` });
+      showCartModal({
+        productName: suggestion.name,
+        variant: suggestion.ukuran || 'Reguler',
+        qty: 1,
+        price: suggestion.price,
+        image: suggestion.image,
+      });
       setSuggestions((prev) => prev.filter((s) => s.variantId !== suggestion.variantId));
     } catch {
       toast.add({ type: 'error', title: 'Gagal', description: 'Gagal menambahkan produk ke keranjang.' });

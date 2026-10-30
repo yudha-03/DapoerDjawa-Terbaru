@@ -7,6 +7,7 @@ import CookieConsent from '@/components/layout/CookieConsent';
 import Navbar from '@/components/layout/Navbar';
 import QueryProvider from '@/components/providers/QueryProvider';
 import { ConfirmProvider } from '@/components/ui/ConfirmDialog';
+import { CartModalProvider } from '@/components/ui/AddToCartModal';
 import { Toaster } from '@/components/ui/toast';
 import { STORE_DESCRIPTION, STORE_DOMAIN, STORE_NAME } from '@/lib/store-defaults';
 import { cn } from '@/lib/utils';
@@ -47,11 +48,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${inter.className} font-normal text-gray-800 antialiased overflow-y-scroll`} suppressHydrationWarning>
         <QueryProvider>
           <ConfirmProvider>
-            <Navbar />
-            {children}
-            <BackToTop />
-            <CookieConsent />
-            <Toaster />
+            <CartModalProvider>
+              <Navbar />
+              {children}
+              <BackToTop />
+              <CookieConsent />
+              <Toaster />
+            </CartModalProvider>
           </ConfirmProvider>
         </QueryProvider>
       </body>

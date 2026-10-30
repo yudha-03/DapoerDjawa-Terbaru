@@ -8,6 +8,7 @@ import { History, X } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import HeroCarousel, { Banner } from '@/components/home/HeroCarousel';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ type CartDatabaseItem = {
 export default function CartClient() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const confirm = useConfirm();
   const [userId, setUserId] = useState<string | null>(null);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
 
@@ -167,7 +169,15 @@ export default function CartClient() {
             <History className="h-4 w-4" /> Riwayat Belanja
           </Button>
           {cartItems.length > 0 && (
-            <Button variant="outline" onClick={() => clearCartMutation.mutate()} disabled={clearCartMutation.isPending} className="flex-1 sm:flex-none gap-2 rounded-2xl text-gray-500 shadow-sm hover:border-red-500 hover:text-red-600">
+            <Button variant="outline" onClick={async () => {
+              const confirmed = await confirm({
+                title: 'Kosongkan Keranjang?',
+                description: `Semua ${cartItems.length} produk di keranjang akan dihapus.`,
+                confirmLabel: 'Ya, Kosongkan',
+                variant: 'danger',
+              });
+              if (confirmed) clearCartMutation.mutate();
+            }} disabled={clearCartMutation.isPending} className="flex-1 sm:flex-none gap-2 rounded-2xl text-gray-500 shadow-sm hover:border-red-500 hover:text-red-600">
               <X className="h-4 w-4" /> {clearCartMutation.isPending ? 'Menghapus...' : 'Kosongkan Keranjang'}
             </Button>
           )}

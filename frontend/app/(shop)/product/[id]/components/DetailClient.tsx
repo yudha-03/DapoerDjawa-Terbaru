@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { useCartModal } from '@/components/ui/AddToCartModal';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import ProductInfo, { ProductDisplay, ProductVariant } from './ProductInfo';
 import RelatedProducts, { FpGrowthProduct, RelatedProduct } from './RelatedProducts';
@@ -22,7 +24,9 @@ interface DetailClientProps {
 
 export default function DetailClient({ product, initialReviews, fpGrowthProducts, fallbackProducts, recommendationSource }: DetailClientProps) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const confirm = useConfirm();
+  const showCartModal = useCartModal();
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(product?.variants?.[0] || null);
   const [qty, setQty] = useState(0);
@@ -75,7 +79,16 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
     if (qty > batasStok) {
       return toast.add({ type: 'error', title: `Stok tersisa hanya ${batasStok} pcs` });
     }
-    if (!currentUser) return toast.add({ type: 'error', title: 'Silakan login terlebih dahulu' });
+    if (!currentUser) {
+      const goLogin = await confirm({
+        title: 'Belum Login',
+        description: 'Silakan login terlebih dahulu untuk menambahkan produk ke keranjang.',
+        confirmLabel: 'Login',
+        cancelLabel: 'Nanti',
+      });
+      if (goLogin) router.push('/login');
+      return;
+    }
 
     setIsAddingToCart(true);
     try {
@@ -106,7 +119,13 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
       }
 
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
-      toast.add({ type: 'success', title: 'Produk ditambahkan ke keranjang' });
+      showCartModal({
+        productName: product.nama_produk,
+        variant: selectedVariant.ukuran || 'Reguler',
+        qty,
+        price: Number(selectedVariant.price),
+        image: selectedVariant.img || product.variants?.[0]?.img || '/placeholder.jpg',
+      });
       setQty(0);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Terjadi kesalahan yang tidak diketahui.';

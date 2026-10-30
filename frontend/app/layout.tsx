@@ -3,6 +3,7 @@ import { Geist, Inter } from 'next/font/google';
 import './globals.css';
 
 import BackToTop from '@/components/layout/BackToTop';
+import CookieConsent from '@/components/layout/CookieConsent';
 import Navbar from '@/components/layout/Navbar';
 import QueryProvider from '@/components/providers/QueryProvider';
 import { Toaster } from '@/components/ui/toast';
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Navbar />
           {children}
           <BackToTop />
+          <CookieConsent />
           <Toaster />
         </QueryProvider>
       </body>

@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Clock, CreditCard, ImageIcon, Loader2, MapPin, Truck, X } from 'lucide-react';
+import { Clock, CreditCard, Download, ImageIcon, Loader2, MapPin, Truck, X } from 'lucide-react';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/lib/supabase';
@@ -78,6 +80,102 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
     } finally {
       setIsCancelling(false);
     }
+  };
+
+  const handleDownloadInvoice = () => {
+    if (!order) return;
+    const doc = new jsPDF();
+    const w = doc.internal.pageSize.getWidth();
+
+    // Header
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('DapoerDjawa', 14, 20);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100);
+    doc.text('Toko Kue Kering Premium Balikpapan', 14, 26);
+    doc.text('www.dapoerdjawa.my.id', 14, 31);
+
+    // Invoice title
+    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(0);
+    doc.text('INVOICE', w - 14, 20, { align: 'right' });
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100);
+    doc.text(order.invoice_number || `INV-${order.id.substring(0, 6).toUpperCase()}`, w - 14, 26, { align: 'right' });
+    doc.text(`Status: ${(order.status || 'draft').toUpperCase()}`, w - 14, 31, { align: 'right' });
+    doc.text(`Tanggal: ${new Date(order.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, w - 14, 36, { align: 'right' });
+
+    doc.setDrawColor(200);
+    doc.line(14, 40, w - 14, 40);
+
+    // Items table
+    const items = order.order_items?.map((item, i) => [
+      String(i + 1),
+      `${item.product_name}${item.ukuran ? ` (${item.ukuran})` : ''}`,
+      String(item.qty),
+      `Rp${(item.price || 0).toLocaleString('id-ID')}`,
+      `Rp${((item.qty || 0) * (item.price || 0)).toLocaleString('id-ID')}`,
+    ]) || [];
+
+    autoTable(doc, {
+      startY: 46,
+      head: [['No', 'Produk', 'Qty', 'Harga', 'Subtotal']],
+      body: items,
+      theme: 'striped',
+      headStyles: { fillColor: [17, 17, 17], fontSize: 9, fontStyle: 'bold' },
+      bodyStyles: { fontSize: 8 },
+      columnStyles: {
+        0: { cellWidth: 12, halign: 'center' },
+        2: { cellWidth: 15, halign: 'center' },
+        3: { cellWidth: 35, halign: 'right' },
+        4: { cellWidth: 40, halign: 'right' },
+      },
+      margin: { left: 14, right: 14 },
+    });
+
+    const finalY = (doc as jsPDF & { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? 120;
+    let y = finalY + 10;
+
+    // Totals
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text('Subtotal Produk', w - 80, y);
+    doc.setTextColor(0);
+    doc.text(`Rp${(order.subtotal || 0).toLocaleString('id-ID')}`, w - 14, y, { align: 'right' });
+    y += 6;
+    doc.setTextColor(100);
+    doc.text('Ongkos Kirim', w - 80, y);
+    doc.setTextColor(0);
+    doc.text(`Rp${(order.shipping_cost || 0).toLocaleString('id-ID')}`, w - 14, y, { align: 'right' });
+    if ((order.discount || 0) > 0) {
+      y += 6;
+      doc.setTextColor(100);
+      doc.text('Diskon', w - 80, y);
+      doc.setTextColor(220, 38, 38);
+      doc.text(`-Rp${(order.discount || 0).toLocaleString('id-ID')}`, w - 14, y, { align: 'right' });
+    }
+    y += 8;
+    doc.setDrawColor(200);
+    doc.line(w - 80, y - 2, w - 14, y - 2);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(0);
+    doc.text('Total Pembayaran', w - 80, y + 4);
+    doc.text(`Rp${(order.grand_total || 0).toLocaleString('id-ID')}`, w - 14, y + 4, { align: 'right' });
+
+    // Footer
+    y += 20;
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(150);
+    doc.text('Terima kasih telah berbelanja di DapoerDjawa!', 14, y);
+    doc.text('Hubungi kami via WhatsApp: +62 895-3832-70632', 14, y + 5);
+
+    doc.save(`Invoice_${order.invoice_number || order.id.substring(0, 8)}.pdf`);
   };
 
   const getStatusColor = (status: string) => {
@@ -192,6 +290,9 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
                 {order.status?.toLowerCase() === 'paid' ? 'Ajukan Pembatalan' : 'Batalkan Pesanan'}
               </button>
             )}
+            <button type="button" onClick={handleDownloadInvoice} className="w-full sm:w-auto px-6 py-2.5 md:py-3 border border-gray-300 text-gray-700 rounded-xl font-bold text-sm hover:bg-gray-50 active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2">
+              <Download className="w-4 h-4" /> Unduh Invoice
+            </button>
             <button type="button" onClick={() => handleOpenChange(false)} className="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-gray-100 text-gray-700 rounded-xl font-bold text-sm hover:bg-gray-200 active:scale-[0.98] transition shadow-sm">Tutup</button>
             {isUnpaid && <Link href={`/checkout?order_id=${order.id}`} className="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-black text-white rounded-xl font-bold text-sm hover:bg-gray-800 active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2"><CreditCard className="w-4 h-4" /> Lanjutkan Pembayaran</Link>}
           </div>

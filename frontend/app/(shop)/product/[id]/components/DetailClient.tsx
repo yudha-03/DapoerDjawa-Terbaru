@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import ProductInfo, { ProductDisplay, ProductVariant } from './ProductInfo';
 import RelatedProducts, { FpGrowthProduct, RelatedProduct } from './RelatedProducts';
 import ReviewSection, { Review } from './ReviewSection';
@@ -205,6 +206,10 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
 
   return (
     <>
+      <Breadcrumbs items={[
+        { label: 'Shop', href: '/#shop' },
+        { label: product.nama_produk },
+      ]} />
       <ProductInfo
         product={product}
         selectedVariant={selectedVariant}

@@ -7,6 +7,7 @@ import { ArrowLeft, Package } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
 import { Skeleton } from '@/components/ui/skeleton';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import OrderDetailModal from './OrderDetailModal';
 import OrderList from './OrderList';
 
@@ -46,6 +47,7 @@ export default function HistoryClient() {
 
   return (
     <div>
+      <Breadcrumbs items={[{ label: 'Keranjang', href: '/cart' }, { label: 'Riwayat Belanja' }]} />
       <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
         <Link href="/cart" className="p-2 bg-white rounded-full border border-gray-200 hover:bg-gray-100 transition shadow-sm shrink-0">
           <ArrowLeft className="w-4 h-4 md:w-5 md:h-5 text-gray-700" />

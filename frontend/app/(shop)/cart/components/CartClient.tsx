@@ -8,6 +8,7 @@ import { History, X } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import HeroCarousel, { Banner } from '@/components/home/HeroCarousel';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -155,6 +156,7 @@ export default function CartClient() {
       transition={{ duration: 0.4 }}
       className="mx-auto w-full max-w-7xl px-4 py-6 md:py-12 sm:px-6 lg:px-8"
     >
+      <Breadcrumbs items={[{ label: 'Keranjang' }]} />
       <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-3xl font-extrabold text-gray-900">Shopping Cart</h1>

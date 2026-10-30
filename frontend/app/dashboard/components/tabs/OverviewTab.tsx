@@ -123,7 +123,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [fpGrowthProcessData, setFpGrowthProcessData] = useState<any>(null);
   const [showFpGrowthPanel, setShowFpGrowthPanel] = useState(false);
-  const [minSupport, setMinSupport] = useState(0.05);
+  const [minSupport, setMinSupport] = useState(0.03);
   const [minConfidence, setMinConfidence] = useState(0.3);
   const fpGrowthPanelRef = useRef<HTMLDivElement>(null);
 

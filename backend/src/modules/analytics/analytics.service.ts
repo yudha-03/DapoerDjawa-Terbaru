@@ -54,6 +54,7 @@ export class AnalyticsService {
 
       const supabase = this.supabaseService.adminClient;
       const trimmedName = productName.trim();
+      const lowerName = trimmedName.toLowerCase();
 
       // Fetch 2-itemset rules (exact match on product_a)
       const { data: rules2, error: err2 } = await supabase
@@ -69,18 +70,41 @@ export class AnalyticsService {
       }
 
       // Fetch 3-itemset rules where this product is part of the antecedent
-      const { data: rules3 } = await supabase
+      const { data: rules3Raw } = await supabase
         .from('fp_growth_rules')
-        .select('product_b, product_c, support, confidence, lift')
+        .select('product_a, product_b, product_c, support, confidence, lift')
         .not('product_c', 'is', null)
         .ilike('product_a', `%${trimmedName}%`)
         .order('confidence', { ascending: false })
         .limit(10);
 
-      const rules = [...(rules2 || []), ...(rules3 || [])];
-      if (!rules.length) return EMPTY_RESULT;
+      // Filter 3-itemset: ensure exact product name match (not substring)
+      const rules3 = (rules3Raw || []).filter((r) => {
+        const parts = r.product_a.split(',').map((s: string) => s.trim().toLowerCase());
+        return parts.includes(lowerName);
+      });
 
-      const recommendedNames = rules.map((r) => r.product_b);
+      const allRules = [...(rules2 || []), ...rules3];
+      if (!allRules.length) return EMPTY_RESULT;
+
+      // Deduplicate: keep highest confidence per recommended product
+      const bestRuleMap = new Map<string, (typeof allRules)[0]>();
+      for (const rule of allRules) {
+        const key = rule.product_b.trim().toLowerCase();
+        // Exclude self-recommendation
+        if (key === lowerName) continue;
+        const existing = bestRuleMap.get(key);
+        if (!existing || rule.confidence > existing.confidence) {
+          bestRuleMap.set(key, rule);
+        }
+      }
+
+      const uniqueRules = Array.from(bestRuleMap.values())
+        .sort((a, b) => b.confidence - a.confidence);
+
+      if (!uniqueRules.length) return EMPTY_RESULT;
+
+      const recommendedNames = uniqueRules.map((r) => r.product_b);
       const { data: produkData } = await supabase
         .from('produk')
         .select('id, nama_produk')
@@ -90,19 +114,23 @@ export class AnalyticsService {
 
       const { data: varianData } = await supabase
         .from('produk_varian')
-        .select('produk_id, price, img')
-        .in('produk_id', produkData.map((p) => p.id));
+        .select('produk_id, price, img, stok')
+        .in('produk_id', produkData.map((p) => p.id))
+        .order('price', { ascending: true });
 
-      const recommendations = rules
+      const recommendations = uniqueRules
         .map((rule) => {
           const produk = produkData.find((p) => p.nama_produk === rule.product_b);
           if (!produk) return null;
-          const varian = varianData?.find((v) => v.produk_id === produk.id);
+          // Pick cheapest variant with stock > 0
+          const varian = varianData?.find((v) => v.produk_id === produk.id && v.stok > 0)
+            || varianData?.find((v) => v.produk_id === produk.id);
+          if (!varian || varian.stok <= 0) return null;
           return {
             id: produk.id,
             name: produk.nama_produk,
-            price: varian?.price || 0,
-            image: varian?.img || '/placeholder.png',
+            price: varian.price || 0,
+            image: varian.img || '/placeholder.png',
             confidence: rule.confidence,
             support: rule.support,
           };
@@ -163,13 +191,15 @@ export class AnalyticsService {
       const { data: varianData } = await supabase
         .from('produk_varian')
         .select('id, produk_id, price, img, ukuran, stok')
-        .in('produk_id', produkData.map((p) => p.id));
+        .in('produk_id', produkData.map((p) => p.id))
+        .order('price', { ascending: true });
 
       const recommendations = uniqueRules
         .map((rule) => {
           const produk = produkData.find((p) => p.nama_produk === rule.product_b);
           if (!produk) return null;
-          const varian = varianData?.find((v) => v.produk_id === produk.id);
+          const varian = varianData?.find((v) => v.produk_id === produk.id && v.stok > 0)
+            || varianData?.find((v) => v.produk_id === produk.id);
           if (!varian || varian.stok <= 0) return null;
           return {
             id: produk.id,
@@ -553,7 +583,7 @@ export class AnalyticsService {
             { ante: [b, c], cons: a },
           ];
           for (const { ante, cons } of pairKeys) {
-            const anteKey = ante.sort().join('|');
+            const anteKey = [...ante].sort().join('|');
             const anteCount = uniqueItemsets.get(anteKey);
             if (!anteCount) continue;
             const conf = setCount / anteCount;
@@ -591,9 +621,9 @@ export class AnalyticsService {
         return true;
       });
 
-      // Ambil 5 teratas 3-itemset + sisa dari 2-itemset, total max 10
-      const unique3 = uniqueRules.filter((r) => r.product_c).slice(0, 5);
-      const unique2 = uniqueRules.filter((r) => !r.product_c).slice(0, 10 - unique3.length);
+      // Ambil 5 teratas 3-itemset + sisa dari 2-itemset, total max 20
+      const unique3 = uniqueRules.filter((r) => r.product_c).slice(0, 8);
+      const unique2 = uniqueRules.filter((r) => !r.product_c).slice(0, 20 - unique3.length);
       const finalRules = [...unique3, ...unique2];
 
       if (finalRules.length) {

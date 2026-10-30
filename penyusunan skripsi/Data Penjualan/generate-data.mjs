@@ -80,19 +80,20 @@ const TRIOS = [
 ];
 
 // Distribusi per bulan (total 347) - tren pertumbuhan
-// Range: November 2025 - Oktober 2026 (12 bulan)
+// Range: Oktober 2025 - Oktober 2026 (13 bulan)
 const MONTHLY_DIST = [
-  { year: 2025, month: 11, count: 14 },  // Baru mulai, sepi
-  { year: 2025, month: 12, count: 46 },  // Natal + Tahun Baru
-  { year: 2026, month: 1, count: 21 },   // Pasca Natal
-  { year: 2026, month: 2, count: 25 },   // Awal Ramadhan
-  { year: 2026, month: 3, count: 59 },   // Lebaran (PUNCAK)
-  { year: 2026, month: 4, count: 41 },   // Sisa Lebaran + Paskah
-  { year: 2026, month: 5, count: 26 },   // Idul Adha
-  { year: 2026, month: 6, count: 21 },   // Biasa
-  { year: 2026, month: 7, count: 23 },   // Biasa
-  { year: 2026, month: 8, count: 26 },   // HUT RI
-  { year: 2026, month: 9, count: 17 },   // Biasa
+  { year: 2025, month: 10, count: 11 },  // Baru mulai, sepi
+  { year: 2025, month: 11, count: 14 },  // Mulai naik
+  { year: 2025, month: 12, count: 44 },  // Natal + Tahun Baru
+  { year: 2026, month: 1, count: 20 },   // Pasca Natal
+  { year: 2026, month: 2, count: 24 },   // Awal Ramadhan
+  { year: 2026, month: 3, count: 56 },   // Lebaran (PUNCAK)
+  { year: 2026, month: 4, count: 38 },   // Sisa Lebaran + Paskah
+  { year: 2026, month: 5, count: 24 },   // Idul Adha
+  { year: 2026, month: 6, count: 19 },   // Biasa
+  { year: 2026, month: 7, count: 21 },   // Biasa
+  { year: 2026, month: 8, count: 24 },   // HUT RI
+  { year: 2026, month: 9, count: 24 },   // Biasa
   { year: 2026, month: 10, count: 28 },  // Naik menjelang Q4 (bulan ini)
 ];
 

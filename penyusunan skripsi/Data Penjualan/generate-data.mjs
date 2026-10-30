@@ -22,7 +22,7 @@ import { join, dirname } from 'path';
 const OUT_DIR = decodeURIComponent(dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)/, '$1'));
 
 // Seeded PRNG (mulberry32)
-let _seed = 20260321;
+let _seed = 20260415;
 function seededRandom() {
   _seed |= 0; _seed = _seed + 0x6D2B79F5 | 0;
   let t = Math.imul(_seed ^ _seed >>> 15, 1 | _seed);
@@ -50,7 +50,7 @@ const PRODUCTS = [
 ];
 
 const PRODUCT_WEIGHT = {
-  'Nastar Classic': 95, 'Putri Salju': 80, 'Kastengel Keju': 75,
+  'Nastar Classic': 100, 'Putri Salju': 75, 'Kastengel Keju': 65,
   'Sagu Keju': 55, 'Cookies Cokelat': 50, 'Cookies Cokelat & Vanila': 42,
   'Nastar Daun': 45, 'Nastar Keranjang': 38, 'Lidah Kucing': 40,
   'Kue Kacang': 35, 'Semprit Bunga': 32, 'Semprit Panjang': 30,

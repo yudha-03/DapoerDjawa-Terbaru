@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { ArrowLeft, Package } from 'lucide-react';
@@ -27,8 +27,27 @@ const fetchOrderHistory = async (): Promise<Order[]> => {
   return (data as Order[]) || [];
 };
 
+const STATUS_TABS = [
+  { key: 'semua', label: 'Semua', statuses: [] as string[] },
+  { key: 'belum_bayar', label: 'Belum Bayar', statuses: ['draft', 'pending', 'unpaid'] },
+  { key: 'diproses', label: 'Diproses', statuses: ['paid', 'settlement', 'lunas'] },
+  { key: 'dikirim', label: 'Dikirim', statuses: ['shipped'] },
+  { key: 'selesai', label: 'Selesai', statuses: ['delivered'] },
+  { key: 'dibatalkan', label: 'Dibatalkan', statuses: ['cancelled', 'refunded', 'returned', 'cancel_requested'] },
+];
+
+const EMPTY_MESSAGES: Record<string, string> = {
+  semua: 'Belum ada pesanan',
+  belum_bayar: 'Tidak ada pesanan yang belum dibayar',
+  diproses: 'Tidak ada pesanan yang sedang diproses',
+  dikirim: 'Tidak ada pesanan yang sedang dikirim',
+  selesai: 'Tidak ada pesanan yang selesai',
+  dibatalkan: 'Tidak ada pesanan yang dibatalkan',
+};
+
 export default function HistoryClient() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [activeTab, setActiveTab] = useState('semua');
   const queryClient = useQueryClient();
 
   const { data: orders = [], isLoading, isError, error } = useQuery({
@@ -45,6 +64,25 @@ export default function HistoryClient() {
     return () => { supabase.removeChannel(channel); };
   }, [queryClient]);
 
+  const tabCounts = useMemo(() => {
+    const counts: Record<string, number> = { semua: orders.length };
+    for (const tab of STATUS_TABS) {
+      if (tab.statuses.length === 0) continue;
+      counts[tab.key] = orders.filter((o) =>
+        tab.statuses.includes((o.status || '').toLowerCase())
+      ).length;
+    }
+    return counts;
+  }, [orders]);
+
+  const filteredOrders = useMemo(() => {
+    const tab = STATUS_TABS.find((t) => t.key === activeTab);
+    if (!tab || tab.statuses.length === 0) return orders;
+    return orders.filter((o) =>
+      tab.statuses.includes((o.status || '').toLowerCase())
+    );
+  }, [orders, activeTab]);
+
   return (
     <div>
       <Breadcrumbs items={[{ label: 'Keranjang', href: '/cart' }, { label: 'Riwayat Belanja' }]} />
@@ -57,6 +95,43 @@ export default function HistoryClient() {
           <p className="text-sm md:text-base text-gray-500 mt-1 font-medium">Lacak pesanan dan lihat riwayat transaksimu di sini.</p>
         </div>
       </div>
+
+      {/* Status filter tabs */}
+      {!isLoading && !isError && orders.length > 0 && (
+        <div className="mb-4 md:mb-6 -mx-1">
+          <div className="overflow-x-auto scrollbar-hide">
+            <div className="flex gap-2 px-1 whitespace-nowrap">
+              {STATUS_TABS.map((tab) => {
+                const count = tabCounts[tab.key] ?? 0;
+                const isActive = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors shrink-0 ${
+                      isActive
+                        ? 'bg-black text-white'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    {tab.label}
+                    <span
+                      className={`text-xs px-1.5 py-0.5 rounded-full font-bold min-w-[20px] text-center ${
+                        isActive
+                          ? 'bg-white/20 text-white'
+                          : 'bg-gray-200 text-gray-500'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="bg-white rounded-2xl md:rounded-3xl p-4 sm:p-6 md:p-8 border border-gray-100 shadow-sm">
         {isLoading ? (
@@ -85,8 +160,15 @@ export default function HistoryClient() {
             <p className="text-sm md:text-base text-gray-500 mb-6 px-4">Kamu belum pernah melakukan transaksi. Yuk, mulai belanja!</p>
             <Link href="/#shop" className="bg-black text-white px-6 py-3 rounded-xl text-sm md:text-base font-semibold hover:bg-gray-800 transition shadow-md">Belanja Sekarang</Link>
           </div>
+        ) : filteredOrders.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 md:py-16 text-center">
+            <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+              <Package className="w-8 h-8 md:w-10 md:h-10 text-gray-300" />
+            </div>
+            <p className="text-sm md:text-base text-gray-500 font-medium">{EMPTY_MESSAGES[activeTab] || 'Tidak ada pesanan'}</p>
+          </div>
         ) : (
-          <OrderList orders={orders} onOpenDetail={setSelectedOrder} />
+          <OrderList orders={filteredOrders} onOpenDetail={setSelectedOrder} />
         )}
       </div>
 

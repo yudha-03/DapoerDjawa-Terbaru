@@ -14,17 +14,20 @@ export interface Product {
   price: number;
   img: string;
   link: string;
+  created_at?: string;
 }
 
 const SORT_OPTIONS = [
-  { id: 'asc', label: 'Termurah - Termahal', iconPath: 'M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12' },
-  { id: 'desc', label: 'Termahal - Termurah', iconPath: 'M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4' },
+  { id: 'newest', label: 'Terbaru', iconPath: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { id: 'price-asc', label: 'Harga Terendah', iconPath: 'M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12' },
+  { id: 'price-desc', label: 'Harga Tertinggi', iconPath: 'M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4' },
+  { id: 'alpha', label: 'A-Z', iconPath: 'M3 4h13M3 8h9m-9 4h6' },
 ];
 
 export default function ProductGrid({ products }: { products: Product[] }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [sortOrder, setSortOrder] = useState('');
+  const [sortOrder, setSortOrder] = useState('newest');
   const [showSort, setShowSort] = useState(false);
 
   // Close sort dropdown on outside click
@@ -38,12 +41,24 @@ export default function ProductGrid({ products }: { products: Product[] }) {
     return () => document.removeEventListener('mousedown', handler);
   }, [showSort]);
 
-  const filteredProducts = useMemo(() =>
-    products
-      .filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()))
-      .sort((a, b) => sortOrder === 'asc' ? a.price - b.price : sortOrder === 'desc' ? b.price - a.price : 0),
-    [products, searchQuery, sortOrder]
-  );
+  const filteredProducts = useMemo(() => {
+    const filtered = products.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+    switch (sortOrder) {
+      case 'newest':
+        return [...filtered].sort((a, b) => {
+          if (!a.created_at || !b.created_at) return 0;
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        });
+      case 'price-asc':
+        return [...filtered].sort((a, b) => a.price - b.price);
+      case 'price-desc':
+        return [...filtered].sort((a, b) => b.price - a.price);
+      case 'alpha':
+        return [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      default:
+        return filtered;
+    }
+  }, [products, searchQuery, sortOrder]);
 
   return (
     <section id="shop" className="bg-gray-50 pt-10 md:pt-16 pb-12 scroll-mt-20 min-h-[60vh]">
@@ -69,7 +84,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
             {showSort && (
               <div className="absolute top-12 right-0 w-56 bg-white border border-gray-100 rounded-xl shadow-2xl z-20 overflow-hidden origin-top-right animate-in fade-in zoom-in-95 duration-200">
                 <div className="bg-gray-50 px-3 py-2 border-b border-gray-100">
-                  <p className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Urutkan Harga</p>
+                  <p className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Urutkan</p>
                 </div>
                 <div className="p-1.5 flex flex-col gap-1">
                   {SORT_OPTIONS.map((opt) => (
@@ -82,8 +97,8 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                       {opt.label}
                     </button>
                   ))}
-                  {sortOrder && (
-                    <button onClick={() => setSortOrder('')} className="w-full text-left px-3 py-2 text-sm rounded-lg text-red-500 hover:bg-red-50 flex items-center gap-2 mt-1">
+                  {sortOrder !== 'newest' && (
+                    <button onClick={() => setSortOrder('newest')} className="w-full text-left px-3 py-2 text-sm rounded-lg text-red-500 hover:bg-red-50 flex items-center gap-2 mt-1">
                       Hapus Filter
                     </button>
                   )}

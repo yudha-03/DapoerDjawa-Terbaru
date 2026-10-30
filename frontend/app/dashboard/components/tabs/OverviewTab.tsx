@@ -456,9 +456,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       y += 6;
       const seenPdf = new Set<string>();
       const dedupedPdf = fpGrowthRules.filter((r: Record<string, unknown>) => {
-        const parts = [r.product_a as string, r.product_b as string];
-        if (r.product_c) parts.push(r.product_c as string);
-        const key = parts.map(p => p.trim().toLowerCase()).sort().join('|');
+        const allProducts = [...(r.product_a as string).split(', '), r.product_b as string];
+        const key = allProducts.map(p => p.trim().toLowerCase()).sort().join('|');
         if (seenPdf.has(key)) return false;
         seenPdf.add(key);
         return true;
@@ -741,9 +740,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
               // Deduplikasi: satu bundle hanya tampil 1x (confidence tertinggi)
               const seen = new Set<string>();
               const deduped = fpGrowthRules.filter((r: Record<string, unknown>) => {
-                const parts = [r.product_a as string, r.product_b as string];
-                if (r.product_c) parts.push(r.product_c as string);
-                const key = parts.map(p => p.trim().toLowerCase()).sort().join('|');
+                const allProducts = [...(r.product_a as string).split(', '), r.product_b as string];
+                const key = allProducts.map(p => p.trim().toLowerCase()).sort().join('|');
                 if (seen.has(key)) return false;
                 seen.add(key);
                 return true;

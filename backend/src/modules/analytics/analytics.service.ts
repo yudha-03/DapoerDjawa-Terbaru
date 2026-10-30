@@ -583,9 +583,9 @@ export class AnalyticsService {
       rules.sort((a, b) => b.confidence - a.confidence);
       const seenBundles = new Set<string>();
       const uniqueRules = rules.filter((r) => {
-        const parts = [r.product_a, r.product_b];
-        if (r.product_c) parts.push(r.product_c);
-        const key = parts.map((p) => p.trim().toLowerCase()).sort().join('|');
+        // Split product_a karena 3-itemset punya "ProdukA, ProdukB" di product_a
+        const allProducts = [...r.product_a.split(', '), r.product_b];
+        const key = allProducts.map((p) => p.trim().toLowerCase()).sort().join('|');
         if (seenBundles.has(key)) return false;
         seenBundles.add(key);
         return true;

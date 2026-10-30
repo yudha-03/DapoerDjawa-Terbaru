@@ -720,7 +720,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {fpGrowthRules.slice(0, 6).map((rule, idx) => (
+            {fpGrowthRules.slice(0, 10).map((rule, idx) => (
               <div key={idx} className="rounded-xl border border-amber-100 bg-amber-50/40 p-4 transition-all hover:border-amber-200 hover:bg-amber-50">
                 <div className="flex items-center gap-2">
                   <div className="text-xs font-bold tracking-wide text-amber-700 uppercase">Paket Bundling #{idx + 1}</div>

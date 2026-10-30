@@ -44,8 +44,6 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
   const [replyText, setReplyText] = useState('');
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
 
-  const [isDeletingReview, setIsDeletingReview] = useState(false);
-
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -197,7 +195,6 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
       variant: 'danger',
     });
     if (!confirmed) return;
-    setIsDeletingReview(true);
 
     try {
       const { error } = await supabase.from('reviews').delete().eq('id', reviewId);
@@ -208,8 +205,6 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Gagal menghapus ulasan.';
       toast.add({ type: 'error', title: message });
-    } finally {
-      setIsDeletingReview(false);
     }
   };
 

@@ -286,7 +286,7 @@ export default function UserProfile() {
         <div className="flex items-center gap-4">
           <Shield className="h-5 w-5 shrink-0 text-gray-400" />
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Hak Akses / Role</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Hak Akses</p>
             <span className={`mt-1 inline-block rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize ${getRoleBadgeStyle(userData.role)}`}>
               {userData.role}
             </span>

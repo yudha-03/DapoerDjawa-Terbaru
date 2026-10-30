@@ -10,6 +10,7 @@ import { MapPin, Truck, CheckCircle, Loader2, AlertCircle, Search, Map } from 'l
 
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
+import { Footer } from '@/components/layout/Navbar';
 import FormField from './FormField';
 import Link from 'next/link';
 import Script from 'next/script';
@@ -295,6 +296,7 @@ export default function CheckoutClient() {
   }
 
   return (
+    <>
     <main className="container mx-auto max-w-7xl px-4 md:px-6 pt-24 lg:pt-32 pb-12 lg:pb-16 flex-1 w-full relative z-0">
       <Script src={`https://app.${process.env.NEXT_PUBLIC_MIDTRANS_ENV === 'production' ? '' : 'sandbox.'}midtrans.com/snap/snap.js`} data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY} strategy="lazyOnload" />
 
@@ -457,5 +459,7 @@ export default function CheckoutClient() {
         </div>
       </div>
     </main>
+    <Footer />
+  </>
   );
 }

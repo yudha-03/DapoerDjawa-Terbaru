@@ -69,8 +69,8 @@ export default function UpdatePasswordForm() {
     if (!password || !confirmPassword) {
       return toast.add({ type: 'error', title: 'Kolom Kosong', description: 'Harap isi kata sandi baru dan konfirmasinya.' });
     }
-    if (password.length < 6) {
-      return toast.add({ type: 'error', title: 'Kata Sandi Lemah', description: 'Kata sandi harus terdiri dari minimal 6 karakter.' });
+    if (password.length < 8) {
+      return toast.add({ type: 'error', title: 'Kata Sandi Lemah', description: 'Kata sandi harus terdiri dari minimal 8 karakter.' });
     }
     if (password !== confirmPassword) {
       return toast.add({ type: 'error', title: 'Kata Sandi Tidak Cocok', description: 'Kata sandi baru dan konfirmasi kata sandi tidak sama.' });
@@ -111,7 +111,7 @@ export default function UpdatePasswordForm() {
         <div className="space-y-2">
           <Label htmlFor="password">Kata Sandi Baru</Label>
           <div className="relative">
-            <Input id="password" name="password" type={showPassword ? 'text' : 'password'} placeholder="Minimal 6 karakter" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} autoComplete="new-password" className="pr-10" />
+            <Input id="password" name="password" type={showPassword ? 'text' : 'password'} placeholder="Minimal 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} autoComplete="new-password" className="pr-10" />
             <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors" tabIndex={-1}>
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>

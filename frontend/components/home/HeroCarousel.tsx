@@ -51,8 +51,8 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
         })}
         {banners.length > 1 && (
           <>
-            <Button variant="outline" size="icon" onClick={() => setCurrentSlide((p) => (p - 1 + banners.length) % banners.length)} className="w-8 h-8 absolute left-2 rounded-full bg-white/80 z-20">‹</Button>
-            <Button variant="outline" size="icon" onClick={() => setCurrentSlide((p) => (p + 1) % banners.length)} className="w-8 h-8 absolute right-2 rounded-full bg-white/80 z-20">›</Button>
+            <Button variant="outline" size="icon" aria-label="Slide sebelumnya" onClick={() => setCurrentSlide((p) => (p - 1 + banners.length) % banners.length)} className="w-8 h-8 absolute left-2 rounded-full bg-white/80 z-20">‹</Button>
+            <Button variant="outline" size="icon" aria-label="Slide selanjutnya" onClick={() => setCurrentSlide((p) => (p + 1) % banners.length)} className="w-8 h-8 absolute right-2 rounded-full bg-white/80 z-20">›</Button>
             <div className="absolute bottom-3 flex justify-center gap-2 z-20 w-full">
               {banners.map((_, idx) => (
                 <button key={idx} onClick={() => setCurrentSlide(idx)} className={`h-2 rounded-full transition-all ${idx === currentSlide ? 'bg-gray-900 w-6' : 'bg-gray-400 w-2'}`} />

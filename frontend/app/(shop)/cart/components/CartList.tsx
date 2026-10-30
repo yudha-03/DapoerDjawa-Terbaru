@@ -97,7 +97,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
               </div>
               <div className="flex items-center justify-end gap-3 md:gap-4 w-auto md:w-44">
                 <div className="text-right flex-1 md:w-32">
-                  <span className="md:hidden text-[10px] uppercase font-bold text-gray-400 block mb-0.5">Total</span>
+                  <span className="md:hidden text-[10px] uppercase font-bold text-gray-400 block mb-0.5">Subtotal</span>
                   <span className="font-bold text-gray-900 text-base md:text-lg">Rp{(item.price * item.qty).toLocaleString('id-ID')}</span>
                 </div>
                 <button onClick={() => onRemoveItem(item.id)} className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors shrink-0 active:scale-95" title="Hapus Produk"><X className="w-5 h-5" /></button>

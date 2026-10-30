@@ -52,8 +52,8 @@ export default function SignUpForm() {
     if (!cleanName || !cleanEmail || !password) {
       return toast.add({ title: 'Pendaftaran Gagal', description: 'Semua kolom wajib diisi.', type: 'error' });
     }
-    if (password.length < 6) {
-      return toast.add({ title: 'Password Lemah', description: 'Password minimal terdiri dari 6 karakter.', type: 'error' });
+    if (password.length < 8) {
+      return toast.add({ title: 'Password Lemah', description: 'Password minimal terdiri dari 8 karakter.', type: 'error' });
     }
     setIsLoading(true);
     const { data, error } = await supabase.auth.signUp({
@@ -187,6 +187,7 @@ export default function SignUpForm() {
                 onChange={(e) => handleOtpChange(i, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(i, e)}
                 disabled={isVerifying}
+                aria-label={`Kode OTP digit ${i + 1}`}
                 className="h-12 w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-all focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
               />
             ))}
@@ -235,7 +236,7 @@ export default function SignUpForm() {
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <div className="relative">
-            <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="Minimal 6 karakter" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} className="pr-10" />
+            <Input id="password" type={showPassword ? 'text' : 'password'} placeholder="Minimal 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} className="pr-10" />
             <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors" tabIndex={-1}>
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>

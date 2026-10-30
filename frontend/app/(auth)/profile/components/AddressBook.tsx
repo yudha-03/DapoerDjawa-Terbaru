@@ -5,6 +5,7 @@ import { Loader2, MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 type Address = {
@@ -32,6 +33,7 @@ const emptyForm: FormData = {
 };
 
 export default function AddressBook() {
+  const confirm = useConfirm();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -117,7 +119,13 @@ export default function AddressBook() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Hapus alamat ini?')) return;
+    const confirmed = await confirm({
+      title: 'Hapus Alamat?',
+      description: 'Alamat yang dihapus tidak dapat dikembalikan.',
+      confirmLabel: 'Hapus',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     const { error } = await supabase.from('addresses').delete().eq('id', id).eq('user_id', userId!);
     if (error) {
       toast.add({ type: 'error', title: 'Gagal menghapus alamat' });

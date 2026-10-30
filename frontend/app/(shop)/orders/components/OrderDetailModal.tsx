@@ -8,6 +8,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
 import type { Order, TrackingHistory } from './HistoryClient';
@@ -15,6 +16,7 @@ import type { Order, TrackingHistory } from './HistoryClient';
 type OrderDetailModalProps = { order: Order | null; open: boolean; onOpenChange: (open: boolean) => void; onOrderUpdated?: () => void; };
 
 export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpdated }: OrderDetailModalProps) {
+  const confirm = useConfirm();
   const [isTracking, setIsTracking] = useState(false);
   const [trackingData, setTrackingData] = useState<TrackingHistory[] | null>(null);
   const [trackingError, setTrackingError] = useState<string | null>(null);
@@ -56,10 +58,16 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
   const handleCancelOrder = async () => {
     if (!order) return;
     const isPaid = order.status?.toLowerCase() === 'paid';
-    const msg = isPaid
-      ? 'Pesanan sudah dibayar. Pembatalan akan dikirim sebagai permintaan ke admin. Lanjutkan?'
-      : 'Apakah Anda yakin ingin membatalkan pesanan ini?';
-    if (!confirm(msg)) return;
+    const confirmed = await confirm({
+      title: isPaid ? 'Ajukan Pembatalan Pesanan?' : 'Batalkan Pesanan?',
+      description: isPaid
+        ? 'Pesanan sudah dibayar. Pembatalan akan dikirim sebagai permintaan ke admin untuk ditinjau.'
+        : 'Pesanan yang dibatalkan tidak dapat dikembalikan. Apakah Anda yakin?',
+      confirmLabel: isPaid ? 'Ya, Ajukan' : 'Ya, Batalkan',
+      cancelLabel: 'Tidak',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     setIsCancelling(true);
     try {
       const { data: { session: cancelSession } } = await supabase.auth.getSession();

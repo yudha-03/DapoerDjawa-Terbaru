@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
+import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 interface OrderItem {
   id: string;
@@ -55,6 +56,7 @@ interface TrackingHistory {
 const ITEMS_PER_PAGE = 10;
 
 export default function OrdersTab() {
+  const confirm = useConfirm();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -197,7 +199,16 @@ export default function OrdersTab() {
   };
 
   const handleCancelOrder = async (orderId: string) => {
-    if (!confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Stok akan dikembalikan apabila sudah dibayar.')) return;
+    const isRequest = selectedOrder?.status?.toLowerCase() === 'cancel_requested';
+    const confirmed = await confirm({
+      title: isRequest ? 'Setujui Pembatalan Pesanan?' : 'Batalkan Pesanan?',
+      description: isRequest
+        ? 'Pesanan akan dibatalkan dan stok akan dikembalikan apabila sudah dibayar.'
+        : 'Pesanan yang dibatalkan tidak dapat dikembalikan. Stok akan dikembalikan apabila sudah dibayar.',
+      confirmLabel: isRequest ? 'Ya, Setujui' : 'Ya, Batalkan',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     setIsCancelling(true);
     try {
       const { data: { session: cancelSession } } = await supabase.auth.getSession();

@@ -454,8 +454,18 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       doc.setTextColor(...COLORS.slate500);
       doc.text('Association rules digenerate otomatis dari pola belanja pelanggan menggunakan algoritma FP-Growth.', margin, y);
       y += 6;
-      const rules2ForPdf = fpGrowthRules.filter((r: Record<string, unknown>) => !r.product_c).slice(0, 5);
-      const rules3ForPdf = fpGrowthRules.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+      const seenPdf = new Set<string>();
+      const dedupedPdf = fpGrowthRules.filter((r: Record<string, unknown>) => {
+        const parts = [r.product_a as string, r.product_b as string];
+        if (r.product_c) parts.push(r.product_c as string);
+        const key = parts.map(p => p.trim().toLowerCase()).sort().join('|');
+        if (seenPdf.has(key)) return false;
+        seenPdf.add(key);
+        return true;
+      });
+      const rules3ForPdf = dedupedPdf.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+      const remainingPdf = 10 - rules3ForPdf.length;
+      const rules2ForPdf = dedupedPdf.filter((r: Record<string, unknown>) => !r.product_c).slice(0, remainingPdf);
       const combinedForPdf = [...rules3ForPdf, ...rules2ForPdf];
       const fpGrowthData = combinedForPdf.map((r, i) => [
         `${i + 1}`,
@@ -728,8 +738,19 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {(() => {
-              const rules2 = fpGrowthRules.filter((r: Record<string, unknown>) => !r.product_c).slice(0, 5);
-              const rules3 = fpGrowthRules.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+              // Deduplikasi: satu bundle hanya tampil 1x (confidence tertinggi)
+              const seen = new Set<string>();
+              const deduped = fpGrowthRules.filter((r: Record<string, unknown>) => {
+                const parts = [r.product_a as string, r.product_b as string];
+                if (r.product_c) parts.push(r.product_c as string);
+                const key = parts.map(p => p.trim().toLowerCase()).sort().join('|');
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+              });
+              const rules3 = deduped.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+              const remaining = 10 - rules3.length;
+              const rules2 = deduped.filter((r: Record<string, unknown>) => !r.product_c).slice(0, remaining);
               const combined = [...rules3, ...rules2];
               return combined.map((rule, idx) => (
               <div key={idx} className="rounded-xl border border-amber-100 bg-amber-50/40 p-4 transition-all hover:border-amber-200 hover:bg-amber-50">

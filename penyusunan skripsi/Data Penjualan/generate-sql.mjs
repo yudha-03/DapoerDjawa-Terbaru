@@ -53,7 +53,7 @@ const PRICES = {
 let sql = '';
 
 sql += `-- ============================================================\n`;
-sql += `-- INSERT 300 TRANSAKSI DATA PENJUALAN DapoerDjawa\n`;
+sql += `-- INSERT 347 TRANSAKSI DATA PENJUALAN DapoerDjawa\n`;
 sql += `-- ke tabel orders + order_items\n`;
 sql += `-- Run di Supabase SQL Editor\n`;
 sql += `-- \n`;

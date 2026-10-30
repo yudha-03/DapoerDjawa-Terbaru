@@ -226,10 +226,10 @@ export class AnalyticsService {
           totalRevenue: 0,
           totalOrders: 0,
           totalProducts,
-          chartData: { today: [], last7: [], last30: [], thisMonth: [], thisYear: [] },
+          chartData: { today: [], last7: [], last30: [], thisMonth: [], thisYear: [], allTime: [] },
           periodStats: {
             today: emptyPeriod(), last7: emptyPeriod(), last30: emptyPeriod(),
-            thisMonth: emptyPeriod(), thisYear: emptyPeriod(),
+            thisMonth: emptyPeriod(), thisYear: emptyPeriod(), allTime: emptyPeriod(),
           },
           topProducts: [],
           activeRulesCount: 0,

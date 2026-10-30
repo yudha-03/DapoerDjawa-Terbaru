@@ -779,8 +779,8 @@ if (holidayHits === 0) console.log('  Tidak ada (OK)');
 // Revenue
 const totalRev = completed.reduce((s, t) => s + t.total, 0);
 console.log(`\nOmzet (selesai): Rp${totalRev.toLocaleString('id-ID')}`);
-console.log(`Rata-rata/bulan: Rp${Math.round(totalRev / 12).toLocaleString('id-ID')}`);
-console.log(`Laba bersih 48%/bulan: Rp${Math.round(totalRev * 0.48 / 12).toLocaleString('id-ID')}`);
+console.log(`Rata-rata/bulan: Rp${Math.round(totalRev / MONTHLY_DIST.length).toLocaleString('id-ID')}`);
+console.log(`Laba bersih 48%/bulan: Rp${Math.round(totalRev * 0.48 / MONTHLY_DIST.length).toLocaleString('id-ID')}`);
 console.log(`UMK Balikpapan: Rp3.856.694`);
 
 // Write

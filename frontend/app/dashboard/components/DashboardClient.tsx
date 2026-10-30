@@ -21,6 +21,7 @@ export interface DashboardStats {
     last30?: { name: string; revenue: number; orders?: number }[];
     thisMonth?: { name: string; revenue: number; orders?: number }[];
     thisYear?: { name: string; revenue: number; orders?: number }[];
+    allTime?: { name: string; revenue: number; orders?: number }[];
   };
   periodStats?: {
     today?: { revenue: number; orders: number };
@@ -28,6 +29,7 @@ export interface DashboardStats {
     last30?: { revenue: number; orders: number };
     thisMonth?: { revenue: number; orders: number };
     thisYear?: { revenue: number; orders: number };
+    allTime?: { revenue: number; orders: number };
   };
   topProducts?: { nama: string; terjual: number; harga: string; gambar?: string }[];
   activeRulesCount?: number;

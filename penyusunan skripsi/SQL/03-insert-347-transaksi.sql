@@ -1,5 +1,5 @@
 -- ============================================================
--- INSERT 300 TRANSAKSI DATA PENJUALAN DapoerDjawa
+-- INSERT 347 TRANSAKSI DATA PENJUALAN DapoerDjawa
 -- ke tabel orders + order_items
 -- Run di Supabase SQL Editor
 -- 

@@ -103,7 +103,7 @@ export default function MainPageClient() {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            About Us
+            Tentang Kami
           </motion.h2>
           <motion.p
             className="text-gray-600 text-base leading-relaxed mb-4 text-justify"

@@ -179,12 +179,12 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     {
       title: `Pesanan (${activePeriodLabel})`,
       value: activePeriod.orders.toLocaleString('id-ID'),
-      subtext: `Transaksi delivered periode ${activePeriodLabel.toLowerCase()}`,
+      subtext: `Transaksi terkirim periode ${activePeriodLabel.toLowerCase()}`,
       icon: ShoppingBag,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50',
       borderColor: 'border-blue-100',
-      badge: `${activePeriod.orders} order`,
+      badge: `${activePeriod.orders} pesanan`,
       badgeColor: 'bg-blue-100 text-blue-700',
     },
     {

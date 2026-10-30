@@ -570,7 +570,7 @@ export default function SettingsTab() {
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-amber-600" />
-              <CardTitle>Hero Banner Carousel</CardTitle>
+              <CardTitle>Carousel Banner Utama</CardTitle>
             </div>
             <Button
               onClick={() => openModal('banner')}
@@ -1007,7 +1007,7 @@ export default function SettingsTab() {
                       value={promoForm.min_order_value}
                       onChange={(e) => setPromoForm({ ...promoForm, min_order_value: e.target.value })}
                       className="w-full mt-1 p-2.5 border rounded-xl text-sm"
-                      placeholder="Optional"
+                      placeholder="Opsional"
                     />
                   </div>
                   <div>
@@ -1017,7 +1017,7 @@ export default function SettingsTab() {
                       value={promoForm.max_discount}
                       onChange={(e) => setPromoForm({ ...promoForm, max_discount: e.target.value })}
                       className="w-full mt-1 p-2.5 border rounded-xl text-sm"
-                      placeholder="Optional"
+                      placeholder="Opsional"
                     />
                   </div>
                 </div>

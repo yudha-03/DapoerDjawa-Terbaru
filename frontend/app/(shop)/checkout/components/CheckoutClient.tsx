@@ -299,7 +299,7 @@ export default function CheckoutClient() {
       <Script src={`https://app.${process.env.NEXT_PUBLIC_MIDTRANS_ENV === 'production' ? '' : 'sandbox.'}midtrans.com/snap/snap.js`} data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY} strategy="lazyOnload" />
 
       <div className="mb-6 lg:mb-10 text-center md:text-left">
-        <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Checkout</h1>
+        <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Pembayaran</h1>
         <p className="text-gray-500 mt-1 text-sm md:text-base font-medium">Lengkapi alamat pengiriman dan selesaikan pembayaranmu.</p>
       </div>
 
@@ -325,7 +325,7 @@ export default function CheckoutClient() {
               <h2 className="text-lg md:text-xl font-semibold">Alamat Lengkap Penerima</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 md:gap-y-6">
-              <FormField label="Nama Lengkap" name="name" register={register} errors={errors} placeholder="John Doe" />
+              <FormField label="Nama Lengkap" name="name" register={register} errors={errors} placeholder="Budi Santoso" />
               <FormField label="Nomor HP (WhatsApp)" name="phone" type="tel" register={register} errors={errors} placeholder="08123456789" />
               <FormField label="Kode Pos" name="postalCode" register={register} errors={errors} maxLength={5} placeholder="Contoh: 76114" />
               <div className="md:col-span-2">

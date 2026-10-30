@@ -161,7 +161,7 @@ export default function CartClient() {
       <Breadcrumbs items={[{ label: 'Keranjang' }]} />
       <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-extrabold text-gray-900">Shopping Cart</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900">Keranjang Belanja</h1>
           <p className="mt-1 text-gray-500">Anda memiliki <span className="font-semibold text-gray-700">{cartItems.length}</span> produk</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">

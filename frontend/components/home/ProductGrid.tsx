@@ -59,7 +59,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             ) : (
-              <h2 className="uppercase font-bold text-gray-900 text-lg md:text-2xl">Our Products</h2>
+              <h2 className="uppercase font-bold text-gray-900 text-lg md:text-2xl">Produk Kami</h2>
             )}
           </div>
           <div className="flex items-center gap-2 relative" ref={sortRef}>
@@ -84,7 +84,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                   ))}
                   {sortOrder && (
                     <button onClick={() => setSortOrder('')} className="w-full text-left px-3 py-2 text-sm rounded-lg text-red-500 hover:bg-red-50 flex items-center gap-2 mt-1">
-                      Reset Filter
+                      Hapus Filter
                     </button>
                   )}
                 </div>

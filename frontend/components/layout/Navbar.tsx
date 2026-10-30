@@ -41,7 +41,7 @@ export const Footer = () => (
       <div className="flex flex-col items-center gap-6 md:flex-row md:justify-between">
         <div className="flex flex-col items-center gap-4 md:items-start">
           <p className="text-center text-sm text-gray-600 md:text-left">
-            &copy; 2026 DapoerDjawa. All rights reserved.
+            &copy; 2026 DapoerDjawa. Hak cipta dilindungi.
           </p>
           <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:justify-start">
             {footerLinks.map(({ href, label }) => (
@@ -152,8 +152,8 @@ export default function Navbar() {
             </div>
           </button>
           <ul className="hidden md:flex flex-row items-center gap-8 text-sm font-semibold text-gray-600">
-            <li><Link href="/#shop" className="transition duration-200 hover:text-black">Shop</Link></li>
-            <li><Link href="/#about" className="transition duration-200 hover:text-black">About</Link></li>
+            <li><Link href="/#shop" className="transition duration-200 hover:text-black">Toko</Link></li>
+            <li><Link href="/#about" className="transition duration-200 hover:text-black">Tentang</Link></li>
           </ul>
         </div>
 
@@ -165,12 +165,12 @@ export default function Navbar() {
           <ul className="flex flex-col items-center gap-6 text-base font-semibold text-gray-700">
             <li className="w-full">
               <Link href="/#shop" onClick={() => setIsMenuOpen(false)} className="block w-full rounded-xl bg-gray-50 py-3 text-center transition hover:bg-gray-100 hover:text-black">
-                Shop
+                Toko
               </Link>
             </li>
             <li className="w-full">
               <Link href="/#about" onClick={() => setIsMenuOpen(false)} className="block w-full rounded-xl bg-gray-50 py-3 text-center transition hover:bg-gray-100 hover:text-black">
-                About
+                Tentang
               </Link>
             </li>
           </ul>

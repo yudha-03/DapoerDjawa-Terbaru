@@ -5,7 +5,7 @@ import Loading from './loading';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata = {
-  title: `Checkout | ${STORE_NAME}`,
+  title: `Pembayaran | ${STORE_NAME}`,
   description: 'Selesaikan pesanan dan pembayaran Anda.',
 };
 

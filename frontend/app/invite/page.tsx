@@ -148,7 +148,7 @@ export default function InvitePage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Complete Your Account</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Lengkapi Akun Anda</h1>
           <p className="mt-2 text-sm text-gray-500">Buat password untuk menyelesaikan pendaftaran akun admin Anda.</p>
         </div>
 
@@ -198,7 +198,7 @@ export default function InvitePage() {
           </div>
 
           <button type="submit" disabled={saving} className="w-full rounded-lg bg-black px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60">
-            {saving ? 'Menyimpan Password...' : 'Set Password'}
+            {saving ? 'Menyimpan Password...' : 'Atur Password'}
           </button>
         </form>
       </div>

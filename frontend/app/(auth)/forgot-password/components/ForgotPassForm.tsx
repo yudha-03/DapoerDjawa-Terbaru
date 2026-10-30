@@ -52,8 +52,8 @@ export default function ForgotPassForm() {
   return (
     <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-xl md:p-8">
       <div className="mb-8 text-center">
-        <h1 className="mb-2 text-2xl font-bold">Reset Password</h1>
-        <p className="text-sm text-gray-500">Enter your email address to receive reset instructions</p>
+        <h1 className="mb-2 text-2xl font-bold">Atur Ulang Kata Sandi</h1>
+        <p className="text-sm text-gray-500">Masukkan alamat email Anda untuk menerima instruksi pengaturan ulang</p>
       </div>
 
       <form className="space-y-5" onSubmit={handleResetPassword}>
@@ -66,10 +66,10 @@ export default function ForgotPassForm() {
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Sending...
+              Mengirim...
             </>
           ) : (
-            'Send Reset Link'
+            'Kirim Link Reset'
           )}
         </Button>
       </form>
@@ -77,7 +77,7 @@ export default function ForgotPassForm() {
       <div className="mt-8 text-center">
         <Link href="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 transition-colors hover:text-black">
           <ArrowLeft className="h-4 w-4" />
-          Back to Login
+          Kembali ke Login
         </Link>
       </div>
     </div>

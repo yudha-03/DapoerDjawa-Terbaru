@@ -55,6 +55,25 @@ interface TrackingHistory {
 
 const ITEMS_PER_PAGE = 10;
 
+const getStatusLabel = (status: string): string => {
+  const labels: Record<string, string> = {
+    draft: 'Draft',
+    pending: 'Menunggu',
+    paid: 'Dibayar',
+    settlement: 'Dibayar',
+    lunas: 'Dibayar',
+    shipped: 'Dikirim',
+    delivered: 'Selesai',
+    cancelled: 'Dibatalkan',
+    refunded: 'Dana Dikembalikan',
+    returned: 'Diretur',
+    cancel_requested: 'Minta Pembatalan',
+    unpaid: 'Belum Bayar',
+    expire: 'Kedaluwarsa',
+  };
+  return labels[(status || '').toLowerCase()] || status.toUpperCase();
+};
+
 export default function OrdersTab() {
   const confirm = useConfirm();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -289,7 +308,7 @@ export default function OrdersTab() {
                   </TableCell>
                   <TableCell>
                     <Badge className={`${getStatusColor(order.status)} text-white`}>
-                      {order.status.toUpperCase()}
+                      {getStatusLabel(order.status)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
@@ -366,7 +385,7 @@ export default function OrdersTab() {
                 <p className="text-[10px] sm:text-xs text-gray-500 mt-1 font-mono truncate">ID: {selectedOrder.id}</p>
               </div>
               <Badge className={`${getStatusColor(selectedOrder.status)} text-white px-3 py-1 text-sm`}>
-                {selectedOrder.status.toUpperCase()}
+                {getStatusLabel(selectedOrder.status)}
               </Badge>
             </div>
 
@@ -406,7 +425,7 @@ export default function OrdersTab() {
                     className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
                   >
                     {isProcessingPickup ? <Loader2 className="w-4 h-4 animate-spin" /> : <Truck className="w-4 h-4" />}
-                    Request Pickup
+                    Atur Pengiriman
                   </Button>
                 )}
                 {selectedOrder.tracking_number && (

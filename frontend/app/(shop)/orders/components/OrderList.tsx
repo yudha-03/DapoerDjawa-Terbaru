@@ -8,6 +8,25 @@ import type { Order } from './HistoryClient';
 
 type OrderListProps = { orders: Order[]; onOpenDetail: (order: Order) => void; };
 
+const getStatusLabel = (status: string = ''): string => {
+  const labels: Record<string, string> = {
+    draft: 'Draft',
+    pending: 'Menunggu',
+    paid: 'Dibayar',
+    settlement: 'Dibayar',
+    lunas: 'Dibayar',
+    shipped: 'Dikirim',
+    delivered: 'Selesai',
+    cancelled: 'Dibatalkan',
+    refunded: 'Dana Dikembalikan',
+    returned: 'Diretur',
+    cancel_requested: 'Minta Pembatalan',
+    unpaid: 'Belum Bayar',
+    expire: 'Kedaluwarsa',
+  };
+  return labels[status.toLowerCase()] || status.toUpperCase();
+};
+
 const getStatusBadgeStyle = (status: string = '') => {
   const styles: Record<string, string> = {
     DELIVERED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -44,7 +63,7 @@ export default function OrderList({ orders, onOpenDetail }: OrderListProps) {
                   <p className="text-[10px] md:text-xs text-gray-500 font-bold uppercase tracking-wider mb-0.5 md:mb-1">No. Invoice</p>
                   <p className="font-bold text-gray-900 text-sm md:text-base">{order.invoice_number || `INV-${order.id.substring(0, 6).toUpperCase()}`}</p>
                 </div>
-                <span className={`text-[10px] sm:text-xs px-2.5 md:px-3 py-1 md:py-1.5 rounded-full font-extrabold uppercase tracking-widest text-center whitespace-nowrap ml-2 border ${getStatusBadgeStyle(order.status)}`}>{order.status || 'SELESAI'}</span>
+                <span className={`text-[10px] sm:text-xs px-2.5 md:px-3 py-1 md:py-1.5 rounded-full font-extrabold uppercase tracking-widest text-center whitespace-nowrap ml-2 border ${getStatusBadgeStyle(order.status)}`}>{getStatusLabel(order.status) || 'SELESAI'}</span>
               </div>
               <div className="flex items-center gap-3 md:gap-4 mt-3 md:mt-4 pt-3 md:pt-4 border-t border-gray-100">
                 <div className="flex -space-x-3">

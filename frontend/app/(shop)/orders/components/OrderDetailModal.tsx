@@ -13,6 +13,18 @@ import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
 import type { Order, TrackingHistory } from './HistoryClient';
 
+const getStatusLabel = (status: string = ''): string => {
+  const map: Record<string, string> = {
+    draft: 'Draft', pending: 'Menunggu', unpaid: 'Belum Bayar',
+    paid: 'Dibayar', settlement: 'Dibayar', lunas: 'Dibayar',
+    shipped: 'Dikirim', delivered: 'Selesai',
+    cancelled: 'Dibatalkan', refunded: 'Dana Dikembalikan',
+    returned: 'Diretur', cancel_requested: 'Minta Pembatalan',
+    expire: 'Kedaluwarsa',
+  };
+  return map[status.toLowerCase()] || status;
+};
+
 type OrderDetailModalProps = { order: Order | null; open: boolean; onOpenChange: (open: boolean) => void; onOrderUpdated?: () => void; };
 
 export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpdated }: OrderDetailModalProps) {
@@ -114,7 +126,7 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(100);
     doc.text(order.invoice_number || `INV-${order.id.substring(0, 6).toUpperCase()}`, w - 14, 26, { align: 'right' });
-    doc.text(`Status: ${(order.status || 'draft').toUpperCase()}`, w - 14, 31, { align: 'right' });
+    doc.text(`Status: ${getStatusLabel(order.status || 'draft').toUpperCase()}`, w - 14, 31, { align: 'right' });
     doc.text(`Tanggal: ${new Date(order.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`, w - 14, 36, { align: 'right' });
 
     doc.setDrawColor(200);
@@ -207,7 +219,7 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
           <p className="text-xs md:text-base text-gray-500 mt-1 md:mt-2 text-left flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4">
             <span>Invoice: <span className="font-mono font-semibold text-gray-800">{order.invoice_number || `INV-${order.id.substring(0, 6).toUpperCase()}`}</span></span>
             <span className="hidden sm:inline text-gray-300">|</span>
-            <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold w-fit uppercase border ${getStatusColor(order.status || '')}`}>{order.status || 'SELESAI'}</span>
+            <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] md:text-xs font-bold w-fit uppercase border ${getStatusColor(order.status || '')}`}>{getStatusLabel(order.status) || 'Selesai'}</span>
           </p>
         </DialogHeader>
 

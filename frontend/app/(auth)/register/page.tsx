@@ -5,9 +5,9 @@ import { Footer } from '@/components/layout/Navbar';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
-  title: `Sign Up | ${STORE_NAME}`,
+  title: `Daftar | ${STORE_NAME}`,
   description: `Buat akun ${STORE_NAME} untuk menikmati kemudahan berbelanja berbagai pilihan kue dan cookies khas ${STORE_NAME}.`,
-  keywords: [STORE_NAME, `Daftar ${STORE_NAME}`, `Sign Up ${STORE_NAME}`, 'cookies', 'kue', 'toko kue'],
+  keywords: [STORE_NAME, `Daftar ${STORE_NAME}`, `Daftar Akun ${STORE_NAME}`, 'cookies', 'kue', 'toko kue'],
   robots: { index: false, follow: false },
 };
 

@@ -36,7 +36,6 @@ async function fetchMainPageData(): Promise<MainPageData> {
       price: minPrice,
       img: variants[0]?.img ?? '/placeholder.png',
       link: `/product/${p.id}`,
-      created_at: p.created_at,
     };
   });
   return { banners, products };

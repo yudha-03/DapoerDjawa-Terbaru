@@ -456,8 +456,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         seenPdf.add(key);
         return true;
       });
-      const rules3ForPdf = dedupedPdf.filter((r: Record<string, unknown>) => r.product_c).slice(0, 8);
-      const remainingPdf = 20 - rules3ForPdf.length;
+      const rules3ForPdf = dedupedPdf.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+      const remainingPdf = 10 - rules3ForPdf.length;
       const rules2ForPdf = dedupedPdf.filter((r: Record<string, unknown>) => !r.product_c).slice(0, remainingPdf);
       const combinedForPdf = [...rules3ForPdf, ...rules2ForPdf];
       const fpGrowthData = combinedForPdf.map((r, i) => [
@@ -740,8 +740,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                 seen.add(key);
                 return true;
               });
-              const rules3 = deduped.filter((r: Record<string, unknown>) => r.product_c).slice(0, 8);
-              const remaining = 20 - rules3.length;
+              const rules3 = deduped.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+              const remaining = 10 - rules3.length;
               const rules2 = deduped.filter((r: Record<string, unknown>) => !r.product_c).slice(0, remaining);
               const combined = [...rules3, ...rules2];
               return combined.map((rule, idx) => (

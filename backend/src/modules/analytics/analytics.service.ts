@@ -621,9 +621,9 @@ export class AnalyticsService {
         return true;
       });
 
-      // Ambil 5 teratas 3-itemset + sisa dari 2-itemset, total max 20
-      const unique3 = uniqueRules.filter((r) => r.product_c).slice(0, 8);
-      const unique2 = uniqueRules.filter((r) => !r.product_c).slice(0, 20 - unique3.length);
+      // Ambil 5 teratas 3-itemset + sisa dari 2-itemset, total max 10
+      const unique3 = uniqueRules.filter((r) => r.product_c).slice(0, 5);
+      const unique2 = uniqueRules.filter((r) => !r.product_c).slice(0, 10 - unique3.length);
       const finalRules = [...unique3, ...unique2];
 
       if (finalRules.length) {

@@ -319,6 +319,10 @@ export class AnalyticsService {
         .sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime())
         .map((i) => ({ name: i.label, revenue: i.revenue, orders: i.orders }));
 
+      const chartAllTime = Array.from(monthlyMap.values())
+        .sort((a, b) => a.rawDate.getTime() - b.rawDate.getTime())
+        .map((i) => ({ name: i.label, revenue: i.revenue, orders: i.orders }));
+
       const topProducts = Object.values(productCounts)
         .sort((a, b) => b.terjual - a.terjual)
         .slice(0, 5)
@@ -347,8 +351,12 @@ export class AnalyticsService {
           last30: filterSortMapDaily(dailyMap, cutoff30d),
           thisMonth: filterSortMapDaily(dailyMap, startOfMonth),
           thisYear: chartThisYear,
+          allTime: chartAllTime,
         },
-        periodStats: periodAcc,
+        periodStats: {
+          ...periodAcc,
+          allTime: { revenue: totalRevenue, orders: orders.length },
+        },
         topProducts,
         activeRulesCount: fpGrowthRules.length,
         fpGrowthRules,

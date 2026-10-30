@@ -18,7 +18,7 @@ import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
 import FpGrowthVisualization from './FpGrowthVisualization';
 
-type TimeFrame = 'today' | 'last7' | 'last30' | 'thisMonth' | 'thisYear';
+type TimeFrame = 'today' | 'last7' | 'last30' | 'thisMonth' | 'thisYear' | 'allTime';
 
 interface ChartDataItem {
   name: string;
@@ -42,6 +42,7 @@ interface OverviewTabProps {
       last30?: ChartDataItem[];
       thisMonth?: ChartDataItem[];
       thisYear?: ChartDataItem[];
+      allTime?: ChartDataItem[];
     };
     periodStats?: {
       today?: PeriodStats;
@@ -49,6 +50,7 @@ interface OverviewTabProps {
       last30?: PeriodStats;
       thisMonth?: PeriodStats;
       thisYear?: PeriodStats;
+      allTime?: PeriodStats;
     };
     topProducts?: Array<{ nama: string; terjual: number; harga: string; gambar?: string }>;
     activeRulesCount?: number;
@@ -78,10 +80,11 @@ const periodLabelMap: Record<string, string> = {
   last30: '30 Hari Terakhir',
   thisMonth: 'Bulan Ini',
   thisYear: 'Tahun Ini',
+  allTime: 'Semua Waktu',
 };
 
 export default function OverviewTab({ initialStats }: OverviewTabProps) {
-  const [timeFrame, setTimeFrame] = useState<TimeFrame>('last30');
+  const [timeFrame, setTimeFrame] = useState<TimeFrame>('allTime');
   const [showExportMenu, setShowExportMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [stats, setStats] = useState(initialStats);
@@ -161,6 +164,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     last30: '30 Hari',
     thisMonth: 'Bulan Ini',
     thisYear: 'Tahun Ini',
+    allTime: 'Semua',
   };
 
   const activePeriod = periodStats?.[timeFrame] || { revenue: 0, orders: 0 };
@@ -385,7 +389,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       chartRows.push(['', 'TOTAL', formatRupiah(periodRevenue)]);
       autoTable(doc, {
         startY: y,
-        head: [['No', mode === 'today' ? 'Jam' : mode === 'thisYear' ? 'Bulan' : 'Tanggal', 'Pendapatan']],
+        head: [['No', mode === 'today' ? 'Jam' : (mode === 'thisYear' || mode === 'allTime') ? 'Bulan' : 'Tanggal', 'Pendapatan']],
         body: chartRows,
         theme: 'plain',
         showHead: 'everyPage',
@@ -585,7 +589,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
             {showExportMenu && (
               <div className="absolute right-0 top-full mt-2 w-48 origin-top-right overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg outline-none z-50 animate-in fade-in zoom-in-95 duration-100">
                 <div className="px-2 py-1.5 text-[10px] font-bold tracking-wider text-gray-400 uppercase">Pilih Periode</div>
-                {(['today', 'last7', 'last30', 'thisMonth', 'thisYear'] as const).map((m) => (
+                {(['today', 'last7', 'last30', 'thisMonth', 'thisYear', 'allTime'] as const).map((m) => (
                   <button key={m} onClick={() => handleExportPDF(m)} className="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700">
                     Laporan {periodLabelMap[m]}
                   </button>
@@ -628,7 +632,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
               <p className="text-xs text-gray-500">Tren statistik pemasukan berdasarkan rentang waktu terpilih</p>
             </div>
             <div className="inline-flex rounded-xl bg-gray-100 p-0.5 sm:p-1">
-              {(['today', 'last7', 'last30', 'thisMonth', 'thisYear'] as const).map((m) => (
+              {(['today', 'last7', 'last30', 'thisMonth', 'thisYear', 'allTime'] as const).map((m) => (
                 <button
                   key={m}
                   onClick={() => setTimeFrame(m)}

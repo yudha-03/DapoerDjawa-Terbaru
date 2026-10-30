@@ -1,5 +1,5 @@
 /**
- * Generate 300 transaksi data penjualan DapoerDjawa
+ * Generate 347 transaksi data penjualan DapoerDjawa
  * Realism v3 - Bulletproof edition
  * 
  * Fixes:
@@ -57,42 +57,42 @@ const PRODUCT_WEIGHT = {
 };
 
 const PAIRS = [
-  ['Nastar Classic', 'Putri Salju', 8],        // rendah - mayoritas NC+PS lewat TRIO (bawa KK)
-  ['Nastar Classic', 'Kastengel Keju', 10],     // NC+KK tanpa PS sedikit
-  ['Putri Salju', 'Kastengel Keju', 14],        // PS+KK tanpa NC - turunkan PS+KK->NC confidence
-  ['Kastengel Keju', 'Sagu Keju', 20],
-  ['Cookies Cokelat', 'Cookies Cokelat & Vanila', 22],  // turunkan sedikit
-  ['Semprit Bunga', 'Semprit Panjang', 22],
-  ['Nastar Daun', 'Nastar Keranjang', 15],       // turunkan agar trio ND+NK->NC tidak 100%
-  ['Lidah Kucing', 'Putri Salju', 16],
-  ['Nastar Classic', 'Nastar Daun', 14],
-  ['Kue Kacang', 'Semprit Bunga', 12],
-  ['Nastar Classic', 'Sagu Keju', 8],
-  ['Lidah Kucing', 'Cookies Cokelat', 10],       // LC+CC tanpa CV - turunkan LC+CC->CV
+  ['Nastar Classic', 'Putri Salju', 9],        // rendah - mayoritas NC+PS lewat TRIO (bawa KK)
+  ['Nastar Classic', 'Kastengel Keju', 12],     // NC+KK tanpa PS sedikit
+  ['Putri Salju', 'Kastengel Keju', 16],        // PS+KK tanpa NC - turunkan PS+KK->NC confidence
+  ['Kastengel Keju', 'Sagu Keju', 23],
+  ['Cookies Cokelat', 'Cookies Cokelat & Vanila', 25],  // turunkan sedikit
+  ['Semprit Bunga', 'Semprit Panjang', 25],
+  ['Nastar Daun', 'Nastar Keranjang', 17],       // turunkan agar trio ND+NK->NC tidak 100%
+  ['Lidah Kucing', 'Putri Salju', 19],
+  ['Nastar Classic', 'Nastar Daun', 16],
+  ['Kue Kacang', 'Semprit Bunga', 14],
+  ['Nastar Classic', 'Sagu Keju', 9],
+  ['Lidah Kucing', 'Cookies Cokelat', 12],       // LC+CC tanpa CV - turunkan LC+CC->CV
 ];
 
 const TRIOS = [
-  ['Nastar Classic', 'Putri Salju', 'Kastengel Keju', 48],  // TARGET #1: NC+PS->KK ~85%
-  ['Nastar Classic', 'Kastengel Keju', 'Sagu Keju', 12],     // kurangi supaya NC+SK->KK kalah
-  ['Cookies Cokelat', 'Cookies Cokelat & Vanila', 'Lidah Kucing', 10],  // kurangi
-  ['Nastar Daun', 'Nastar Keranjang', 'Nastar Classic', 8],   // kurangi
-  ['Semprit Bunga', 'Semprit Panjang', 'Kue Kacang', 8],      // kurangi
+  ['Nastar Classic', 'Putri Salju', 'Kastengel Keju', 55],  // TARGET #1: NC+PS->KK ~85%
+  ['Nastar Classic', 'Kastengel Keju', 'Sagu Keju', 14],     // kurangi supaya NC+SK->KK kalah
+  ['Cookies Cokelat', 'Cookies Cokelat & Vanila', 'Lidah Kucing', 12],  // kurangi
+  ['Nastar Daun', 'Nastar Keranjang', 'Nastar Classic', 9],   // kurangi
+  ['Semprit Bunga', 'Semprit Panjang', 'Kue Kacang', 9],      // kurangi
 ];
 
-// Distribusi per bulan (total 300) - tren pertumbuhan
+// Distribusi per bulan (total 347) - tren pertumbuhan
 const MONTHLY_DIST = [
-  { year: 2025, month: 10, count: 12 },  // Baru mulai, sepi
-  { year: 2025, month: 11, count: 15 },  // Mulai naik
-  { year: 2025, month: 12, count: 40 },  // Natal + Tahun Baru
-  { year: 2026, month: 1, count: 18 },   // Pasca Natal
-  { year: 2026, month: 2, count: 22 },   // Awal Ramadhan
-  { year: 2026, month: 3, count: 52 },   // Lebaran (PUNCAK)
-  { year: 2026, month: 4, count: 35 },   // Sisa Lebaran + Paskah
-  { year: 2026, month: 5, count: 22 },   // Idul Adha
-  { year: 2026, month: 6, count: 18 },   // Biasa
-  { year: 2026, month: 7, count: 20 },   // Biasa
-  { year: 2026, month: 8, count: 22 },   // HUT RI
-  { year: 2026, month: 9, count: 24 },   // Naik menjelang Q4
+  { year: 2025, month: 10, count: 14 },  // Baru mulai, sepi
+  { year: 2025, month: 11, count: 17 },  // Mulai naik
+  { year: 2025, month: 12, count: 46 },  // Natal + Tahun Baru
+  { year: 2026, month: 1, count: 21 },   // Pasca Natal
+  { year: 2026, month: 2, count: 25 },   // Awal Ramadhan
+  { year: 2026, month: 3, count: 59 },   // Lebaran (PUNCAK)
+  { year: 2026, month: 4, count: 41 },   // Sisa Lebaran + Paskah
+  { year: 2026, month: 5, count: 26 },   // Idul Adha
+  { year: 2026, month: 6, count: 21 },   // Biasa
+  { year: 2026, month: 7, count: 23 },   // Biasa
+  { year: 2026, month: 8, count: 26 },   // HUT RI
+  { year: 2026, month: 9, count: 28 },   // Naik menjelang Q4
 ];
 
 const FESTIVE_MONTHS = new Set(['2025-12', '2026-3', '2026-4', '2026-5']);
@@ -576,18 +576,18 @@ function generateTransactions() {
   transactions.forEach((t, i) => { t.id = i + 1; });
 
   // POST-PROCESS: redistribute batal/retur supaya tersebar antar channel
-  // Target: 12 batal (4 Shopee, 4 Tokped, 4 WA), 3 retur (1 Shopee, 1 Tokped, 1 WA)
+  // Target: 14 batal (~5 Shopee, 5 Tokped, 4 WA), 4 retur (~1-2 per channel)
   // Reset semua status ke Selesai dulu
   transactions.forEach(t => { t.status = 'Selesai'; });
   
   const buyerHadIssue2 = new Set();
-  const cancelTarget = { Shopee: 4, Tokopedia: 4, WhatsApp: 4 };
-  const returTarget = { Shopee: 1, Tokopedia: 1, WhatsApp: 1 };
+  const cancelTarget = { Shopee: 5, Tokopedia: 5, WhatsApp: 4 };
+  const returTarget = { Shopee: 2, Tokopedia: 1, WhatsApp: 1 };
   
   // Assign retur dulu (lebih jarang, perlu diprioritaskan)
   for (const ch of ['Shopee', 'Tokopedia', 'WhatsApp']) {
     const candidates = shuffle(transactions.filter(t => 
-      t.channel === ch && !buyerHadIssue2.has(t.buyer) && t.id > 20 && t.id < 280
+      t.channel === ch && !buyerHadIssue2.has(t.buyer) && t.id > 20 && t.id < 320
     ));
     let assigned = 0;
     for (const t of candidates) {
@@ -701,7 +701,7 @@ console.log(`WhatsApp: ${transactions.filter(t => t.channel === 'WhatsApp').leng
 const statusDist = {};
 transactions.forEach(t => { statusDist[t.status] = (statusDist[t.status] || 0) + 1; });
 console.log('\nStatus:');
-Object.entries(statusDist).forEach(([s, c]) => console.log(`  ${s}: ${c} (${(c/300*100).toFixed(1)}%)`));
+Object.entries(statusDist).forEach(([s, c]) => console.log(`  ${s}: ${c} (${(c/transactions.length*100).toFixed(1)}%)`));
 
 // Product freq
 const freq = {};
@@ -715,7 +715,7 @@ Object.entries(freq).sort((a, b) => b[1] - a[1]).forEach(([n, c]) => console.log
 const distrib = { 1: 0, 2: 0, 3: 0, '4+': 0 };
 transactions.forEach(t => { const n = t.items.length; n >= 4 ? distrib['4+']++ : distrib[n]++; });
 console.log('\nDistribusi items/transaksi:');
-Object.entries(distrib).forEach(([k, v]) => console.log(`  ${k} produk: ${v} (${(v/300*100).toFixed(1)}%)`));
+Object.entries(distrib).forEach(([k, v]) => console.log(`  ${k} produk: ${v} (${(v/transactions.length*100).toFixed(1)}%)`));
 
 // WhatsApp vs marketplace
 const wa = transactions.filter(t => t.channel === 'WhatsApp');

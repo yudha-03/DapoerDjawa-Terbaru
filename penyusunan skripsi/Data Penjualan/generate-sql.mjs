@@ -123,7 +123,7 @@ sql += `-- SELECT COUNT(*) AS total_orders FROM orders;\n`;
 sql += `-- SELECT status, COUNT(*) FROM orders GROUP BY status ORDER BY status;\n`;
 sql += `-- SELECT COUNT(*) AS total_items FROM order_items;\n`;
 
-const outFile = join(DIR, '..', 'SQL', '03-insert-300-transaksi.sql');
+const outFile = join(DIR, '..', 'SQL', '03-insert-347-transaksi.sql');
 writeFileSync(outFile, sql, 'utf-8');
 console.log(`Generated ${count} transactions (CTE approach, no functions)`);
 console.log(`Output: ${outFile}`);

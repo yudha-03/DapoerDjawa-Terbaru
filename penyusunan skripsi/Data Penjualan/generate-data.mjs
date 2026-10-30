@@ -80,9 +80,9 @@ const TRIOS = [
 ];
 
 // Distribusi per bulan (total 347) - tren pertumbuhan
+// Range: November 2025 - Oktober 2026 (12 bulan)
 const MONTHLY_DIST = [
-  { year: 2025, month: 10, count: 14 },  // Baru mulai, sepi
-  { year: 2025, month: 11, count: 17 },  // Mulai naik
+  { year: 2025, month: 11, count: 14 },  // Baru mulai, sepi
   { year: 2025, month: 12, count: 46 },  // Natal + Tahun Baru
   { year: 2026, month: 1, count: 21 },   // Pasca Natal
   { year: 2026, month: 2, count: 25 },   // Awal Ramadhan
@@ -92,7 +92,8 @@ const MONTHLY_DIST = [
   { year: 2026, month: 6, count: 21 },   // Biasa
   { year: 2026, month: 7, count: 23 },   // Biasa
   { year: 2026, month: 8, count: 26 },   // HUT RI
-  { year: 2026, month: 9, count: 28 },   // Naik menjelang Q4
+  { year: 2026, month: 9, count: 17 },   // Biasa
+  { year: 2026, month: 10, count: 28 },  // Naik menjelang Q4 (bulan ini)
 ];
 
 const FESTIVE_MONTHS = new Set(['2025-12', '2026-3', '2026-4', '2026-5']);
@@ -346,6 +347,9 @@ function generateDates(year, month, count) {
     } else if (monthKey === '2026-5') {
       if (Math.random() < 0.5) day = rand(18, 26); // sebelum Idul Adha, skip 27
       else day = rand(1, 31);
+    } else if (monthKey === '2026-10') {
+      // Bulan terakhir data - pastikan tersebar sampai tanggal 30
+      day = rand(1, 30);
     } else {
       // Bulan biasa - sedikit lebih ramai Jumat-Sabtu (weekend shopping)
       // Juga gajian awal bulan
@@ -396,6 +400,11 @@ function generateDates(year, month, count) {
         if (dates.length > count) dates.pop();
       }
     }
+  }
+
+  // Force transaksi terakhir di tanggal 30 untuk bulan Oktober 2026
+  if (monthKey === '2026-10' && dates.length > 0) {
+    dates[dates.length - 1] = new Date(2026, 9, 30); // 30 Oktober 2026
   }
 
   return dates.slice(0, count);

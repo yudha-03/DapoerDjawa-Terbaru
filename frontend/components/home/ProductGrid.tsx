@@ -114,13 +114,13 @@ export default function ProductGrid({ products }: { products: Product[] }) {
         </div>
         {filteredProducts.length > 0 ? (
           <motion.div
+            key={sortOrder + searchQuery}
             className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-8"
             initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-50px' }}
+            animate="visible"
             variants={{
               hidden: { opacity: 0 },
-              visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
+              visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
             }}
           >
             {filteredProducts.map((p) => (

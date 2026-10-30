@@ -153,6 +153,13 @@ export class AdminService {
   private static readonly VALID_STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned', 'cancel_requested'];
   private static readonly TERMINAL_STATUSES = ['delivered', 'cancelled', 'refunded', 'returned'];
   private static readonly CANCELLABLE_STATUSES = ['pending', 'paid', 'cancel_requested'];
+  private static readonly VALID_TRANSITIONS: Record<string, string[]> = {
+    draft: ['pending', 'cancelled'],
+    pending: ['paid', 'cancelled'],
+    paid: ['shipped', 'cancelled', 'refunded', 'cancel_requested'],
+    cancel_requested: ['paid', 'cancelled', 'refunded'],
+    shipped: ['delivered'],
+  };
 
   async updateOrderStatus(orderId: string, newStatus: string) {
     const status = newStatus.toLowerCase();
@@ -179,9 +186,12 @@ export class AdminService {
       throw new ConflictException(`Pesanan sudah berstatus "${currentStatus}" dan tidak dapat diubah.`);
     }
 
-    // Cancel hanya bisa dari pending atau paid
-    if (['cancelled', 'refunded'].includes(status) && !AdminService.CANCELLABLE_STATUSES.includes(currentStatus)) {
-      throw new ConflictException(`Pesanan dengan status "${currentStatus}" tidak dapat dibatalkan. Hanya pesanan pending atau paid yang bisa dibatalkan.`);
+    // Validasi transisi status yang diizinkan
+    const allowedNext = AdminService.VALID_TRANSITIONS[currentStatus];
+    if (allowedNext && !allowedNext.includes(status)) {
+      throw new ConflictException(
+        `Pesanan dengan status "${currentStatus}" tidak dapat diubah ke "${status}". Status yang diizinkan: ${allowedNext.join(', ')}`,
+      );
     }
 
     // Update status

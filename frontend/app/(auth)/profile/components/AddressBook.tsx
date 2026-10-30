@@ -118,7 +118,7 @@ export default function AddressBook() {
 
   const handleDelete = async (id: string) => {
     if (!confirm('Hapus alamat ini?')) return;
-    const { error } = await supabase.from('addresses').delete().eq('id', id);
+    const { error } = await supabase.from('addresses').delete().eq('id', id).eq('user_id', userId!);
     if (error) {
       toast.add({ type: 'error', title: 'Gagal menghapus alamat' });
       return;
@@ -129,10 +129,14 @@ export default function AddressBook() {
 
   const handleSetDefault = async (id: string) => {
     if (!userId) return;
-    // Unset all defaults first
-    await supabase.from('addresses').update({ is_default: false }).eq('user_id', userId);
-    await supabase.from('addresses').update({ is_default: true }).eq('id', id);
-    toast.add({ type: 'success', title: 'Alamat utama diperbarui' });
+    try {
+      await supabase.from('addresses').update({ is_default: false }).eq('user_id', userId);
+      const { error } = await supabase.from('addresses').update({ is_default: true }).eq('id', id).eq('user_id', userId);
+      if (error) throw error;
+      toast.add({ type: 'success', title: 'Alamat utama diperbarui' });
+    } catch {
+      toast.add({ type: 'error', title: 'Gagal mengubah alamat utama' });
+    }
     await loadAddresses();
   };
 

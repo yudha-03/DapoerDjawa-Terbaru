@@ -5,7 +5,7 @@ import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
 
-const TERMINAL_STATUSES = ['paid', 'shipped', 'delivered'];
+const TERMINAL_STATUSES = ['paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned'];
 
 function resolvePaymentMethod(paymentType: string, vaNumbers: any): string {
   if (paymentType === 'bank_transfer' && Array.isArray(vaNumbers) && vaNumbers[0]?.bank) {

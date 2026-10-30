@@ -579,15 +579,32 @@ export class AnalyticsService {
         liftRatio: r.lift.toFixed(4),
       }));
 
-      if (rules.length) {
+      // Deduplikasi: 1 kombinasi produk = 1 rule (confidence tertinggi)
+      rules.sort((a, b) => b.confidence - a.confidence);
+      const seenBundles = new Set<string>();
+      const uniqueRules = rules.filter((r) => {
+        const parts = [r.product_a, r.product_b];
+        if (r.product_c) parts.push(r.product_c);
+        const key = parts.map((p) => p.trim().toLowerCase()).sort().join('|');
+        if (seenBundles.has(key)) return false;
+        seenBundles.add(key);
+        return true;
+      });
+
+      // Ambil 5 teratas 3-itemset + sisa dari 2-itemset, total max 10
+      const unique3 = uniqueRules.filter((r) => r.product_c).slice(0, 5);
+      const unique2 = uniqueRules.filter((r) => !r.product_c).slice(0, 10 - unique3.length);
+      const finalRules = [...unique3, ...unique2];
+
+      if (finalRules.length) {
         await supabase.from('fp_growth_rules').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-        const { error: insertError } = await supabase.from('fp_growth_rules').insert(rules);
+        const { error: insertError } = await supabase.from('fp_growth_rules').insert(finalRules);
         if (insertError) throw new Error(insertError.message);
       }
 
       return {
         success: true,
-        totalRules: rules.length,
+        totalRules: finalRules.length,
         processData: {
           parameters: { minSupport, minConfidence, minSupportCount, totalTransactions: numTransactions },
           step1_allItems: processStep1_allItems,

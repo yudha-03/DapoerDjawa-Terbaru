@@ -450,7 +450,10 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
       doc.setTextColor(...COLORS.slate500);
       doc.text('Association rules digenerate otomatis dari pola belanja pelanggan menggunakan algoritma FP-Growth.', margin, y);
       y += 6;
-      const fpGrowthData = fpGrowthRules.slice(0, 10).map((r, i) => [
+      const rules2ForPdf = fpGrowthRules.filter((r: Record<string, unknown>) => !r.product_c).slice(0, 5);
+      const rules3ForPdf = fpGrowthRules.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+      const combinedForPdf = [...rules3ForPdf, ...rules2ForPdf];
+      const fpGrowthData = combinedForPdf.map((r, i) => [
         `${i + 1}`,
         r.product_a,
         r.product_b,
@@ -720,7 +723,11 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {fpGrowthRules.slice(0, 10).map((rule, idx) => (
+            {(() => {
+              const rules2 = fpGrowthRules.filter((r: Record<string, unknown>) => !r.product_c).slice(0, 5);
+              const rules3 = fpGrowthRules.filter((r: Record<string, unknown>) => r.product_c).slice(0, 5);
+              const combined = [...rules3, ...rules2];
+              return combined.map((rule, idx) => (
               <div key={idx} className="rounded-xl border border-amber-100 bg-amber-50/40 p-4 transition-all hover:border-amber-200 hover:bg-amber-50">
                 <div className="flex items-center gap-2">
                   <div className="text-xs font-bold tracking-wide text-amber-700 uppercase">Paket Bundling #{idx + 1}</div>
@@ -765,7 +772,8 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                   <p className="text-[10px] text-gray-400">*Muncul di {(rule.support * 100).toFixed(1)}% total transaksi. Lift: {rule.lift != null ? Number(rule.lift).toFixed(2) : '-'}</p>
                 </div>
               </div>
-            ))}
+            ));
+            })()}
           </div>
         </div>
       )}

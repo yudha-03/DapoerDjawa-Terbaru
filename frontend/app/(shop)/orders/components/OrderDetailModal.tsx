@@ -53,6 +53,9 @@ export default function OrderDetailModal({ order, open, onOpenChange }: OrderDet
     if (s === 'PAID') return 'bg-blue-50 text-blue-700 border-blue-200';
     if (s === 'SHIPPED') return 'bg-amber-50 text-amber-700 border-amber-200';
     if (s === 'DELIVERED') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    if (s === 'CANCELLED') return 'bg-red-50 text-red-700 border-red-200';
+    if (s === 'REFUNDED') return 'bg-purple-50 text-purple-700 border-purple-200';
+    if (s === 'RETURNED') return 'bg-amber-50 text-amber-700 border-amber-200';
     if (isUnpaid) return 'bg-orange-50 text-orange-700 border-orange-200';
     return 'bg-gray-100 text-gray-700';
   };

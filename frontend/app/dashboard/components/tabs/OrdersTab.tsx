@@ -61,6 +61,7 @@ export default function OrdersTab() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isProcessingPickup, setIsProcessingPickup] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const [isTracking, setIsTracking] = useState(false);
   const [trackingData, setTrackingData] = useState<TrackingHistory[] | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -93,6 +94,9 @@ export default function OrdersTab() {
       case 'settlement': return 'bg-green-500 hover:bg-green-600';
       case 'shipped': return 'bg-blue-500 hover:bg-blue-600';
       case 'delivered': return 'bg-gray-800 hover:bg-gray-900';
+      case 'cancelled': return 'bg-red-500 hover:bg-red-600';
+      case 'refunded': return 'bg-purple-500 hover:bg-purple-600';
+      case 'returned': return 'bg-amber-500 hover:bg-amber-600';
       default: return 'bg-gray-500 hover:bg-gray-600';
     }
   };
@@ -184,6 +188,35 @@ export default function OrdersTab() {
   const isOrderPaid = (status: string) => {
     const s = (status || '').toLowerCase();
     return s === 'paid' || s === 'lunas' || s === 'settlement';
+  };
+
+  const isOrderCancellable = (status: string) => {
+    const s = (status || '').toLowerCase();
+    return s === 'pending' || s === 'paid' || s === 'lunas' || s === 'settlement';
+  };
+
+  const handleCancelOrder = async (orderId: string) => {
+    if (!confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Stok akan dikembalikan apabila sudah dibayar.')) return;
+    setIsCancelling(true);
+    try {
+      const { data: { session: cancelSession } } = await supabase.auth.getSession();
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...(cancelSession?.access_token ? { Authorization: `Bearer ${cancelSession.access_token}` } : {}) },
+        body: JSON.stringify({ status: 'cancelled' }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Gagal membatalkan pesanan');
+      toast.add({ type: 'success', title: 'Pesanan berhasil dibatalkan' });
+      if (selectedOrder) {
+        setSelectedOrder({ ...selectedOrder, status: 'cancelled' });
+      }
+      setRefreshKey((prev) => prev + 1);
+    } catch (error: unknown) {
+      toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal membatalkan pesanan' });
+    } finally {
+      setIsCancelling(false);
+    }
   };
 
   const totalPages = Math.max(1, Math.ceil(orders.length / ITEMS_PER_PAGE));
@@ -373,6 +406,17 @@ export default function OrdersTab() {
                   >
                     {isTracking ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
                     Lacak Paket
+                  </Button>
+                )}
+                {isOrderCancellable(selectedOrder.status) && (
+                  <Button
+                    onClick={() => handleCancelOrder(selectedOrder.id)}
+                    disabled={isCancelling}
+                    variant="outline"
+                    className="border-red-200 text-red-600 hover:bg-red-50 gap-2 font-semibold"
+                  >
+                    {isCancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : <span className="text-sm">✕</span>}
+                    Batalkan Pesanan
                   </Button>
                 )}
                 </div>

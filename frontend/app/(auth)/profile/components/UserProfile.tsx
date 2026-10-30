@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Loader2, LogOut, Mail, Shield, User } from 'lucide-react';
+import { Check, Loader2, LogOut, Mail, Pencil, Phone, Shield, User, X } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 import { supabase } from '@/lib/supabase';
@@ -14,6 +14,7 @@ type UserData = {
   name: string;
   email: string;
   role: string;
+  phone: string;
   photoURL?: string;
 };
 
@@ -22,19 +23,25 @@ export default function UserProfile() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [editField, setEditField] = useState<'name' | 'phone' | null>(null);
+  const [editValue, setEditValue] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   const loadUserProfile = useCallback(async (user: SupabaseUser) => {
     if (!user.email) return;
     try {
       const { data } = await supabase
         .from('users')
-        .select('role, nama_user')
+        .select('role, nama_user, no_hp')
         .eq('id_user', user.id)
         .maybeSingle();
+      setUserId(user.id);
       setUserData({
         name: data?.nama_user || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Pengguna DapoerDjawa',
         email: user.email,
         role: data?.role || 'user',
+        phone: data?.no_hp || '',
         photoURL: user.user_metadata?.avatar_url || user.user_metadata?.picture,
       });
     } catch {
@@ -75,6 +82,52 @@ export default function UserProfile() {
     };
   }, [router, loadUserProfile]);
 
+  const handleStartEdit = (field: 'name' | 'phone') => {
+    setEditField(field);
+    setEditValue(field === 'name' ? (userData?.name || '') : (userData?.phone || ''));
+  };
+
+  const handleCancelEdit = () => {
+    setEditField(null);
+    setEditValue('');
+  };
+
+  const handleSaveEdit = async () => {
+    if (!userId || !editField) return;
+    const trimmed = editValue.trim();
+    if (editField === 'name' && !trimmed) {
+      toast.add({ type: 'error', title: 'Nama tidak boleh kosong' });
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const updateData = editField === 'name'
+        ? { nama_user: trimmed }
+        : { no_hp: trimmed || null };
+
+      const { error } = await supabase
+        .from('users')
+        .update(updateData)
+        .eq('id_user', userId);
+
+      if (error) throw error;
+
+      setUserData((prev) => prev ? {
+        ...prev,
+        ...(editField === 'name' ? { name: trimmed } : { phone: trimmed }),
+      } : null);
+
+      toast.add({ type: 'success', title: `${editField === 'name' ? 'Nama' : 'Nomor HP'} berhasil diperbarui` });
+      setEditField(null);
+      setEditValue('');
+    } catch {
+      toast.add({ type: 'error', title: 'Gagal menyimpan perubahan' });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleLogout = async () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
@@ -104,7 +157,7 @@ export default function UserProfile() {
           <div className="mx-auto h-4 w-64 max-w-full rounded-md bg-gray-100" />
         </div>
         <div className="mb-8 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-5">
-          {[1, 2, 3].map((i) => (
+          {[1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-4 border-b border-gray-200 pb-3 last:border-0 last:pb-0">
               <div className="h-5 w-5 shrink-0 rounded-full bg-gray-200" />
               <div className="flex-1 space-y-2">
@@ -128,6 +181,54 @@ export default function UserProfile() {
     );
   }
 
+  const renderField = (
+    icon: React.ReactNode,
+    label: string,
+    value: string,
+    field?: 'name' | 'phone',
+    hasBorder = true,
+  ) => {
+    const isEditing = editField === field;
+    return (
+      <div className={`flex items-center gap-4 ${hasBorder ? 'border-b border-gray-200 pb-3' : ''}`}>
+        <div className="shrink-0 text-gray-400">{icon}</div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{label}</p>
+          {isEditing ? (
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                type={field === 'phone' ? 'tel' : 'text'}
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleSaveEdit(); if (e.key === 'Escape') handleCancelEdit(); }}
+                className="flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-900 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                placeholder={field === 'phone' ? '08xxxxxxxxxx' : 'Masukkan nama'}
+                autoFocus
+              />
+              <button onClick={handleSaveEdit} disabled={isSaving} className="rounded-lg bg-amber-600 p-1.5 text-white transition hover:bg-amber-700 disabled:opacity-50">
+                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+              </button>
+              <button onClick={handleCancelEdit} className="rounded-lg bg-gray-200 p-1.5 text-gray-600 transition hover:bg-gray-300">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="mt-0.5 flex items-center gap-2">
+              <p className={`text-base font-${field ? 'bold' : 'semibold'} ${value ? 'text-gray-900' : 'text-gray-400 italic'} ${!field ? 'break-all' : 'wrap-break-word'}`}>
+                {value || (field === 'phone' ? 'Belum diatur' : value)}
+              </p>
+              {field && (
+                <button onClick={() => handleStartEdit(field)} className="rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600">
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-gray-100 bg-white p-6 shadow-xl md:p-8">
       <div className="mb-8 text-center">
@@ -145,22 +246,9 @@ export default function UserProfile() {
       </div>
 
       <div className="mb-8 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-5">
-        <div className="flex items-center gap-4 border-b border-gray-200 pb-3">
-          <User className="h-5 w-5 shrink-0 text-gray-400" />
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Nama Lengkap</p>
-            <p className="wrap-break-word mt-0.5 text-base font-bold text-gray-900">{userData.name}</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 border-b border-gray-200 pb-3">
-          <Mail className="h-5 w-5 shrink-0 text-gray-400" />
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">Alamat Email</p>
-            <p className="break-all mt-0.5 text-base font-semibold text-gray-900">{userData.email}</p>
-          </div>
-        </div>
-
+        {renderField(<User className="h-5 w-5" />, 'Nama Lengkap', userData.name, 'name')}
+        {renderField(<Mail className="h-5 w-5" />, 'Alamat Email', userData.email)}
+        {renderField(<Phone className="h-5 w-5" />, 'Nomor HP', userData.phone, 'phone')}
         <div className="flex items-center gap-4">
           <Shield className="h-5 w-5 shrink-0 text-gray-400" />
           <div>

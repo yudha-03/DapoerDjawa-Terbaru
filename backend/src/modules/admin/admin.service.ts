@@ -150,8 +150,42 @@ export class AdminService {
     return { data: data ?? [] };
   }
 
-  async updateOrderStatus(orderId: string, status: string) {
-    const { data, error } = await this.supabaseService.adminClient
+  private static readonly VALID_STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned'];
+  private static readonly TERMINAL_STATUSES = ['delivered', 'cancelled', 'refunded', 'returned'];
+  private static readonly CANCELLABLE_STATUSES = ['pending', 'paid'];
+
+  async updateOrderStatus(orderId: string, newStatus: string) {
+    const status = newStatus.toLowerCase();
+    if (!AdminService.VALID_STATUSES.includes(status)) {
+      throw new ConflictException(`Status "${newStatus}" tidak valid. Status yang diizinkan: ${AdminService.VALID_STATUSES.join(', ')}`);
+    }
+
+    const supabase = this.supabaseService.adminClient;
+
+    // Ambil order saat ini untuk validasi transisi
+    const { data: currentOrder, error: fetchError } = await supabase
+      .from('orders')
+      .select('id, status')
+      .eq('id', orderId)
+      .single();
+    if (fetchError || !currentOrder) {
+      throw new ConflictException('Pesanan tidak ditemukan');
+    }
+
+    const currentStatus = currentOrder.status.toLowerCase();
+
+    // Tidak bisa mengubah order yang sudah terminal
+    if (AdminService.TERMINAL_STATUSES.includes(currentStatus)) {
+      throw new ConflictException(`Pesanan sudah berstatus "${currentStatus}" dan tidak dapat diubah.`);
+    }
+
+    // Cancel hanya bisa dari pending atau paid
+    if (['cancelled', 'refunded'].includes(status) && !AdminService.CANCELLABLE_STATUSES.includes(currentStatus)) {
+      throw new ConflictException(`Pesanan dengan status "${currentStatus}" tidak dapat dibatalkan. Hanya pesanan pending atau paid yang bisa dibatalkan.`);
+    }
+
+    // Update status
+    const { data, error } = await supabase
       .from('orders')
       .update({ status })
       .eq('id', orderId)
@@ -161,6 +195,28 @@ export class AdminService {
       this.logger.error('Failed to update order status:', error.message);
       throw new ConflictException('Gagal mengubah status pesanan');
     }
+
+    // Restore stok apabila cancel/refund dari status paid
+    if (['cancelled', 'refunded'].includes(status) && currentStatus === 'paid') {
+      try {
+        const { data: items } = await supabase
+          .from('order_items')
+          .select('variant_id, qty')
+          .eq('order_id', orderId);
+        if (items && items.length > 0) {
+          for (const item of items) {
+            await supabase.rpc('increment_stock', {
+              p_variant_id: item.variant_id,
+              p_qty: item.qty,
+            });
+          }
+          this.logger.log(`Stock restored for cancelled order ${orderId}`);
+        }
+      } catch (stockError) {
+        this.logger.error('Failed to restore stock:', stockError);
+      }
+    }
+
     return { success: true, order: data };
   }
 

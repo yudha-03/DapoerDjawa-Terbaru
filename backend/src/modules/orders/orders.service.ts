@@ -296,4 +296,48 @@ export class OrdersService {
 
     return { success: true, order: updatedOrder };
   }
+
+  async cancelOrderByCustomer(orderId: string, userId: string) {
+    const supabase = this.supabaseService.adminClient;
+
+    const { data: order, error } = await supabase
+      .from('orders')
+      .select('id, status, user_id')
+      .eq('id', orderId)
+      .single();
+
+    if (error || !order) throw new BadRequestException('Pesanan tidak ditemukan');
+    if (order.user_id !== userId) throw new BadRequestException('Akses ditolak');
+
+    const status = order.status.toLowerCase();
+
+    // Draft/pending → langsung cancel
+    if (['draft', 'pending'].includes(status)) {
+      const { data: cancelled, error: cancelError } = await supabase
+        .from('orders')
+        .update({ status: 'cancelled' })
+        .eq('id', orderId)
+        .select('id, status')
+        .single();
+      if (cancelError) throw new BadRequestException('Gagal membatalkan pesanan');
+      return { success: true, order: cancelled, message: 'Pesanan berhasil dibatalkan.' };
+    }
+
+    // Paid → request cancel (perlu persetujuan admin)
+    if (status === 'paid') {
+      const { data: requested, error: reqError } = await supabase
+        .from('orders')
+        .update({ status: 'cancel_requested' })
+        .eq('id', orderId)
+        .select('id, status')
+        .single();
+      if (reqError) throw new BadRequestException('Gagal mengajukan pembatalan');
+      return { success: true, order: requested, message: 'Permintaan pembatalan dikirim ke admin. Mohon tunggu persetujuan.' };
+    }
+
+    // Status lain tidak bisa cancel
+    throw new BadRequestException(
+      `Pesanan dengan status "${status}" tidak dapat dibatalkan. Hubungi admin via WhatsApp untuk bantuan.`
+    );
+  }
 }

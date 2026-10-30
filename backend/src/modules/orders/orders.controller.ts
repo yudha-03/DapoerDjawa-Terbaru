@@ -32,4 +32,12 @@ export class OrdersController {
   ) {
     return this.ordersService.finalizeOrder(orderId, user.id, dto);
   }
+
+  @Patch(':id/cancel')
+  async cancelOrder(
+    @Param('id') orderId: string,
+    @CurrentUser() user: any,
+  ) {
+    return this.ordersService.cancelOrderByCustomer(orderId, user.id);
+  }
 }

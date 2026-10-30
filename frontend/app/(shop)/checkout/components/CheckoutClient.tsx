@@ -51,6 +51,7 @@ export default function CheckoutClient() {
   const [debouncedKeyword, setDebouncedKeyword] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedCourierId, setSelectedCourierId] = useState<string | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<{ id: string; label: string; recipient_name: string; phone: string; street: string; postal_code: string; destination_id: string; destination_label: string; is_default: boolean }[]>([]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedKeyword(keyword), 600);
@@ -65,6 +66,51 @@ export default function CheckoutClient() {
 
   const watchDestId = useWatch({ control, name: 'destinationId' });
   const watchCourierPrice = useWatch({ control, name: 'courierPrice' }) || 0;
+
+  // Load saved addresses and auto-fill default
+  useEffect(() => {
+    const loadSavedAddresses = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from('addresses')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('is_default', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (data?.length) {
+        setSavedAddresses(data);
+        const defaultAddr = data.find((a: { is_default: boolean }) => a.is_default) || data[0];
+        if (defaultAddr) {
+          setValue('name', defaultAddr.recipient_name, { shouldValidate: true });
+          setValue('phone', defaultAddr.phone, { shouldValidate: true });
+          setValue('postalCode', defaultAddr.postal_code, { shouldValidate: true });
+          setValue('street', defaultAddr.street, { shouldValidate: true });
+          if (defaultAddr.destination_id) {
+            setValue('destinationId', defaultAddr.destination_id, { shouldValidate: true });
+            setValue('destinationLabel', defaultAddr.destination_label, { shouldValidate: true });
+            setKeyword(defaultAddr.destination_label);
+          }
+        }
+      }
+    };
+    loadSavedAddresses();
+  }, [setValue]);
+
+  const handleSelectSavedAddress = (addr: typeof savedAddresses[0]) => {
+    setValue('name', addr.recipient_name, { shouldValidate: true });
+    setValue('phone', addr.phone, { shouldValidate: true });
+    setValue('postalCode', addr.postal_code, { shouldValidate: true });
+    setValue('street', addr.street, { shouldValidate: true });
+    if (addr.destination_id) {
+      setValue('destinationId', addr.destination_id, { shouldValidate: true });
+      setValue('destinationLabel', addr.destination_label, { shouldValidate: true });
+      setKeyword(addr.destination_label);
+    }
+    setValue('courierName', '', { shouldValidate: true });
+    setValue('courierPrice', 0, { shouldValidate: true });
+    setSelectedCourierId(null);
+  };
 
   const { data: orderData, isLoading: isOrderLoading, isError } = useQuery({
     queryKey: ['draftOrder', orderId],
@@ -260,6 +306,20 @@ export default function CheckoutClient() {
       <div className="flex flex-col lg:flex-row gap-6 md:gap-10">
         <div className="w-full lg:w-[65%] space-y-6 md:space-y-8">
           <form id="checkout-form" onSubmit={handleSubmit((data) => paymentMutation.mutate(data))} className="bg-white p-5 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+            {savedAddresses.length > 0 && (
+              <div className="mb-6 pb-6 border-b border-gray-100">
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Pilih Alamat Tersimpan</p>
+                <div className="flex flex-wrap gap-2">
+                  {savedAddresses.map((addr) => (
+                    <button key={addr.id} type="button" onClick={() => handleSelectSavedAddress(addr)} className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-black hover:bg-gray-100">
+                      <MapPin className="h-3.5 w-3.5 text-gray-400" />
+                      {addr.label} - {addr.recipient_name}
+                      {addr.is_default && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">Utama</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="flex items-center gap-3 mb-6 md:mb-8 pb-4 border-b border-gray-100">
               <MapPin className="w-6 h-6 md:w-7 md:h-7 text-black" />
               <h2 className="text-lg md:text-xl font-semibold">Alamat Lengkap Penerima</h2>

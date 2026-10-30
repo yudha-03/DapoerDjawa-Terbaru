@@ -150,9 +150,9 @@ export class AdminService {
     return { data: data ?? [] };
   }
 
-  private static readonly VALID_STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned'];
+  private static readonly VALID_STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned', 'cancel_requested'];
   private static readonly TERMINAL_STATUSES = ['delivered', 'cancelled', 'refunded', 'returned'];
-  private static readonly CANCELLABLE_STATUSES = ['pending', 'paid'];
+  private static readonly CANCELLABLE_STATUSES = ['pending', 'paid', 'cancel_requested'];
 
   async updateOrderStatus(orderId: string, newStatus: string) {
     const status = newStatus.toLowerCase();
@@ -197,7 +197,7 @@ export class AdminService {
     }
 
     // Restore stok apabila cancel/refund dari status paid
-    if (['cancelled', 'refunded'].includes(status) && currentStatus === 'paid') {
+    if (['cancelled', 'refunded'].includes(status) && ['paid', 'cancel_requested'].includes(currentStatus)) {
       try {
         const { data: items } = await supabase
           .from('order_items')

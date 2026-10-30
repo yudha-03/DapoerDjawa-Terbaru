@@ -3,18 +3,20 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Clock, CreditCard, ImageIcon, Loader2, MapPin, Truck } from 'lucide-react';
+import { Clock, CreditCard, ImageIcon, Loader2, MapPin, Truck, X } from 'lucide-react';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/lib/supabase';
+import { toast } from '@/components/ui/toast';
 import type { Order, TrackingHistory } from './HistoryClient';
 
-type OrderDetailModalProps = { order: Order | null; open: boolean; onOpenChange: (open: boolean) => void; };
+type OrderDetailModalProps = { order: Order | null; open: boolean; onOpenChange: (open: boolean) => void; onOrderUpdated?: () => void; };
 
-export default function OrderDetailModal({ order, open, onOpenChange }: OrderDetailModalProps) {
+export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpdated }: OrderDetailModalProps) {
   const [isTracking, setIsTracking] = useState(false);
   const [trackingData, setTrackingData] = useState<TrackingHistory[] | null>(null);
   const [trackingError, setTrackingError] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) { setTrackingData(null); setTrackingError(null); setIsTracking(false); }
@@ -47,6 +49,36 @@ export default function OrderDetailModal({ order, open, onOpenChange }: OrderDet
   if (!order) return null;
 
   const isUnpaid = ['draft', 'pending', 'unpaid'].includes(order.status?.toLowerCase() || '');
+  const isCancellable = ['draft', 'pending', 'paid'].includes(order.status?.toLowerCase() || '');
+
+  const handleCancelOrder = async () => {
+    if (!order) return;
+    const isPaid = order.status?.toLowerCase() === 'paid';
+    const msg = isPaid
+      ? 'Pesanan sudah dibayar. Pembatalan akan dikirim sebagai permintaan ke admin. Lanjutkan?'
+      : 'Apakah Anda yakin ingin membatalkan pesanan ini?';
+    if (!confirm(msg)) return;
+    setIsCancelling(true);
+    try {
+      const { data: { session: cancelSession } } = await supabase.auth.getSession();
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/orders/${order.id}/cancel`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(cancelSession?.access_token ? { Authorization: `Bearer ${cancelSession.access_token}` } : {}),
+        },
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.message || 'Gagal membatalkan pesanan');
+      toast.add({ type: 'success', title: result.message || 'Pesanan dibatalkan' });
+      onOrderUpdated?.();
+      handleOpenChange(false);
+    } catch (error: unknown) {
+      toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal membatalkan pesanan' });
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     const s = status.toUpperCase();
@@ -54,6 +86,7 @@ export default function OrderDetailModal({ order, open, onOpenChange }: OrderDet
     if (s === 'SHIPPED') return 'bg-amber-50 text-amber-700 border-amber-200';
     if (s === 'DELIVERED') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
     if (s === 'CANCELLED') return 'bg-red-50 text-red-700 border-red-200';
+    if (s === 'CANCEL_REQUESTED') return 'bg-yellow-50 text-yellow-700 border-yellow-200';
     if (s === 'REFUNDED') return 'bg-purple-50 text-purple-700 border-purple-200';
     if (s === 'RETURNED') return 'bg-amber-50 text-amber-700 border-amber-200';
     if (isUnpaid) return 'bg-orange-50 text-orange-700 border-orange-200';
@@ -153,6 +186,12 @@ export default function OrderDetailModal({ order, open, onOpenChange }: OrderDet
           </section>
 
           <div className="flex flex-col-reverse sm:flex-row justify-end mt-5 md:mt-6 pb-2 gap-3">
+            {isCancellable && (
+              <button type="button" onClick={handleCancelOrder} disabled={isCancelling} className="w-full sm:w-auto px-6 py-2.5 md:py-3 border border-red-200 text-red-600 rounded-xl font-bold text-sm hover:bg-red-50 active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50">
+                {isCancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
+                {order.status?.toLowerCase() === 'paid' ? 'Ajukan Pembatalan' : 'Batalkan Pesanan'}
+              </button>
+            )}
             <button type="button" onClick={() => handleOpenChange(false)} className="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-gray-100 text-gray-700 rounded-xl font-bold text-sm hover:bg-gray-200 active:scale-[0.98] transition shadow-sm">Tutup</button>
             {isUnpaid && <Link href={`/checkout?order_id=${order.id}`} className="w-full sm:w-auto px-6 py-2.5 md:py-3 bg-black text-white rounded-xl font-bold text-sm hover:bg-gray-800 active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2"><CreditCard className="w-4 h-4" /> Lanjutkan Pembayaran</Link>}
           </div>

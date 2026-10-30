@@ -95,6 +95,7 @@ export default function OrdersTab() {
       case 'shipped': return 'bg-blue-500 hover:bg-blue-600';
       case 'delivered': return 'bg-gray-800 hover:bg-gray-900';
       case 'cancelled': return 'bg-red-500 hover:bg-red-600';
+      case 'cancel_requested': return 'bg-yellow-500 hover:bg-yellow-600';
       case 'refunded': return 'bg-purple-500 hover:bg-purple-600';
       case 'returned': return 'bg-amber-500 hover:bg-amber-600';
       default: return 'bg-gray-500 hover:bg-gray-600';
@@ -192,7 +193,7 @@ export default function OrdersTab() {
 
   const isOrderCancellable = (status: string) => {
     const s = (status || '').toLowerCase();
-    return s === 'pending' || s === 'paid' || s === 'lunas' || s === 'settlement';
+    return s === 'pending' || s === 'paid' || s === 'lunas' || s === 'settlement' || s === 'cancel_requested';
   };
 
   const handleCancelOrder = async (orderId: string) => {
@@ -416,7 +417,7 @@ export default function OrdersTab() {
                     className="border-red-200 text-red-600 hover:bg-red-50 gap-2 font-semibold"
                   >
                     {isCancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : <span className="text-sm">✕</span>}
-                    Batalkan Pesanan
+                    {selectedOrder.status?.toLowerCase() === 'cancel_requested' ? 'Setujui Pembatalan' : 'Batalkan Pesanan'}
                   </Button>
                 )}
                 </div>

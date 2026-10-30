@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Check, Loader2, LogOut, Mail, Pencil, Phone, Shield, User, X } from 'lucide-react';
+import { Check, Eye, EyeOff, Key, Loader2, LogOut, Mail, Pencil, Phone, Shield, User, X } from 'lucide-react';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 import { supabase } from '@/lib/supabase';
@@ -27,6 +27,12 @@ export default function UserProfile() {
   const [editValue, setEditValue] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   const loadUserProfile = useCallback(async (user: SupabaseUser) => {
     if (!user.email) return;
@@ -125,6 +131,34 @@ export default function UserProfile() {
       toast.add({ type: 'error', title: 'Gagal menyimpan perubahan' });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    if (!newPassword.trim()) {
+      toast.add({ type: 'error', title: 'Kata sandi baru tidak boleh kosong' });
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.add({ type: 'error', title: 'Kata sandi minimal 8 karakter' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.add({ type: 'error', title: 'Konfirmasi kata sandi tidak cocok' });
+      return;
+    }
+    setIsSavingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      toast.add({ type: 'success', title: 'Kata sandi berhasil diubah' });
+      setShowPasswordForm(false);
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch {
+      toast.add({ type: 'error', title: 'Gagal mengubah kata sandi. Coba logout dan login ulang terlebih dahulu.' });
+    } finally {
+      setIsSavingPassword(false);
     }
   };
 
@@ -261,6 +295,48 @@ export default function UserProfile() {
       </div>
 
       <div className="space-y-3">
+        {showPasswordForm ? (
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 space-y-3">
+            <p className="text-sm font-bold text-gray-900">Ubah Kata Sandi</p>
+            <div className="relative">
+              <input
+                type={showNewPw ? 'text' : 'password'}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Kata sandi baru (min. 8 karakter)"
+                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pr-10 text-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+              />
+              <button type="button" onClick={() => setShowNewPw(!showNewPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <div className="relative">
+              <input
+                type={showConfirmPw ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Konfirmasi kata sandi baru"
+                onKeyDown={(e) => { if (e.key === 'Enter') handleChangePassword(); }}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 pr-10 text-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+              />
+              <button type="button" onClick={() => setShowConfirmPw(!showConfirmPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                {showConfirmPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleChangePassword} disabled={isSavingPassword} className="flex-1 bg-black text-white hover:bg-gray-800 rounded-xl text-sm">
+                {isSavingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan Kata Sandi'}
+              </Button>
+              <Button onClick={() => { setShowPasswordForm(false); setNewPassword(''); setConfirmPassword(''); }} variant="outline" className="rounded-xl text-sm">
+                Batal
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button onClick={() => setShowPasswordForm(true)} variant="outline" className="flex w-full items-center justify-center gap-2 rounded-xl py-6 text-base font-bold border-gray-300 hover:bg-gray-50">
+            <Key className="h-5 w-5" /> Ubah Kata Sandi
+          </Button>
+        )}
         <Button onClick={handleLogout} variant="destructive" disabled={isLoggingOut} className="flex w-full items-center justify-center gap-2 rounded-xl py-6 text-base font-bold">
           {isLoggingOut ? <><Loader2 className="h-5 w-5 animate-spin" /> Keluar...</> : <><LogOut className="h-5 w-5" /> Keluar dari Akun</>}
         </Button>

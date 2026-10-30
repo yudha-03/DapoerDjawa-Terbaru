@@ -25,6 +25,8 @@ const footerLinks = [
   { href: '/terms-conditions', label: 'Syarat & Ketentuan' },
   { href: '/return-policy', label: 'Kebijakan Pengembalian' },
   { href: '/privacy-policy', label: 'Kebijakan Privasi' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Hubungi Kami' },
 ];
 
 export const Footer = () => (

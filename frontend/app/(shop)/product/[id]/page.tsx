@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { Footer } from '@/components/layout/Navbar';
+import { API_URL } from '@/lib/api';
 import { STORE_NAME } from '@/lib/store-defaults';
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import DetailClient from './components/DetailClient';
@@ -49,9 +50,8 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   let recommendationSource = 'none';
 
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
     const recRes = await fetch(
-      `${apiUrl}/analytics/recommendations?product=${encodeURIComponent(product.nama_produk)}`,
+      `${API_URL}/analytics/recommendations?product=${encodeURIComponent(product.nama_produk)}`,
       { next: { revalidate: 300 } }
     );
     const recData = await recRes.json();

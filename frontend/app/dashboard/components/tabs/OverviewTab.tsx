@@ -14,8 +14,9 @@ import {
 } from 'recharts';
 import type jsPDF from 'jspdf';
 import { supabase } from '@/lib/supabase';
+import { API_URL, formatRupiah } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
-import FpGrowthVisualization from './FpGrowthVisualization';
+import FpGrowthVisualization, { type FpGrowthProcessData } from './FpGrowthVisualization';
 
 type TimeFrame = 'thisMonth' | 'thisYear' | 'allTime';
 
@@ -90,11 +91,12 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     const fetchStats = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/dashboard`, {
+        const res = await fetch(`${API_URL}/analytics/dashboard`, {
           headers: {
             ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
           },
         });
+        if (!res.ok) throw new Error('Request failed');
         const data = await res.json();
         if (data.success) setStats(data);
       } catch {
@@ -119,8 +121,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
   const [isLoadingFpGrowth, setIsLoadingFpGrowth] = useState(false);
   const [currentRulesCount, setCurrentRulesCount] = useState(activeRulesCount);
   const [showFpGrowthResults, setShowFpGrowthResults] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [fpGrowthProcessData, setFpGrowthProcessData] = useState<any>(null);
+  const [fpGrowthProcessData, setFpGrowthProcessData] = useState<FpGrowthProcessData | null>(null);
   const [showFpGrowthPanel, setShowFpGrowthPanel] = useState(false);
   const [minSupport, setMinSupport] = useState(0.05);
   const [minConfidence, setMinConfidence] = useState(0.4);
@@ -146,13 +147,6 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
   };
 
   const activeChart = getActiveChartData();
-
-  const formatRupiah = (value: number): string =>
-    new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(value);
 
   const periodLabels: Record<TimeFrame, string> = {
     thisMonth: 'Bulan Ini',
@@ -214,7 +208,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     setIsLoadingFpGrowth(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/fp-growth`, {
+      const response = await fetch(`${API_URL}/analytics/fp-growth`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -222,17 +216,19 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
         },
         body: JSON.stringify({ minSupport, minConfidence }),
       });
+      if (!response.ok) throw new Error('Request failed');
       const res = await response.json();
       if (res.success && typeof res.totalRules === 'number') {
         setCurrentRulesCount(res.totalRules);
         setShowFpGrowthResults(true);
         if (res.processData) setFpGrowthProcessData(res.processData);
         toast.add({ type: 'success', title: `Berhasil! Ditemukan ${res.totalRules} rekomendasi bundling terbaru.` });
-        const statsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/analytics/dashboard`, {
+        const statsRes = await fetch(`${API_URL}/analytics/dashboard`, {
           headers: {
             ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
           },
         });
+        if (!statsRes.ok) throw new Error('Request failed');
         const statsData = await statsRes.json();
         if (statsData.success) setStats(statsData);
       } else {

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import OtpInput, { type OtpInputRef } from '@/components/ui/OtpInput';
 import { supabase } from '@/lib/supabase';
 
 const OTP_LENGTH = 6;
@@ -28,7 +29,7 @@ export default function SignUpForm() {
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const otpRef = useRef<OtpInputRef>(null);
 
   // Resend cooldown timer
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function SignUpForm() {
 
   // Auto-focus first OTP input
   useEffect(() => {
-    if (step === 'otp') inputRefs.current[0]?.focus();
+    if (step === 'otp') otpRef.current?.focusFirst();
   }, [step]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,32 +84,6 @@ export default function SignUpForm() {
     setIsLoading(false);
   };
 
-  const handleOtpChange = (index: number, value: string) => {
-    if (!/^\d*$/.test(value)) return;
-    const digit = value.slice(-1);
-    const next = [...otp];
-    next[index] = digit;
-    setOtp(next);
-    if (digit && index < OTP_LENGTH - 1) inputRefs.current[index + 1]?.focus();
-  };
-
-  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handleOtpPaste = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
-    if (!pasted) return;
-    const next = [...otp];
-    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
-    setOtp(next);
-    const focusIdx = Math.min(pasted.length, OTP_LENGTH - 1);
-    inputRefs.current[focusIdx]?.focus();
-  };
-
   const handleVerifyOtp = async () => {
     const code = otp.join('');
     if (code.length !== OTP_LENGTH) {
@@ -123,7 +98,7 @@ export default function SignUpForm() {
     if (error) {
       toast.add({ title: 'Verifikasi Gagal', description: 'Kode OTP salah atau sudah kadaluarsa. Coba lagi.', type: 'error' });
       setOtp(Array(OTP_LENGTH).fill(''));
-      inputRefs.current[0]?.focus();
+      otpRef.current?.focusFirst();
       setIsVerifying(false);
       return;
     }
@@ -146,7 +121,7 @@ export default function SignUpForm() {
     toast.add({ title: 'Kode Terkirim!', description: 'Kode OTP baru sudah dikirim ke email kamu.', type: 'success' });
     setResendTimer(RESEND_COOLDOWN);
     setOtp(Array(OTP_LENGTH).fill(''));
-    inputRefs.current[0]?.focus();
+    otpRef.current?.focusFirst();
   };
 
   const handleGoogleSignup = async () => {
@@ -182,24 +157,15 @@ export default function SignUpForm() {
             <p className="mt-1 text-sm font-bold text-gray-900">{email.trim().toLowerCase()}</p>
           </div>
 
-          <div className="flex justify-center gap-1.5 sm:gap-2 mb-6" onPaste={handleOtpPaste}>
-            {otp.map((digit, i) => (
-              <input
-                key={i}
-                ref={(el) => { inputRefs.current[i] = el; }}
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleOtpChange(i, e.target.value)}
-                onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                disabled={isVerifying}
-                aria-label={`Kode OTP digit ${i + 1}`}
-                className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
-              />
-            ))}
-          </div>
+          <OtpInput
+            ref={otpRef}
+            length={OTP_LENGTH}
+            value={otp}
+            onChange={setOtp}
+            disabled={isVerifying}
+            className="gap-1.5 sm:gap-2 mb-6"
+            inputClassName="h-11 w-10 sm:h-12 sm:w-11"
+          />
 
           <Button onClick={handleVerifyOtp} disabled={isVerifying || otp.join('').length !== OTP_LENGTH} className="w-full bg-black text-white hover:bg-gray-800">
             {isVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Verifikasi'}

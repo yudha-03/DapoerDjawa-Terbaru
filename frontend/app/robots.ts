@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
+import { STORE_DOMAIN } from '@/lib/store-defaults';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://www.dapoerdjawa.my.id';
+  const baseUrl = STORE_DOMAIN;
   return {
     rules: {
       userAgent: '*',

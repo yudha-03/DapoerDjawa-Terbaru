@@ -5,10 +5,15 @@ export class InviteAdminDto {
   @IsNotEmpty()
   email: string;
 
+  /**
+   * Legacy field — frontend sends `name` instead.
+   * Kept for backwards compatibility; controller uses `nama_user || name`.
+   */
   @IsOptional()
   @IsString()
   nama_user?: string;
 
+  /** Primary field used by frontend for admin name. */
   @IsOptional()
   @IsString()
   name?: string;

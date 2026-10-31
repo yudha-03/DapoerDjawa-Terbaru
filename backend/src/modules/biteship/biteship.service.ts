@@ -2,7 +2,7 @@ import { BadGatewayException, BadRequestException, ConflictException, Injectable
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
-import { OrderRow } from '../../types';
+import { BiteshipTrackingResponse, BiteshipWebhookPayload, OrderRow, OrderRowWithItems, BITESHIP_TERMINAL_STATUSES } from '../../types';
 
 interface BiteshipResponse {
   id?: string;
@@ -141,7 +141,7 @@ export class BiteshipService {
     if (orderError) throw new BadRequestException(`Database error: ${orderError.message}`);
     if (!order) throw new NotFoundException('Pesanan tidak ditemukan');
 
-    const typedOrder = order as OrderRow;
+    const typedOrder = order as OrderRowWithItems;
 
     if (typedOrder.status !== 'paid') {
       throw new BadRequestException('Pengiriman hanya bisa dibuat untuk pesanan berstatus "paid"');
@@ -187,7 +187,7 @@ export class BiteshipService {
       throw new BadRequestException('Kode pos tujuan tidak valid');
     }
 
-    const totalQty = ((order as any).order_items || []).reduce(
+    const totalQty = (typedOrder.order_items || []).reduce(
       (sum: number, item: { qty: number }) => sum + (Number(item.qty) || 1), 0,
     ) || 1;
 
@@ -321,7 +321,7 @@ export class BiteshipService {
       { method: 'GET', headers: { Authorization: biteshipApiKey }, signal: AbortSignal.timeout(15000) },
     );
 
-    const data = await res.json();
+    const data = (await res.json()) as BiteshipTrackingResponse;
     if (!res.ok || !data.success) {
       throw new NotFoundException(data.error || 'Data pelacakan tidak ditemukan');
     }
@@ -335,7 +335,7 @@ export class BiteshipService {
     return { success: true, history };
   }
 
-  async handleWebhook(payload: Record<string, any>) {
+  async handleWebhook(payload: BiteshipWebhookPayload) {
     if (!payload || !Object.keys(payload).length) {
       return { success: true, message: 'Webhook endpoint is active' };
     }
@@ -364,8 +364,6 @@ export class BiteshipService {
       return { success: true, message: 'Status unmapped', biteship_status: biteshipStatus };
     }
 
-    const TERMINAL_STATUSES = ['delivered', 'cancelled', 'returned'];
-
     const updateData: { status: string; tracking_number?: string } = { status: newOrderStatus };
     if (waybillId) updateData.tracking_number = waybillId;
 
@@ -373,7 +371,7 @@ export class BiteshipService {
       .from('orders')
       .update(updateData)
       .eq('id', order.id)
-      .not('status', 'in', `(${TERMINAL_STATUSES.join(',')})`)
+      .not('status', 'in', `(${BITESHIP_TERMINAL_STATUSES.join(',')})`)
       .select('id');
 
     if (updateError) throw updateError;

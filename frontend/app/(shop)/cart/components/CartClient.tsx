@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { History, X } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
@@ -136,7 +137,7 @@ export default function CartClient() {
       const token = sessionData.data.session?.access_token;
       if (!token) throw new Error('Akses tidak sah. Silakan login kembali.');
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/orders/checkout`, {
+      const response = await fetch(`${API_URL}/orders/checkout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

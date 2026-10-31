@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,35 +24,7 @@ import {
 } from '@/components/ui/card';
 import { Edit, Image as ImageIcon, Loader2, Plus, Ticket, Trash2, Users, X } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
-
-type HeroBanner = {
-  id: string;
-  image_url: string;
-  title: string;
-  subtitle?: string | null;
-  promo_code?: string | null;
-  cta_text?: string | null;
-  link_url?: string | null;
-  is_active: boolean;
-  sort_order: number;
-  created_at?: string;
-};
-
-type PromoCode = {
-  id: string;
-  code: string;
-  discount_type: 'nominal' | 'percentage' | string;
-  discount_value: number;
-  max_discount?: number | null;
-  min_order_value?: number | null;
-  start_date?: string | null;
-  end_date?: string | null;
-  usage_limit?: number | null;
-  used_count: number;
-  is_active: boolean;
-  created_at?: string;
-  updated_at?: string;
-};
+import type { HeroBanner, PromoCode } from '@/types/dashboard';
 
 type AdminUser = {
   id_user: string;
@@ -135,7 +108,6 @@ export default function SettingsTab() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
       const [resBanners, resPromos, resAdminsRaw, resProducts] = await Promise.all([
         supabase
@@ -146,7 +118,7 @@ export default function SettingsTab() {
           .from('promo_codes')
           .select('*')
           .order('created_at', { ascending: false }),
-        fetch(`${apiUrl}/admin/users`, {
+        fetch(`${API_URL}/admin/users`, {
           headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         }),
         supabase
@@ -245,7 +217,7 @@ export default function SettingsTab() {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (editingItem && 'id' in editingItem && editingItem.id) {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/banners/${editingItem.id}`, {
+        const res = await fetch(`${API_URL}/settings/banners/${editingItem.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
@@ -254,7 +226,7 @@ export default function SettingsTab() {
         toast.add({ type: 'success', title: 'Banner berhasil diperbarui!' });
       } else {
         if (!finalImageUrl) throw new Error('Gambar banner wajib diisi!');
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/banners`, {
+        const res = await fetch(`${API_URL}/settings/banners`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
@@ -288,7 +260,7 @@ export default function SettingsTab() {
       }
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/banners/${id}`, {
+      const res = await fetch(`${API_URL}/settings/banners/${id}`, {
         method: 'DELETE',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
@@ -317,7 +289,7 @@ export default function SettingsTab() {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (editingItem && 'id' in editingItem && editingItem.id) {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/promos/${editingItem.id}`, {
+        const res = await fetch(`${API_URL}/settings/promos/${editingItem.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
@@ -329,7 +301,7 @@ export default function SettingsTab() {
         }
         toast.add({ type: 'success', title: 'Kode promo berhasil diperbarui!' });
       } else {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/promos`, {
+        const res = await fetch(`${API_URL}/settings/promos`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
           body: JSON.stringify(payload)
@@ -356,7 +328,7 @@ export default function SettingsTab() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/settings/promos/${id}`, {
+      const res = await fetch(`${API_URL}/settings/promos/${id}`, {
         method: 'DELETE',
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
@@ -386,8 +358,7 @@ export default function SettingsTab() {
         setSavingAdmin(true);
         const { data: { session } } = await supabase.auth.getSession();
         const token = session?.access_token;
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-        const res = await fetch(`${apiUrl}/admin/users/${editingItem.id_user}/name`, {
+        const res = await fetch(`${API_URL}/admin/users/${editingItem.id_user}/name`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
@@ -420,7 +391,7 @@ export default function SettingsTab() {
       if (!accessToken) {
         return toast.add({ type: 'error', title: 'Sesi login tidak ditemukan. Silakan login ulang.' });
       }
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/users`, {
+      const response = await fetch(`${API_URL}/admin/users`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -470,7 +441,7 @@ export default function SettingsTab() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/users/${id}/role`, {
+      const res = await fetch(`${API_URL}/admin/users/${id}/role`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

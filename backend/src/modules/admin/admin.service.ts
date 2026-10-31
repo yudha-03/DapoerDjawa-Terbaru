@@ -1,7 +1,9 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
+import { ADMIN_TERMINAL_STATUSES } from '../../types';
+import { restorePromoUsage } from '../../common/utils/promo.util';
 
 const ADMIN_FIELDS = 'id_user, nama_user, no_hp, alamat, created_at, role, email';
 
@@ -20,7 +22,7 @@ export class AdminService {
       .select(ADMIN_FIELDS)
       .eq('role', 'admin')
       .order('created_at', { ascending: false });
-    if (error) throw error;
+    if (error) throw new InternalServerErrorException(error?.message || 'Database error');
     return { data: data ?? [] };
   }
 
@@ -40,7 +42,7 @@ export class AdminService {
       .select('id_user, email, role')
       .ilike('email', email)
       .maybeSingle();
-    if (profileError) throw profileError;
+    if (profileError) throw new InternalServerErrorException(profileError?.message || 'Failed to create profile');
 
     if (existingProfile) {
       if (existingProfile.role === 'admin' || existingProfile.role === 'owner') {
@@ -53,7 +55,7 @@ export class AdminService {
         .ilike('email', email)
         .select(ADMIN_FIELDS)
         .single();
-      if (userError) throw userError;
+      if (userError) throw new InternalServerErrorException(userError?.message || 'Database error');
       return {
         success: true,
         message: `Akun "${userData.nama_user}" berhasil di-upgrade menjadi Admin.`,
@@ -87,13 +89,13 @@ export class AdminService {
         redirectTo: inviteRedirectUrl,
         data: invitationMetadata,
       });
-      if (inviteError || !invited.user) throw inviteError || new Error('Gagal mengundang user.');
+      if (inviteError || !invited.user) throw new InternalServerErrorException(inviteError?.message || 'Failed to send invitation');
       authUserId = invited.user.id;
     } else {
       const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(authUserId, {
         user_metadata: invitationMetadata,
       });
-      if (updateError) throw updateError;
+      if (updateError) throw new InternalServerErrorException(updateError?.message || 'Database error');
     }
 
     const { data: userData, error: userError } = await supabaseAdmin
@@ -104,7 +106,7 @@ export class AdminService {
       )
       .select(ADMIN_FIELDS)
       .single();
-    if (userError) throw userError;
+    if (userError) throw new InternalServerErrorException(userError?.message || 'Database error');
 
     return {
       success: true,
@@ -150,12 +152,12 @@ export class AdminService {
         )
       `)
       .order('created_at', { ascending: false });
-    if (error) throw error;
+    if (error) throw new InternalServerErrorException(error?.message || 'Database error');
     return { data: data ?? [] };
   }
 
   private static readonly VALID_STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned', 'cancel_requested'];
-  private static readonly TERMINAL_STATUSES = ['delivered', 'cancelled', 'refunded', 'returned'];
+  private static readonly TERMINAL_STATUSES = ADMIN_TERMINAL_STATUSES as readonly string[];
   private static readonly CANCELLABLE_STATUSES = ['pending', 'paid', 'cancel_requested'];
   private static readonly VALID_TRANSITIONS: Record<string, string[]> = {
     draft: ['pending', 'cancelled'],
@@ -236,12 +238,8 @@ export class AdminService {
 
     // B-6: Restore promo usage on cancel/refund
     if (['cancelled', 'refunded'].includes(status) && currentOrder.promo_code && Number(currentOrder.discount) > 0) {
-      try {
-        await supabase.rpc('decrement_promo_usage', { p_promo_code: currentOrder.promo_code });
-        this.logger.log(`Promo usage restored for code ${currentOrder.promo_code} (order ${orderId})`);
-      } catch (promoError) {
-        this.logger.error('Failed to restore promo usage:', promoError);
-      }
+      await restorePromoUsage(supabase, currentOrder.promo_code);
+      this.logger.log(`Promo usage restored for code ${currentOrder.promo_code} (order ${orderId})`);
     }
 
     return { success: true, order: data };

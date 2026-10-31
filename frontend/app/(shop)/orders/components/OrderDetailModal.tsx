@@ -9,6 +9,7 @@ import type { jsPDF } from 'jspdf';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
 import type { Order, TrackingHistory } from './HistoryClient';
 
@@ -43,7 +44,7 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
     setIsTracking(true); setTrackingError(null);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/biteship/tracking`, {
+      const res = await fetch(`${API_URL}/biteship/tracking`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -82,7 +83,7 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
     setIsCancelling(true);
     try {
       const { data: { session: cancelSession } } = await supabase.auth.getSession();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/orders/${order.id}/cancel`, {
+      const res = await fetch(`${API_URL}/orders/${order.id}/cancel`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

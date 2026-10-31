@@ -3,7 +3,37 @@ import * as crypto from 'crypto';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import { SupabaseService } from '../../config/supabase.config';
+import { ShippingRate } from '../../types';
+import { restorePromoUsage } from '../../common/utils/promo.util';
 import { ShippingService } from '../shipping/shipping.service';
+import { FinalizeOrderDto } from './dto/finalize-order.dto';
+
+/** Shape returned by Supabase join on cart_items → produk_varian */
+interface CartVariantJoin {
+  price: number;
+  ukuran: string | null;
+  img: string | null;
+  stok: number;
+  produk?: {
+    nama_produk: string;
+  };
+}
+
+/** Shape returned by Supabase join on order_items → produk_varian */
+interface OrderVariantJoin {
+  berat: number;
+  tinggi: number;
+  diameter: number;
+}
+
+// --- Packaging dimension constants ---
+const TOPLES_DIAMETER = 9;      // cm
+const GAP = 1;                  // cm between jars
+const PADDING = 4;              // cm kardus padding per axis
+const BASE_KARDUS_GR = 100;     // grams base box weight
+const BUBBLE_PER_TOPLES_GR = 30; // grams bubble wrap per jar
+const MAX_LAYERS = 2;           // max stacking layers
+const STACK_THRESHOLD = 4;      // jars before stacking
 
 @Injectable()
 export class OrdersService {
@@ -73,7 +103,7 @@ export class OrdersService {
 
     // B-1: Validate stock before creating order
     for (const item of cartItems) {
-      const variant = item.produk_varian as any;
+      const variant = item.produk_varian as unknown as CartVariantJoin;
       if (!variant) throw new BadRequestException('Varian produk tidak ditemukan');
       const productName = variant.produk?.nama_produk || 'Produk';
       const availableStock = Number(variant.stok ?? 0);
@@ -87,7 +117,7 @@ export class OrdersService {
 
     let subtotal = 0;
     const itemsToInsert = cartItems.map((item) => {
-      const variant = item.produk_varian as any;
+      const variant = item.produk_varian as unknown as CartVariantJoin;
       if (!variant) throw new BadRequestException('Varian produk tidak ditemukan');
       const price = Number(variant.price || 0);
       const qty = Number(item.qty || 1);
@@ -150,10 +180,7 @@ export class OrdersService {
       await supabase.from('orders').delete().eq('id', orderData.id);
       // Rollback promo usage if claimed
       if (promoCode) {
-        const { error: rollbackErr } = await supabase.rpc('decrement_promo_usage', {
-          p_promo_code: promoCode.toUpperCase().trim(),
-        });
-        if (rollbackErr) this.logger.warn('Failed to rollback promo usage:', rollbackErr.message);
+        await restorePromoUsage(supabase, promoCode.toUpperCase().trim());
       }
       throw new BadRequestException('Gagal memproses item pesanan.');
     }
@@ -170,7 +197,7 @@ export class OrdersService {
     return { success: true, order_id: orderData.id };
   }
 
-  async finalizeOrder(orderId: string, userId: string, payload: any) {
+  async finalizeOrder(orderId: string, userId: string, payload: FinalizeOrderDto) {
     const supabase = this.supabaseService.adminClient;
 
     const { data: order, error } = await supabase
@@ -195,22 +222,12 @@ export class OrdersService {
     if (!orderItems?.length) throw new BadRequestException('Pesanan tidak memiliki item');
 
     // --- Kalkulasi dimensi & berat paket realistis ---
-    // Toples diameter 9cm, gap 1cm, padding kardus 4cm per axis
-    // Bubble wrap 30gr/toples, base kardus 100gr, maks tumpuk 2 tingkat
-    const TOPLES_DIAMETER = 9;
-    const GAP = 1;
-    const PADDING = 4;
-    const BASE_KARDUS_GR = 100;
-    const BUBBLE_PER_TOPLES_GR = 30;
-    const MAX_LAYERS = 2;
-    const STACK_THRESHOLD = 4;
-
     let baseWeight = 0;
     let maxTinggi = 0;
     let totalToples = 0;
 
     for (const item of orderItems) {
-      const variant = item.produk_varian as any;
+      const variant = item.produk_varian as unknown as OrderVariantJoin;
       const berat = Number(variant?.berat) || 340;
       const tinggi = Number(variant?.tinggi) || 7;
       const qty = Number(item.qty) || 1;
@@ -260,12 +277,12 @@ export class OrdersService {
     const normalizeStr = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
     const clientCourierNorm = normalizeStr(clientCourier);
 
-    const matchedRate = ratesResult.data.find((rate: any) =>
+    const matchedRate = ratesResult.data.find((rate: ShippingRate) =>
       normalizeStr(rate.name) === clientCourierNorm || normalizeStr(rate.id) === clientCourierNorm,
     );
 
     if (!matchedRate) {
-      this.logger.warn(`Courier "${clientCourier}" not found in Biteship rates. Available: ${ratesResult.data.map((r: any) => r.name).join(', ')}`);
+      this.logger.warn(`Courier "${clientCourier}" not found in Biteship rates. Available: ${ratesResult.data.map((r: ShippingRate) => r.name).join(', ')}`);
       throw new BadRequestException(`Kurir "${clientCourier}" tidak tersedia untuk tujuan ini. Silakan pilih kurir lain.`);
     }
 
@@ -346,12 +363,8 @@ export class OrdersService {
 
       // B-5: Restore promo usage count on cancel
       if (order.promo_code && Number(order.discount) > 0) {
-        try {
-          await supabase.rpc('decrement_promo_usage', { p_promo_code: order.promo_code });
-          this.logger.log(`Promo usage restored for code ${order.promo_code} (order ${orderId})`);
-        } catch (promoErr) {
-          this.logger.error(`Failed to restore promo usage for ${order.promo_code}:`, promoErr);
-        }
+        await restorePromoUsage(supabase, order.promo_code);
+        this.logger.log(`Promo usage restored for code ${order.promo_code} (order ${orderId})`);
       }
 
       return { success: true, order: cancelled, message: 'Pesanan berhasil dibatalkan.' };

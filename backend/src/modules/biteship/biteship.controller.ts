@@ -7,6 +7,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
+import { CurrentUserPayload } from '../../types';
 import { BiteshipService } from './biteship.service';
 import { CreateBiteshipOrderDto } from './dto/create-order.dto';
 import { TrackingDto } from './dto/tracking.dto';
@@ -27,7 +28,7 @@ export class BiteshipController {
 
   @Post('tracking')
   @UseGuards(AuthGuard)
-  async trackPackage(@Body() dto: TrackingDto, @CurrentUser() user: any) {
+  async trackPackage(@Body() dto: TrackingDto, @CurrentUser() user: CurrentUserPayload) {
     return this.biteshipService.trackPackage(dto.resi, dto.courier, user.id);
   }
 
@@ -45,17 +46,7 @@ export class BiteshipController {
       return { success: true, message: 'Webhook endpoint is active' };
     }
 
-    const webhookSecret = this.configService.get<string>('BITESHIP_WEBHOOK_SECRET');
-    if (webhookSecret) {
-      const sig = String(signature || '');
-      if (!sig || sig.length !== webhookSecret.length ||
-          !crypto.timingSafeEqual(Buffer.from(sig, 'utf8'), Buffer.from(webhookSecret, 'utf8'))) {
-        throw new ForbiddenException('Webhook signature tidak valid');
-      }
-    } else {
-      this.logger.error('BITESHIP_WEBHOOK_SECRET not configured — rejecting webhook for security');
-      throw new ForbiddenException('Webhook secret not configured');
-    }
+    this.verifyWebhookSignature(String(signature || ''), body);
 
     return this.biteshipService.handleWebhook(body);
   }
@@ -64,5 +55,17 @@ export class BiteshipController {
   @SkipThrottle()
   webhookHealthCheck() {
     return { success: true, message: 'Biteship webhook endpoint aktif' };
+  }
+
+  private verifyWebhookSignature(signature: string, _body: Record<string, unknown>): void {
+    const webhookSecret = this.configService.get<string>('BITESHIP_WEBHOOK_SECRET');
+    if (!webhookSecret) {
+      this.logger.error('BITESHIP_WEBHOOK_SECRET not configured — rejecting webhook for security');
+      throw new ForbiddenException('Webhook secret not configured');
+    }
+    if (!signature || signature.length !== webhookSecret.length ||
+        !crypto.timingSafeEqual(Buffer.from(signature, 'utf8'), Buffer.from(webhookSecret, 'utf8'))) {
+      throw new ForbiddenException('Webhook signature tidak valid');
+    }
   }
 }

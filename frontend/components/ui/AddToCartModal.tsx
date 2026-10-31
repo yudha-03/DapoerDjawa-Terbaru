@@ -4,6 +4,7 @@ import { useState, useCallback, createContext, useContext, useRef } from 'react'
 import Image from 'next/image';
 import Link from 'next/link';
 import { CheckCircle, ShoppingCart, X } from 'lucide-react';
+import { formatRupiah } from '@/lib/api';
 
 type CartModalData = {
   productName: string;
@@ -51,9 +52,6 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
       setState(null);
     }
   };
-
-  const formatRupiah = (n: number) =>
-    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
 
   const isOpen = state && (visible || closing);
 

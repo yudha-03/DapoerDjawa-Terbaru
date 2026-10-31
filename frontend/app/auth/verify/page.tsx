@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import OtpInput, { type OtpInputRef } from '@/components/ui/OtpInput';
 import { supabase } from '@/lib/supabase';
 
 const OTP_LENGTH = 6;
@@ -18,7 +19,7 @@ function VerifyContent() {
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const otpRef = useRef<OtpInputRef>(null);
 
   useEffect(() => {
     if (resendTimer <= 0) return;
@@ -27,7 +28,7 @@ function VerifyContent() {
   }, [resendTimer]);
 
   useEffect(() => {
-    if (status === 'otp') inputRefs.current[0]?.focus();
+    if (status === 'otp') otpRef.current?.focusFirst();
   }, [status]);
 
   useEffect(() => {
@@ -72,32 +73,6 @@ function VerifyContent() {
     init();
   }, [router]);
 
-  const handleOtpChange = (index: number, value: string) => {
-    if (!/^\d*$/.test(value)) return;
-    const digit = value.slice(-1);
-    const next = [...otp];
-    next[index] = digit;
-    setOtp(next);
-    if (digit && index < OTP_LENGTH - 1) inputRefs.current[index + 1]?.focus();
-  };
-
-  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handleOtpPaste = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
-    if (!pasted) return;
-    const next = [...otp];
-    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
-    setOtp(next);
-    const focusIdx = Math.min(pasted.length, OTP_LENGTH - 1);
-    inputRefs.current[focusIdx]?.focus();
-  };
-
   const handleVerify = async () => {
     const code = otp.join('');
     if (code.length !== OTP_LENGTH) {
@@ -112,7 +87,7 @@ function VerifyContent() {
     if (error) {
       toast.add({ type: 'error', title: 'Verifikasi Gagal', description: 'Kode OTP salah atau sudah kadaluarsa.' });
       setOtp(Array(OTP_LENGTH).fill(''));
-      inputRefs.current[0]?.focus();
+      otpRef.current?.focusFirst();
       setIsVerifying(false);
       return;
     }
@@ -148,7 +123,7 @@ function VerifyContent() {
     toast.add({ type: 'success', title: 'Kode Terkirim!', description: 'Kode OTP baru sudah dikirim ke email kamu.' });
     setResendTimer(RESEND_COOLDOWN);
     setOtp(Array(OTP_LENGTH).fill(''));
-    inputRefs.current[0]?.focus();
+    otpRef.current?.focusFirst();
   };
 
   if (status === 'loading') {
@@ -190,24 +165,15 @@ function VerifyContent() {
         <p className="mt-1 text-sm font-bold text-gray-900">{email}</p>
       </div>
 
-      <div className="flex justify-center gap-2 mb-6" onPaste={handleOtpPaste}>
-        {otp.map((digit, i) => (
-          <input
-            key={i}
-            ref={(el) => { inputRefs.current[i] = el; }}
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={1}
-            value={digit}
-            onChange={(e) => handleOtpChange(i, e.target.value)}
-            onKeyDown={(e) => handleOtpKeyDown(i, e)}
-            disabled={isVerifying}
-            aria-label={`Kode OTP digit ${i + 1}`}
-            className="h-12 w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
-          />
-        ))}
-      </div>
+      <OtpInput
+        ref={otpRef}
+        length={OTP_LENGTH}
+        value={otp}
+        onChange={setOtp}
+        disabled={isVerifying}
+        className="gap-2 mb-6"
+        inputClassName="h-12 w-11"
+      />
 
       <Button onClick={handleVerify} disabled={isVerifying || otp.join('').length !== OTP_LENGTH} className="w-full bg-black text-white hover:bg-gray-800">
         {isVerifying ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Verifikasi'}

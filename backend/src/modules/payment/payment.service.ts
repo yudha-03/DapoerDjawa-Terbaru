@@ -4,10 +4,9 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
+import { MidtransSnapResponse, MidtransVaNumber, MidtransWebhookPayload, TERMINAL_STATUSES } from '../../types';
 
-const TERMINAL_STATUSES = ['paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned'];
-
-function resolvePaymentMethod(paymentType: string, vaNumbers: any): string {
+function resolvePaymentMethod(paymentType: string, vaNumbers: MidtransVaNumber[] | undefined): string {
   if (paymentType === 'bank_transfer' && Array.isArray(vaNumbers) && vaNumbers[0]?.bank) {
     return `${String(vaNumbers[0].bank).toUpperCase()} Virtual Account`;
   }
@@ -73,7 +72,7 @@ export class PaymentService {
       signal: AbortSignal.timeout(15000),
     });
 
-    const data = await response.json();
+    const data = (await response.json()) as MidtransSnapResponse;
     if (!response.ok) {
       this.logger.error('Midtrans API Error:', data.error_messages?.[0] || data);
       throw new BadRequestException('Gagal membuat transaksi');
@@ -89,7 +88,7 @@ export class PaymentService {
     const {
       order_id, status_code, gross_amount, signature_key,
       transaction_status, payment_type, va_numbers, fraud_status,
-    } = body as Record<string, any>;
+    } = body as unknown as MidtransWebhookPayload;
 
     if (!order_id || !status_code || gross_amount === undefined || !signature_key || !transaction_status) {
       throw new BadRequestException('Payload tidak lengkap');
@@ -122,7 +121,7 @@ export class PaymentService {
     }
 
     const paymentMethod = resolvePaymentMethod(payment_type, va_numbers);
-    const orderStatus = resolveOrderStatus(transaction_status, fraud_status);
+    const orderStatus = resolveOrderStatus(transaction_status, fraud_status ?? '');
 
     if (TERMINAL_STATUSES.includes(existingOrder.status)) {
       return { success: true, message: 'Order sudah diproses sebelumnya', order_id, status: existingOrder.status };

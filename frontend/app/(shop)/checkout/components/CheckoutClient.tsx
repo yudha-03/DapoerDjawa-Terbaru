@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MapPin, Truck, CheckCircle, Loader2, AlertCircle, Search, Map } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
 import { Footer } from '@/components/layout/Navbar';
 import FormField from './FormField';
@@ -184,7 +185,7 @@ export default function CheckoutClient() {
     queryKey: ['searchDest', debouncedKeyword],
     queryFn: async () => {
       const { data: { session: areasSession } } = await supabase.auth.getSession();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/shipping/areas?search=${encodeURIComponent(debouncedKeyword)}`, {
+      const res = await fetch(`${API_URL}/shipping/areas?search=${encodeURIComponent(debouncedKeyword)}`, {
         headers: {
           ...(areasSession?.access_token ? { Authorization: `Bearer ${areasSession.access_token}` } : {}),
         },
@@ -199,7 +200,7 @@ export default function CheckoutClient() {
     queryKey: ['ongkir', watchDestId, totalWeight, totalLength, totalWidth, totalHeight],
     queryFn: async () => {
       const { data: { session: ratesSession } } = await supabase.auth.getSession();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/shipping/rates`, {
+      const res = await fetch(`${API_URL}/shipping/rates`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -253,7 +254,7 @@ export default function CheckoutClient() {
     mutationFn: async (formData: CheckoutFormValues) => {
       const { data: { session: tokenSession } } = await supabase.auth.getSession();
       const accessToken = tokenSession?.access_token;
-      const finalizeRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/orders/${orderId}/finalize`, {
+      const finalizeRes = await fetch(`${API_URL}/orders/${orderId}/finalize`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -275,7 +276,7 @@ export default function CheckoutClient() {
         const finalizeErr = await finalizeRes.json();
         throw new Error(finalizeErr.error || finalizeErr.message || 'Gagal memproses pesanan di server.');
       }
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/payment/tokenize`, {
+      const response = await fetch(`${API_URL}/payment/tokenize`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...(tokenSession?.access_token ? { Authorization: `Bearer ${tokenSession.access_token}` } : {}) },
         body: JSON.stringify({ order_id: orderData?.id }),
       });

@@ -1,4 +1,4 @@
-import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, ValidateIf } from 'class-validator';
+import { IsBoolean, IsDateString, IsIn, IsNumber, IsOptional, IsString, Matches, MaxLength, Min, ValidateIf } from 'class-validator';
 
 export class UpdatePromoDto {
   @IsOptional()
@@ -41,11 +41,11 @@ export class UpdatePromoDto {
 
   @IsOptional()
   @ValidateIf((_o, v) => v !== null)
-  @IsString()
+  @IsDateString({}, { message: 'start_date harus berupa tanggal ISO 8601 yang valid' })
   start_date?: string | null;
 
   @IsOptional()
   @ValidateIf((_o, v) => v !== null)
-  @IsString()
+  @IsDateString({}, { message: 'end_date harus berupa tanggal ISO 8601 yang valid' })
   end_date?: string | null;
 }

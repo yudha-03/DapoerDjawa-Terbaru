@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 
@@ -46,9 +47,8 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) throw new Error('Silakan login terlebih dahulu.');
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
       const res = await fetch(
-        `${apiUrl}/orders/validate-promo?code=${encodeURIComponent(code)}&subtotal=${subtotal}`,
+        `${API_URL}/orders/validate-promo?code=${encodeURIComponent(code)}&subtotal=${subtotal}`,
         { headers: { Authorization: `Bearer ${session.access_token}` } },
       );
       const result = await res.json();

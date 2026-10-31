@@ -3,6 +3,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
+import { CurrentUserPayload } from '../../types';
 import { TokenizeDto } from './dto/tokenize.dto';
 import { PaymentService } from './payment.service';
 
@@ -12,7 +13,7 @@ export class PaymentController {
 
   @Post('tokenize')
   @UseGuards(AuthGuard)
-  async createToken(@Body() dto: TokenizeDto, @CurrentUser() user: any) {
+  async createToken(@Body() dto: TokenizeDto, @CurrentUser() user: CurrentUserPayload) {
     return this.paymentService.createSnapToken(dto.order_id, user.id);
   }
 

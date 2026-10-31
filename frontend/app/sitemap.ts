@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { supabaseServer as supabase } from '@/lib/supabase-server';
+import { STORE_DOMAIN } from '@/lib/store-defaults';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://www.dapoerdjawa.my.id';
+  const baseUrl = STORE_DOMAIN;
   const staticPages = [
     {
       url: baseUrl,

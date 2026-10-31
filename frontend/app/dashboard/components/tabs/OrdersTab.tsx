@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import { ChevronLeft, ChevronRight, Clock, Eye, Loader2, MapPin, Package, Truck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,36 +17,7 @@ import {
 } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
-
-interface OrderItem {
-  id: string;
-  qty: number;
-  price: number;
-  product_name?: string;
-  ukuran?: string;
-  produk_varian?: {
-    img?: string;
-  };
-}
-
-interface Order {
-  id: string;
-  invoice_number?: string;
-  created_at: string;
-  customer_name: string;
-  customer_phone: string;
-  shipping_address: string;
-  shipping_city: string;
-  shipping_courier: string;
-  shipping_cost: number;
-  subtotal?: number;
-  discount?: number;
-  grand_total: number;
-  status: string;
-  tracking_number: string | null;
-  biteship_order_id: string | null;
-  order_items?: OrderItem[];
-}
+import type { Order, OrderItem } from '@/types/dashboard';
 
 interface TrackingHistory {
   note: string;
@@ -92,7 +64,7 @@ export default function OrdersTab() {
       setIsLoading(true);
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/orders`, {
+        const res = await fetch(`${API_URL}/admin/orders`, {
           headers: { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
         });
         if (!res.ok) throw new Error('Gagal memuat pesanan');
@@ -139,7 +111,7 @@ export default function OrdersTab() {
     const loadingToast = toast.add({ type: 'loading', title: 'Meminta pickup ke Biteship...' });
     try {
       const { data: { session: pickupSession } } = await supabase.auth.getSession();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/biteship/order`, {
+      const res = await fetch(`${API_URL}/biteship/order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(pickupSession?.access_token ? { Authorization: `Bearer ${pickupSession.access_token}` } : {}) },
         body: JSON.stringify({ orderId }),
@@ -170,7 +142,7 @@ export default function OrdersTab() {
     setIsTracking(true);
     try {
       const { data: { session: trackSession } } = await supabase.auth.getSession();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/biteship/tracking`, {
+      const res = await fetch(`${API_URL}/biteship/tracking`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(trackSession?.access_token ? { Authorization: `Bearer ${trackSession.access_token}` } : {}) },
         body: JSON.stringify({
@@ -187,7 +159,7 @@ export default function OrdersTab() {
       );
       if (isDelivered && selectedOrder.status.toLowerCase() !== 'delivered') {
         const { data: { session: statusSession } } = await supabase.auth.getSession();
-        const statusRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/orders/${selectedOrder.id}/status`, {
+        const statusRes = await fetch(`${API_URL}/admin/orders/${selectedOrder.id}/status`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', ...(statusSession?.access_token ? { Authorization: `Bearer ${statusSession.access_token}` } : {}) },
           body: JSON.stringify({ status: 'delivered' }),
@@ -231,7 +203,7 @@ export default function OrdersTab() {
     setIsCancelling(true);
     try {
       const { data: { session: cancelSession } } = await supabase.auth.getSession();
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/admin/orders/${orderId}/status`, {
+      const res = await fetch(`${API_URL}/admin/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', ...(cancelSession?.access_token ? { Authorization: `Bearer ${cancelSession.access_token}` } : {}) },
         body: JSON.stringify({ status: 'cancelled' }),

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ChevronRight, Home } from 'lucide-react';
+import { STORE_DOMAIN } from '@/lib/store-defaults';
 
 export type BreadcrumbItem = {
   label: string;
@@ -21,7 +22,7 @@ function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
       '@type': 'ListItem',
       position: idx + 1,
       name: item.label,
-      ...(item.href ? { item: `https://www.dapoerdjawa.my.id${item.href}` } : {}),
+      ...(item.href ? { item: `${STORE_DOMAIN}${item.href}` } : {}),
     })),
   };
 }

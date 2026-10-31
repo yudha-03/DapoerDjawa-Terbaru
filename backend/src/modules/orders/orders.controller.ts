@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, Param, ParseUUIDPipe, Patch, Pos
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
+import { CurrentUserPayload } from '../../types';
 import { CheckoutDto } from './dto/checkout.dto';
 import { FinalizeOrderDto } from './dto/finalize-order.dto';
 import { OrdersService } from './orders.service';
@@ -22,7 +23,7 @@ export class OrdersController {
   }
 
   @Post('checkout')
-  async checkout(@Body() dto: CheckoutDto, @CurrentUser() user: any) {
+  async checkout(@Body() dto: CheckoutDto, @CurrentUser() user: CurrentUserPayload) {
     return this.ordersService.checkout(user.id, dto.promoCode);
   }
 
@@ -30,7 +31,7 @@ export class OrdersController {
   async finalizeOrder(
     @Param('id', ParseUUIDPipe) orderId: string,
     @Body() dto: FinalizeOrderDto,
-    @CurrentUser() user: any,
+    @CurrentUser() user: CurrentUserPayload,
   ) {
     return this.ordersService.finalizeOrder(orderId, user.id, dto);
   }
@@ -38,7 +39,7 @@ export class OrdersController {
   @Patch(':id/cancel')
   async cancelOrder(
     @Param('id', ParseUUIDPipe) orderId: string,
-    @CurrentUser() user: any,
+    @CurrentUser() user: CurrentUserPayload,
   ) {
     return this.ordersService.cancelOrderByCustomer(orderId, user.id);
   }

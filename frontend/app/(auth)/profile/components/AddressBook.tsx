@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle, Loader2, MapPin, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
@@ -81,7 +82,7 @@ export default function AddressBook() {
       setIsSearchingDest(true);
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/shipping/areas?search=${encodeURIComponent(debouncedDestKeyword)}`, {
+        const res = await fetch(`${API_URL}/shipping/areas?search=${encodeURIComponent(debouncedDestKeyword)}`, {
           headers: { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
         });
         const result = await res.json();

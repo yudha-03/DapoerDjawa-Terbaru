@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
+import { formatRupiah } from '@/lib/api';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +28,23 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { supabase } from '@/lib/supabase';
+
+async function uploadProductImage(
+  file: File | null,
+  prefix: string,
+  errorLabel: string,
+): Promise<string | null> {
+  if (!file) return null;
+  const fileExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const safeExt = fileExt.replace(/[^a-z0-9]/g, '');
+  const fileName = `${prefix}-${crypto.randomUUID()}.${safeExt}`;
+  const { error: uploadError } = await supabase.storage
+    .from('foto-produk')
+    .upload(fileName, file, { cacheControl: '3600', upsert: false, contentType: file.type });
+  if (uploadError) throw new Error(`Gagal mengunggah ${errorLabel}: ${uploadError.message}`);
+  const { data: publicUrlData } = supabase.storage.from('foto-produk').getPublicUrl(fileName);
+  return publicUrlData.publicUrl;
+}
 
 type ProductVariant = {
   id: string;
@@ -291,39 +309,12 @@ export default function ProductsTab() {
       let finalImageUrl = imagePreview || '';
       let finalImageUrl2 = imagePreview2 || null;
       let finalImageUrl3 = imagePreview3 || null;
-      if (imageFile) {
-        const fileExt = imageFile.name.split('.').pop()?.toLowerCase() || 'jpg';
-        const safeExt = fileExt.replace(/[^a-z0-9]/g, '');
-        const fileName = `main-${crypto.randomUUID()}.${safeExt}`;
-        const { error: uploadError } = await supabase.storage
-          .from('foto-produk')
-          .upload(fileName, imageFile, { cacheControl: '3600', upsert: false, contentType: imageFile.type });
-        if (uploadError) throw new Error(`Gagal mengunggah foto utama: ${uploadError.message}`);
-        const { data: publicUrlData } = supabase.storage.from('foto-produk').getPublicUrl(fileName);
-        finalImageUrl = publicUrlData.publicUrl;
-      }
-      if (imageFile2) {
-        const fileExt = imageFile2.name.split('.').pop()?.toLowerCase() || 'jpg';
-        const safeExt = fileExt.replace(/[^a-z0-9]/g, '');
-        const fileName = `detail-${crypto.randomUUID()}.${safeExt}`;
-        const { error: uploadError } = await supabase.storage
-          .from('foto-produk')
-          .upload(fileName, imageFile2, { cacheControl: '3600', upsert: false, contentType: imageFile2.type });
-        if (uploadError) throw new Error(`Gagal mengunggah foto detail: ${uploadError.message}`);
-        const { data: publicUrlData } = supabase.storage.from('foto-produk').getPublicUrl(fileName);
-        finalImageUrl2 = publicUrlData.publicUrl;
-      }
-      if (imageFile3) {
-        const fileExt = imageFile3.name.split('.').pop()?.toLowerCase() || 'jpg';
-        const safeExt = fileExt.replace(/[^a-z0-9]/g, '');
-        const fileName = `macro-${crypto.randomUUID()}.${safeExt}`;
-        const { error: uploadError } = await supabase.storage
-          .from('foto-produk')
-          .upload(fileName, imageFile3, { cacheControl: '3600', upsert: false, contentType: imageFile3.type });
-        if (uploadError) throw new Error(`Gagal mengunggah foto makro: ${uploadError.message}`);
-        const { data: publicUrlData } = supabase.storage.from('foto-produk').getPublicUrl(fileName);
-        finalImageUrl3 = publicUrlData.publicUrl;
-      }
+      const uploadedMain = await uploadProductImage(imageFile, 'main', 'foto utama');
+      if (uploadedMain) finalImageUrl = uploadedMain;
+      const uploadedDetail = await uploadProductImage(imageFile2, 'detail', 'foto detail');
+      if (uploadedDetail) finalImageUrl2 = uploadedDetail;
+      const uploadedMacro = await uploadProductImage(imageFile3, 'macro', 'foto makro');
+      if (uploadedMacro) finalImageUrl3 = uploadedMacro;
       if (editingProduct) {
         const { error: parentError } = await supabase
           .from('produk')
@@ -430,9 +421,6 @@ export default function ProductsTab() {
   const handleDeleteClick = (product: ProductVariant): void => {
     setDeleteTarget(product);
   };
-
-  const formatRupiah = (value: number): string =>
-    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
 
   const normalizedSearchTerm = searchTerm.trim().toLowerCase();
   const filteredProducts = products.filter((product) => {

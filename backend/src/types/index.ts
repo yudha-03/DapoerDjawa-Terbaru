@@ -1,6 +1,12 @@
 export type Role = 'admin' | 'owner';
 export type Tab = 'overview' | 'products' | 'orders' | 'settings';
 
+export interface CurrentUserPayload {
+  id: string;
+  email: string;
+  role: string;
+}
+
 export interface UserProfile {
   id_user: string;
   email: string;
@@ -48,7 +54,7 @@ export interface Order {
   subtotal?: number;
   discount?: number;
   grand_total: number;
-  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | string;
+  status: 'draft' | 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | 'cancel_requested' | 'refunded' | 'returned';
   tracking_number: string | null;
   biteship_order_id: string | null;
   order_items?: OrderItem[];
@@ -57,7 +63,7 @@ export interface Order {
 export interface PromoCode {
   id: string;
   code: string;
-  discount_type: 'nominal' | 'percentage' | string;
+  discount_type: 'nominal' | 'percentage';
   discount_value: number;
   max_discount?: number | null;
   min_order_value?: number | null;
@@ -81,6 +87,70 @@ export interface HeroBanner {
   is_active: boolean;
   sort_order: number;
   created_at?: string;
+}
+
+/** Terminal statuses shared across services — union of all service-specific sets */
+export const TERMINAL_STATUSES = ['paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned'] as const;
+/** Subset used by admin service to block status transitions */
+export const ADMIN_TERMINAL_STATUSES = ['delivered', 'cancelled', 'refunded', 'returned'] as const;
+/** Subset used by biteship webhooks to skip already-terminal orders */
+export const BITESHIP_TERMINAL_STATUSES = ['delivered', 'cancelled', 'returned'] as const;
+
+// ── Shipping rate shape returned by ShippingService.getRates() ──
+export interface ShippingRate {
+  id: string;
+  code: string;
+  name: string;
+  cost: number;
+  estimation: string;
+}
+
+// ── Midtrans types ──
+export interface MidtransVaNumber {
+  bank: string;
+  va_number: string;
+}
+
+export interface MidtransWebhookPayload {
+  order_id: string;
+  status_code: string;
+  gross_amount: string;
+  signature_key: string;
+  transaction_status: string;
+  payment_type: string;
+  fraud_status?: string;
+  va_numbers?: MidtransVaNumber[];
+}
+
+export interface MidtransSnapResponse {
+  token: string;
+  redirect_url: string;
+  error_messages?: string[];
+}
+
+// ── Biteship types ──
+export interface BiteshipTrackingResponse {
+  success: boolean;
+  error?: string;
+  history?: Array<{
+    note: string;
+    status: string;
+    updated_at: string;
+  }>;
+}
+
+export interface BiteshipWebhookPayload {
+  order_id?: string;
+  status?: string;
+  waybill_id?: string;
+  courier?: {
+    waybill_id?: string;
+  };
+}
+
+/** Shape of order row with joined order_items(qty) from Supabase */
+export interface OrderRowWithItems extends OrderRow {
+  order_items?: Array<{ qty: number }>;
 }
 
 export interface OrderRow {

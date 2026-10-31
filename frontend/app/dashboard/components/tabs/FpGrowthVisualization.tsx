@@ -3,9 +3,13 @@
 import { useState } from 'react';
 import { ArrowRight, BarChart3, CheckCircle2, ChevronDown, ChevronRight, Database, GitBranch, Layers, Zap } from 'lucide-react';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+export interface FpTreeNode {
+  item: string;
+  count: number;
+  children?: FpTreeNode[];
+}
 
-interface FpGrowthProcessData {
+export interface FpGrowthProcessData {
   parameters: {
     minSupport: number;
     minConfidence: number;
@@ -15,7 +19,7 @@ interface FpGrowthProcessData {
   step1_allItems: Array<{ item: string; count: number; support: number }>;
   step2_frequentItems: Array<{ item: string; count: number; support: number; passed: boolean }>;
   step3_orderedTransactions: Array<{ original: string[]; ordered: string[] }>;
-  step4_fpTree: any;
+  step4_fpTree: FpTreeNode;
   step5_headerTable: Array<{ item: string; count: number }>;
   step6_conditionalPatterns: Array<{
     item: string;
@@ -57,9 +61,9 @@ function StepHeader({ step, title, icon: Icon, isOpen, onToggle, badge }: {
   );
 }
 
-function TreeNode({ node, depth = 0 }: { node: any; depth?: number }) {
+function TreeNode({ node, depth = 0 }: { node: FpTreeNode; depth?: number }) {
   const [isExpanded, setIsExpanded] = useState(depth < 2);
-  const hasChildren = node.children?.length > 0;
+  const hasChildren = (node.children?.length ?? 0) > 0;
   const isRoot = node.item === 'root';
 
   return (
@@ -79,7 +83,7 @@ function TreeNode({ node, depth = 0 }: { node: any; depth?: number }) {
       </div>
       {isExpanded && hasChildren && (
         <div>
-          {node.children.map((child: any, idx: number) => (
+          {node.children!.map((child: FpTreeNode, idx: number) => (
             <TreeNode key={`${child.item}-${idx}`} node={child} depth={depth + 1} />
           ))}
         </div>

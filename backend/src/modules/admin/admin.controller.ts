@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
+import { CurrentUserPayload } from '../../types';
 import { AdminService } from './admin.service';
 import { ChangeRoleDto } from './dto/change-role.dto';
 import { InviteAdminDto } from './dto/invite-admin.dto';
@@ -41,7 +42,7 @@ export class AdminController {
   }
 
   @Patch(':id/role')
-  async changeRole(@Param('id', ParseUUIDPipe) userId: string, @Body() dto: ChangeRoleDto, @CurrentUser() user: any) {
+  async changeRole(@Param('id', ParseUUIDPipe) userId: string, @Body() dto: ChangeRoleDto, @CurrentUser() user: CurrentUserPayload) {
     return this.adminService.changeUserRole(userId, dto.role, user.id);
   }
 }

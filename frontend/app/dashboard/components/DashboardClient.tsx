@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { supabase } from '@/lib/supabase';
 import dynamic from 'next/dynamic';
+import type { Role, Tab } from '@/types/dashboard';
 
 const OverviewTab = dynamic(() => import('./tabs/OverviewTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
 const ProductsTab = dynamic(() => import('./tabs/ProductsTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
@@ -52,9 +53,6 @@ export interface DashboardStats {
 interface DashboardClientProps {
   initialStats: DashboardStats;
 }
-
-type Role = 'admin' | 'owner';
-type Tab = 'overview' | 'products' | 'orders' | 'settings';
 
 export default function DashboardClient({ initialStats }: DashboardClientProps) {
   const router = useRouter();

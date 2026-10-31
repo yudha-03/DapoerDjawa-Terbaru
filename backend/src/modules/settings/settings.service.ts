@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 
 import { SupabaseService } from '../../config/supabase.config';
 import { CreateBannerDto } from './dto/create-banner.dto';
@@ -19,7 +19,7 @@ export class SettingsService {
       .order('sort_order', { ascending: true });
     if (error) {
       this.logger.error('Failed to fetch banners:', error.message);
-      throw new BadRequestException('Gagal memuat banner');
+      throw new InternalServerErrorException('Gagal memuat banner');
     }
     return data;
   }
@@ -32,7 +32,7 @@ export class SettingsService {
       .single();
     if (error) {
       this.logger.error('Failed to create banner:', error.message);
-      throw new BadRequestException('Gagal membuat banner');
+      throw new InternalServerErrorException('Gagal membuat banner');
     }
     return data;
   }
@@ -46,7 +46,7 @@ export class SettingsService {
       .single();
     if (error) {
       this.logger.error('Failed to update banner:', error.message);
-      throw new BadRequestException('Gagal memperbarui banner');
+      throw new InternalServerErrorException('Gagal memperbarui banner');
     }
     return data;
   }
@@ -58,7 +58,7 @@ export class SettingsService {
       .eq('id', id);
     if (error) {
       this.logger.error('Failed to delete banner:', error.message);
-      throw new BadRequestException('Gagal menghapus banner');
+      throw new InternalServerErrorException('Gagal menghapus banner');
     }
     return { success: true };
   }
@@ -70,7 +70,7 @@ export class SettingsService {
       .order('created_at', { ascending: false });
     if (error) {
       this.logger.error('Failed to fetch promos:', error.message);
-      throw new BadRequestException('Gagal memuat promo');
+      throw new InternalServerErrorException('Gagal memuat promo');
     }
     return data;
   }
@@ -90,7 +90,7 @@ export class SettingsService {
       .single();
     if (error) {
       this.logger.error('Failed to create promo:', error.message);
-      throw new BadRequestException('Gagal membuat promo');
+      throw new InternalServerErrorException('Gagal membuat promo');
     }
     return data;
   }
@@ -111,7 +111,7 @@ export class SettingsService {
       .single();
     if (error) {
       this.logger.error('Failed to update promo:', error.message);
-      throw new BadRequestException('Gagal memperbarui promo');
+      throw new InternalServerErrorException('Gagal memperbarui promo');
     }
     return data;
   }
@@ -123,7 +123,7 @@ export class SettingsService {
       .eq('id', id);
     if (error) {
       this.logger.error('Failed to delete promo:', error.message);
-      throw new BadRequestException('Gagal menghapus promo');
+      throw new InternalServerErrorException('Gagal menghapus promo');
     }
     return { success: true };
   }

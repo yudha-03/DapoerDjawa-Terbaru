@@ -7,6 +7,7 @@ import { Loader2, ShoppingCart, Sparkles, TrendingUp } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
+import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
 import { useCartModal } from '@/components/ui/AddToCartModal';
 
@@ -44,8 +45,7 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
     const fetchSuggestions = async () => {
       setIsLoading(true);
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-        const res = await fetch(`${apiUrl}/analytics/recommendations/batch`, {
+        const res = await fetch(`${API_URL}/analytics/recommendations/batch`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ productNames: cartProductNames }),

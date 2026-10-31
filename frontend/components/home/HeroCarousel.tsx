@@ -60,51 +60,52 @@ function PromoCodeBadge({ code }: { code: string }) {
 
 export default function HeroCarousel({ banners, compact = false }: { banners: Banner[]; compact?: boolean }) {
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
   const touchStart = useRef(0);
   const touchEnd = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const clearTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
+  // Use setTimeout chain instead of setInterval to prevent overlap
+  const scheduleNext = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (banners.length <= 1 || pausedRef.current) return;
+    timerRef.current = setTimeout(() => {
+      setCurrent((p) => (p + 1) % banners.length);
+      scheduleNext();
+    }, 5000);
+  }, [banners.length]);
 
-  const startTimer = useCallback(() => {
-    clearTimer();
-    if (banners.length > 1) {
-      timerRef.current = setInterval(() => {
-        setCurrent((p) => (p + 1) % banners.length);
-      }, 5000);
-    }
-  }, [banners.length, clearTimer]);
-
-  // Start/stop timer based on pause state
+  // Start on mount, cleanup on unmount
   useEffect(() => {
-    if (banners.length <= 1 || paused) {
-      clearTimer();
-      return;
+    scheduleNext();
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [scheduleNext]);
+
+  const setPaused = useCallback((val: boolean) => {
+    pausedRef.current = val;
+    if (val) {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    } else {
+      scheduleNext();
     }
-    startTimer();
-    return clearTimer;
-  }, [banners.length, paused, startTimer, clearTimer]);
+  }, [scheduleNext]);
 
   const goTo = useCallback((index: number) => {
     setCurrent(index);
-    if (!paused) startTimer();
-  }, [paused, startTimer]);
+    scheduleNext();
+  }, [scheduleNext]);
 
   const goNext = useCallback(() => {
     setCurrent((p) => (p + 1) % banners.length);
-    if (!paused) startTimer();
-  }, [banners.length, paused, startTimer]);
+    scheduleNext();
+  }, [banners.length, scheduleNext]);
 
   const goPrev = useCallback(() => {
     setCurrent((p) => (p - 1 + banners.length) % banners.length);
-    if (!paused) startTimer();
-  }, [banners.length, paused, startTimer]);
+    scheduleNext();
+  }, [banners.length, scheduleNext]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStart.current = e.targetTouches[0].clientX;

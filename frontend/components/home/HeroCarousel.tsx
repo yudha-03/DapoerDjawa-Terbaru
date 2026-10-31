@@ -58,24 +58,26 @@ function PromoCodeBadge({ code }: { code: string }) {
   );
 }
 
+const SLIDE_INTERVAL = 7000;
+
 export default function HeroCarousel({ banners, compact = false }: { banners: Banner[]; compact?: boolean }) {
   const [current, setCurrent] = useState(0);
   const pausedRef = useRef(false);
   const touchStart = useRef(0);
   const touchEnd = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bannersLenRef = useRef(banners.length);
+  bannersLenRef.current = banners.length;
 
-  // Use setTimeout chain instead of setInterval to prevent overlap
   const scheduleNext = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    if (banners.length <= 1 || pausedRef.current) return;
+    if (bannersLenRef.current <= 1 || pausedRef.current) return;
     timerRef.current = setTimeout(() => {
-      setCurrent((p) => (p + 1) % banners.length);
+      setCurrent((p) => (p + 1) % bannersLenRef.current);
       scheduleNext();
-    }, 5000);
-  }, [banners.length]);
+    }, SLIDE_INTERVAL);
+  }, []);
 
-  // Start on mount, cleanup on unmount
   useEffect(() => {
     scheduleNext();
     return () => {

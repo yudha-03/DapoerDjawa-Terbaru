@@ -103,7 +103,7 @@ export default function ProductInfo({
                   <button
                     key={i}
                     onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
-                    className={`h-2 rounded-full transition-all duration-300 p-2 bg-clip-content ${activeIndex === i ? 'w-6 bg-[#111111] shadow' : 'w-2 bg-black/30'}`}
+                    className={`h-2 rounded-full transition-all duration-300 p-2 bg-clip-content ${activeIndex === i ? 'w-6 bg-[#111111] shadow-lg' : 'w-2 bg-black/50 hover:bg-black/70'}`}
                     aria-label={`Foto ${i + 1}`}
                   />
                 ))}
@@ -117,7 +117,7 @@ export default function ProductInfo({
               <button
                 key={i}
                 onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
-                className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl md:rounded-2xl overflow-hidden border-2 transition-all duration-300 ${activeIndex === i ? 'border-[#111111] shadow-md ring-1 ring-black/10' : 'border-gray-300 opacity-75 hover:opacity-100 hover:border-gray-400'}`}
+                className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl md:rounded-2xl overflow-hidden border-2 transition-all duration-300 cursor-pointer ${activeIndex === i ? 'border-[#111111] shadow-lg ring-2 ring-black/20 scale-105' : 'border-transparent hover:border-gray-400 hover:shadow-md'}`}
               >
                 <Image src={src} alt={`${product.nama_produk} ${i + 1}`} fill sizes="80px" className="object-cover" />
               </button>

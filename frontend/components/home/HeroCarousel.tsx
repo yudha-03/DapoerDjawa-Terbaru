@@ -29,7 +29,6 @@ function PromoCodeBadge({ code }: { code: string }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback
       const el = document.createElement('textarea');
       el.value = code;
       document.body.appendChild(el);
@@ -44,16 +43,16 @@ function PromoCodeBadge({ code }: { code: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="group inline-flex items-center gap-2 rounded-lg border-2 border-dashed border-white/60 bg-white/15 px-3 py-1.5 backdrop-blur-sm transition-all hover:border-white hover:bg-white/25 active:scale-95 sm:px-4 sm:py-2"
+      className="group inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-white/60 bg-white/15 px-2.5 py-1 backdrop-blur-sm transition-all hover:border-white hover:bg-white/25 active:scale-95 sm:gap-2 sm:px-4 sm:py-2"
       title="Klik untuk salin kode promo"
     >
-      <span className="font-mono text-sm font-bold tracking-wider text-white sm:text-base">
+      <span className="font-mono text-xs font-bold tracking-wider text-white sm:text-base">
         {code}
       </span>
       {copied ? (
-        <Check className="h-3.5 w-3.5 text-green-300 sm:h-4 sm:w-4" />
+        <Check className="h-3 w-3 text-green-300 sm:h-4 sm:w-4" />
       ) : (
-        <Copy className="h-3.5 w-3.5 text-white/70 transition-colors group-hover:text-white sm:h-4 sm:w-4" />
+        <Copy className="h-3 w-3 text-white/70 transition-colors group-hover:text-white sm:h-4 sm:w-4" />
       )}
     </button>
   );
@@ -102,8 +101,15 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        {/* Aspect ratio container */}
-        <div className="relative w-full aspect-[2/1] sm:aspect-[5/2] md:aspect-[3/1] lg:aspect-[10/3] xl:aspect-[7/2]">
+        {/*
+          Aspect ratio breakdown (gambar 1600x460 = 3.48:1):
+          mobile  (<640px)  : 3/1   = 3.0:1 → sedikit crop atas-bawah, minimal
+          sm      (640px+)  : 3/1   = 3.0:1 → sama
+          md      (768px+)  : 10/3  = 3.33:1 → hampir pas
+          lg      (1024px+) : 7/2   = 3.5:1 → pas
+          xl      (1280px+) : 7/2   = 3.5:1 → pas
+        */}
+        <div className="relative w-full aspect-[3/1] md:aspect-[10/3] lg:aspect-[7/2]">
           {banners.map((c, index) => {
             const isActive = index === current;
             const safeLink = c.link && isValidLink(c.link) ? c.link : null;
@@ -127,33 +133,33 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
 
                 {/* Dark gradient overlay for text readability */}
                 {hasOverlay(c) && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/10 sm:from-black/60 sm:via-black/30 sm:to-transparent" />
                 )}
 
                 {/* Text overlay */}
                 {hasOverlay(c) && (
                   <div className={`absolute inset-0 flex items-center transition-all duration-700 ${isActive ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}>
-                    <div className="w-full px-6 sm:px-10 md:px-14 lg:px-20">
-                      <div className="max-w-lg space-y-2 sm:space-y-3 md:space-y-4">
+                    <div className="w-full px-4 sm:px-10 md:px-14 lg:px-20">
+                      <div className="max-w-[70%] sm:max-w-md lg:max-w-lg space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
                         {/* Title */}
                         {c.title && (
-                          <h2 className="text-lg font-bold leading-tight text-white drop-shadow-lg sm:text-2xl md:text-3xl lg:text-4xl">
+                          <h2 className="text-sm font-bold leading-tight text-white drop-shadow-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl">
                             {c.title}
                           </h2>
                         )}
 
                         {/* Subtitle */}
                         {c.subtitle && (
-                          <p className="text-xs leading-relaxed text-white/90 drop-shadow-md sm:text-sm md:text-base lg:text-lg">
+                          <p className="text-[10px] leading-snug text-white/90 drop-shadow-md sm:text-xs md:text-sm lg:text-base">
                             {c.subtitle}
                           </p>
                         )}
 
                         {/* Promo code */}
                         {c.promoCode && (
-                          <div className="flex items-center gap-2 sm:gap-3">
-                            <span className="text-[10px] font-semibold text-white/80 sm:text-xs">
-                              Gunakan Kode:
+                          <div className="flex items-center gap-1.5 sm:gap-3">
+                            <span className="text-[9px] font-semibold text-white/80 sm:text-xs">
+                              Kode:
                             </span>
                             <PromoCodeBadge code={c.promoCode} />
                           </div>
@@ -161,14 +167,14 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
 
                         {/* CTA button */}
                         {safeLink && (
-                          <div className="pt-1 sm:pt-2">
+                          <div className="pt-0.5 sm:pt-2">
                             <Link
                               href={safeLink}
                               tabIndex={isActive ? 0 : -1}
-                              className="inline-flex items-center rounded-full bg-white px-4 py-2 text-xs font-bold text-gray-900 shadow-lg transition-all hover:bg-amber-50 hover:shadow-xl active:scale-95 sm:px-6 sm:py-2.5 sm:text-sm md:px-8 md:py-3 md:text-base"
+                              className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-gray-900 shadow-lg transition-all hover:bg-amber-50 hover:shadow-xl active:scale-95 sm:px-5 sm:py-2 sm:text-xs md:px-6 md:py-2.5 md:text-sm lg:px-8 lg:py-3 lg:text-base"
                             >
                               {ctaText}
-                              <ChevronRight className="ml-1 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                              <ChevronRight className="ml-0.5 h-3 w-3 sm:ml-1 sm:h-4 sm:w-4" />
                             </Link>
                           </div>
                         )}
@@ -194,26 +200,26 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
             <button
               aria-label="Slide sebelumnya"
               onClick={prev}
-              className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 md:left-4 md:h-11 md:w-11"
+              className="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 sm:h-10 sm:w-10 md:left-4 md:h-11 md:w-11"
             >
-              <ChevronLeft className="h-5 w-5 text-gray-700" />
+              <ChevronLeft className="h-4 w-4 text-gray-700 sm:h-5 sm:w-5" />
             </button>
             <button
               aria-label="Slide selanjutnya"
               onClick={next}
-              className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 md:right-4 md:h-11 md:w-11"
+              className="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 sm:h-10 sm:w-10 md:right-4 md:h-11 md:w-11"
             >
-              <ChevronRight className="h-5 w-5 text-gray-700" />
+              <ChevronRight className="h-4 w-4 text-gray-700 sm:h-5 sm:w-5" />
             </button>
 
             {/* Dot indicators */}
-            <div className="absolute bottom-3 z-20 flex w-full justify-center gap-2 md:bottom-4">
+            <div className="absolute bottom-2 z-20 flex w-full justify-center gap-1.5 sm:bottom-3 sm:gap-2 md:bottom-4">
               {banners.map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setCurrent(idx)}
                   aria-label={`Slide ${idx + 1}`}
-                  className={`h-2 rounded-full transition-all duration-300 ${idx === current ? 'w-7 bg-white shadow-md' : 'w-2 bg-white/50 hover:bg-white/70'}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 sm:h-2 ${idx === current ? 'w-5 bg-white shadow-md sm:w-7' : 'w-1.5 bg-white/50 hover:bg-white/70 sm:w-2'}`}
                 />
               ))}
             </div>

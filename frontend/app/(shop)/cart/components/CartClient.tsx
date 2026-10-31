@@ -190,14 +190,12 @@ export default function CartClient() {
           {!isCartLoading && cartItems.length > 0 && (
             <CartBundlingSuggestion cartProductNames={cartProductNames} userId={userId} />
           )}
-          {!isBannerLoading && bannersData.length > 0 && <div className="hidden lg:block w-full overflow-hidden rounded-2xl shadow-sm"><HeroCarousel banners={bannersData} compact /></div>}
+          {!isBannerLoading && bannersData.length > 0 && <div className="w-full overflow-hidden rounded-2xl shadow-sm"><HeroCarousel banners={bannersData} compact /></div>}
         </div>
         <div className="w-full lg:w-1/3">
           <CartSummary subtotal={subtotal} cartCount={cartItems.length} isCartLoading={isCartLoading} onCheckout={(d, p) => checkoutMutation.mutate({ discountAmount: d, promoCode: p })} isCheckoutLoading={checkoutMutation.isPending} />
         </div>
       </div>
-
-      {!isBannerLoading && bannersData.length > 0 && <div className="block lg:hidden w-full overflow-hidden rounded-2xl shadow-sm mt-8"><HeroCarousel banners={bannersData} compact /></div>}
 
       <Dialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
         <DialogContent className="sm:max-w-md w-[90vw] mx-auto rounded-2xl">

@@ -98,7 +98,7 @@ export default function ProductInfo({
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 bg-black/20 rounded-full px-2 py-1.5">
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
                 {galleryImages.map((_, i) => (
                   <button
                     key={i}

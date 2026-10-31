@@ -98,12 +98,12 @@ export default function ProductInfo({
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5 bg-black/20 rounded-full px-2 py-1.5">
                 {galleryImages.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
-                    className={`h-2 rounded-full transition-all duration-300 p-2 bg-clip-content ${activeIndex === i ? 'w-6 bg-[#111111] shadow-lg' : 'w-2 bg-black/50 hover:bg-black/70'}`}
+                    className={`h-2 rounded-full transition-all duration-300 ${activeIndex === i ? 'w-6 bg-white shadow-sm' : 'w-2 bg-white/50 hover:bg-white/80'}`}
                     aria-label={`Foto ${i + 1}`}
                   />
                 ))}

@@ -83,25 +83,6 @@ function PromoCodeBadge({ code }: { code: string }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  ProgressBar — timer bar yang fill 0→100% per slide interval       */
-/* ------------------------------------------------------------------ */
-
-function ProgressBar({ running, duration, slideKey }: { running: boolean; duration: number; slideKey: number }) {
-  return (
-    <div className="absolute bottom-0 left-0 z-30 h-[3px] w-full bg-white/20">
-      <div
-        key={slideKey}
-        className="h-full bg-white/70"
-        style={{
-          width: running ? '100%' : '0%',
-          transition: running ? `width ${duration}ms linear` : 'none',
-        }}
-      />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /*  HeroCarousel                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -302,15 +283,6 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
             })}
           </div>
         </div>
-
-        {/* Progress bar — timer visual, hanya muncul saat autoplay aktif */}
-        {banners.length > 1 && (
-          <ProgressBar
-            running={shouldAutoplay}
-            duration={SLIDE_INTERVAL}
-            slideKey={current}
-          />
-        )}
 
         {/* Navigation arrows — muncul saat hover (standar SE Asian e-commerce) */}
         {banners.length > 1 && (

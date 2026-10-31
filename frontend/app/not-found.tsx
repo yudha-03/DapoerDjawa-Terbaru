@@ -5,7 +5,7 @@ import { STORE_NAME } from '@/lib/store-defaults';
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 work-sans">
+    <div className="flex min-h-screen flex-col bg-gray-50">
       <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
         <p className="text-8xl font-black text-gray-200 select-none md:text-[10rem]">404</p>
         <h1 className="mt-2 text-xl font-bold text-gray-900 md:text-2xl">Halaman Tidak Ditemukan</h1>

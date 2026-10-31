@@ -55,9 +55,10 @@ function PromoCodeBadge({ code }: { code: string }) {
     } catch {
       const el = document.createElement('textarea');
       el.value = code;
+      el.style.cssText = 'position:fixed;opacity:0';
       document.body.appendChild(el);
       el.select();
-      document.execCommand('copy');
+      try { document.execCommand('copy'); } catch {}
       document.body.removeChild(el);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -261,7 +262,7 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
                               <Link
                                 href={safeLink}
                                 tabIndex={isActive ? 0 : -1}
-                                className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-gray-900 shadow-lg transition-all hover:bg-amber-50 hover:shadow-xl active:scale-95 sm:px-5 sm:py-2 sm:text-xs md:px-6 md:py-2.5 md:text-sm lg:px-8 lg:py-3 lg:text-base"
+                                className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-gray-900 shadow-lg transition-[background-color,box-shadow,transform] hover:bg-amber-50 hover:shadow-xl active:scale-95 sm:px-5 sm:py-2 sm:text-xs md:px-6 md:py-2.5 md:text-sm lg:px-8 lg:py-3 lg:text-base"
                               >
                                 {ctaText}
                                 <ChevronRight className="ml-0.5 h-3 w-3 sm:ml-1 sm:h-4 sm:w-4" />

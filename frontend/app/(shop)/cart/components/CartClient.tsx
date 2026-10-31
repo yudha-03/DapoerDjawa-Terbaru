@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import { History, X } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
@@ -152,11 +151,8 @@ export default function CartClient() {
   });
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="mx-auto w-full max-w-7xl px-4 py-6 md:py-12 sm:px-6 lg:px-8"
+    <div
+      className="animate-[fade-in-up_0.4s_ease-out_both] mx-auto w-full max-w-7xl px-4 py-6 md:py-12 sm:px-6 lg:px-8"
     >
       <Breadcrumbs items={[{ label: 'Keranjang' }]} />
       <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
@@ -208,6 +204,6 @@ export default function CartClient() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </motion.div>
+    </div>
   );
 }

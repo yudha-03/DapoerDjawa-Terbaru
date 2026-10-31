@@ -132,16 +132,16 @@ export default function ProductInfo({
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
       >
-        <h1 className="mb-2 md:mb-3 text-3xl md:text-5xl font-extrabold text-[#111111] tracking-tight">{product.nama_produk}</h1>
-        <p className="mb-4 md:mb-6 text-2xl md:text-3xl font-bold text-[#111111]">Rp{selectedVariant?.price.toLocaleString('id-ID') || 0}</p>
+        <h1 className="mb-2 md:mb-3 text-3xl md:text-5xl font-extrabold text-gray-900 tracking-tight">{product.nama_produk}</h1>
+        <p className="mb-4 md:mb-6 text-2xl md:text-3xl font-bold text-gray-900">Rp{selectedVariant?.price.toLocaleString('id-ID') || 0}</p>
 
         <div className="mb-6 md:mb-8 flex items-center gap-3">
-          <div className="flex text-[#FACC15]">
+          <div className="flex text-yellow-400">
             {[1, 2, 3, 4, 5].map((star) => (
               <Star key={star} className={`h-4 w-4 md:h-5 md:w-5 ${star <= Math.round(Number(averageRating)) ? 'fill-current' : 'text-gray-200'}`} />
             ))}
           </div>
-          <span className="text-xs md:text-sm font-medium text-[#666666]">{averageRating}/5 ({reviewCount} Ulasan)</span>
+          <span className="text-xs md:text-sm font-medium text-gray-500">{averageRating}/5 ({reviewCount} Ulasan)</span>
         </div>
 
         <div className="mb-6 md:mb-8">
@@ -162,16 +162,16 @@ export default function ProductInfo({
           </div>
         </div>
 
-        <p className="mb-4 md:mb-6 text-xs md:text-sm font-semibold text-[#DC2626]">Ketersediaan: Stok Terbatas (Tersisa {selectedVariant?.stok || 0} Toples)</p>
-        <p className="mb-8 md:mb-10 text-sm md:text-base leading-relaxed text-[#666666] text-justify whitespace-pre-wrap">{product.deskripsi}</p>
+        <p className="mb-4 md:mb-6 text-xs md:text-sm font-semibold text-red-600">Ketersediaan: Stok Terbatas (Tersisa {selectedVariant?.stok || 0} Toples)</p>
+        <p className="mb-8 md:mb-10 text-sm md:text-base leading-relaxed text-gray-500 text-justify whitespace-pre-wrap">{product.deskripsi}</p>
 
         <div className="mb-8 md:mb-10 flex flex-row items-center gap-4 md:gap-6">
           <span className="text-sm md:text-base font-bold text-gray-900">Jumlah:</span>
           <div className="flex h-12 w-36 md:h-12 md:w-36 items-center rounded-xl border-2 border-gray-200 bg-white shadow-sm overflow-hidden">
-            <button onClick={() => setQty(Math.max(0, qty - 1))} aria-label="Kurangi jumlah" className="flex h-full w-12 md:w-12 items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors active:bg-gray-200">
+            <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Kurangi jumlah" className="flex h-full w-12 md:w-12 items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors active:bg-gray-200">
               <Minus className="h-4 w-4" />
             </button>
-            <div className="flex h-full flex-1 items-center justify-center border-x-2 border-gray-200 text-base md:text-lg font-bold text-[#111111] bg-gray-50">{qty}</div>
+            <div className="flex h-full flex-1 items-center justify-center border-x-2 border-gray-200 text-base md:text-lg font-bold text-gray-900 bg-gray-50">{qty}</div>
             <button onClick={() => setQty(qty + 1)} aria-label="Tambah jumlah" className="flex h-full w-12 md:w-12 items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors active:bg-gray-200">
               <Plus className="h-4 w-4" />
             </button>

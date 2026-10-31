@@ -133,7 +133,7 @@ export default function Navbar() {
   });
 
   return (
-    <nav id="header" className={`fixed top-0 z-50 w-full bg-white/95 backdrop-blur-sm transition-[padding,box-shadow] duration-300 ${scrolled ? 'py-2 shadow-md' : 'py-3 md:py-5 shadow-sm'}`}>
+    <nav id="header" className={`fixed top-0 z-50 w-full bg-white transition-[padding,box-shadow] duration-300 ${scrolled ? 'py-2 shadow-md' : 'py-3 md:py-5 shadow-sm'}`}>
       <div className="container relative mx-auto flex w-full flex-wrap items-center justify-between px-4 md:px-6">
         <div className="z-20 flex flex-1 items-center justify-start">
           <button
@@ -144,19 +144,19 @@ export default function Navbar() {
             aria-expanded={isMenuOpen}
           >
             <div className="relative h-5 w-6">
-              <span className={`absolute left-0 block h-0.5 w-full bg-current transition-all duration-300 ${isMenuOpen ? 'top-2 rotate-45' : 'top-0'}`} />
-              <span className={`absolute left-0 top-2 block h-0.5 w-full bg-current transition-all duration-300 ${isMenuOpen ? 'opacity-0' : 'opacity-100'}`} />
-              <span className={`absolute left-0 block h-0.5 w-full bg-current transition-all duration-300 ${isMenuOpen ? 'top-2 -rotate-45' : 'top-4'}`} />
+              <span className={`absolute left-0 block h-0.5 w-full bg-current transition-[top,transform] duration-300 ${isMenuOpen ? 'top-2 rotate-45' : 'top-0'}`} />
+              <span className={`absolute left-0 top-2 block h-0.5 w-full bg-current transition-opacity duration-300 ${isMenuOpen ? 'opacity-0' : 'opacity-100'}`} />
+              <span className={`absolute left-0 block h-0.5 w-full bg-current transition-[top,transform] duration-300 ${isMenuOpen ? 'top-2 -rotate-45' : 'top-4'}`} />
             </div>
           </button>
           <ul className="hidden md:flex flex-row items-center gap-8 text-sm font-semibold text-gray-600">
-            <li><Link href="/#shop" className="transition duration-200 hover:text-black">Toko</Link></li>
-            <li><Link href="/#about" className="transition duration-200 hover:text-black">Tentang</Link></li>
+            <li><Link href="/#shop" className="transition-colors duration-200 hover:text-black">Toko</Link></li>
+            <li><Link href="/#about" className="transition-colors duration-200 hover:text-black">Tentang</Link></li>
           </ul>
         </div>
 
         <div
-          className={`absolute left-0 top-full -z-10 w-full transform border-b border-gray-100 bg-white/95 px-4 pb-6 pt-4 shadow-lg backdrop-blur-sm transition-[transform,opacity] duration-300 ease-in-out md:hidden ${
+          className={`absolute left-0 top-full -z-10 w-full transform border-b border-gray-100 bg-white px-4 pb-6 pt-4 shadow-lg transition-[transform,opacity] duration-300 ease-in-out md:hidden ${
             isMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-5 opacity-0 pointer-events-none'
           }`}
         >

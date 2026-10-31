@@ -44,7 +44,7 @@ export default function MainPageClient({ banners, products }: MainPageClientProp
   };
 
   return (
-    <section className="bg-gray-50 text-gray-800 work-sans pt-24 min-h-screen">
+    <section className="bg-gray-50 text-gray-800 pt-24 min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <HeroCarousel banners={banners} />
       <ProductGrid products={products} />

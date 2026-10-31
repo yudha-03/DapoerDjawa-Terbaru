@@ -350,6 +350,7 @@ export default function CheckoutClient() {
                       if (watchDestId) { setValue('destinationId', ''); setValue('destinationLabel', ''); }
                     }}
                     onFocus={() => setShowDropdown(true)}
+                    onKeyDown={(e) => { if (e.key === 'Escape') setShowDropdown(false); }}
                     className={`w-full pl-10 pr-10 py-2.5 border rounded-lg focus:ring-1 focus:ring-black transition-colors ${
                       watchDestId ? 'border-green-500 bg-green-50/50 text-green-900 font-medium' : errors.destinationId ? 'border-red-500' : 'border-gray-300'
                     }`}

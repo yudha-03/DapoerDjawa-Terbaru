@@ -5,11 +5,7 @@ import { AlertCircle, ArrowLeft } from 'lucide-react';
 
 export default function ReturnPolicy() {
   return (
-    <section className="min-h-screen w-full bg-gray-50 pb-16 text-base leading-normal tracking-normal text-gray-800 selection:bg-[#111111] selection:text-white work-sans">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css?family=Work+Sans:200,400,600&display=swap');
-        .work-sans { font-family: 'Work Sans', sans-serif; }
-      `}</style>
+    <section className="min-h-screen w-full bg-gray-50 pb-16 text-base leading-normal tracking-normal text-gray-800 selection:bg-[#111111] selection:text-white">
 
       <main className="container mx-auto w-full max-w-3xl px-6 pt-24">
         <Link

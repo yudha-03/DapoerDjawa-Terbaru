@@ -2,7 +2,7 @@ import { Footer } from '@/components/layout/Navbar';
 
 export default function Loading() {
   return (
-    <section className="min-h-screen bg-white work-sans">
+    <section className="min-h-screen bg-white">
       <main className="mx-auto max-w-360 px-4 md:px-6 pt-24 md:pt-32 pb-10 md:pb-16">
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-16 mb-12 md:mb-20 items-start">
           <div className="w-full lg:w-1/2">

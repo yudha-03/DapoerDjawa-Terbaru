@@ -111,7 +111,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 
   return (
-    <section className="min-h-screen bg-white work-sans selection:bg-[#111111] selection:text-white">
+    <section className="min-h-screen bg-white selection:bg-[#111111] selection:text-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd }} />
       <main className="mx-auto max-w-360 px-4 md:px-6 pt-24 md:pt-32 pb-10 md:pb-16">
         <DetailClient

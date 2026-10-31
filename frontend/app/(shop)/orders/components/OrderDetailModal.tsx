@@ -4,8 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Clock, CreditCard, Download, ImageIcon, Loader2, MapPin, Truck, X } from 'lucide-react';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import type { jsPDF } from 'jspdf';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -102,9 +101,11 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
     }
   };
 
-  const handleDownloadInvoice = () => {
+  const handleDownloadInvoice = async () => {
     if (!order) return;
-    const doc = new jsPDF();
+    const { jsPDF: jsPDFLib } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    const doc = new jsPDFLib();
     const w = doc.internal.pageSize.getWidth();
 
     // Header

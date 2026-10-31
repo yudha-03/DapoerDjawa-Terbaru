@@ -67,7 +67,7 @@ function PromoCodeBadge({ code }: { code: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="group inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-white/60 bg-white/15 px-2.5 py-1 backdrop-blur-sm transition-all hover:border-white hover:bg-white/25 active:scale-95 sm:gap-2 sm:px-4 sm:py-2"
+      className="group inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-white/60 bg-white/20 px-2.5 py-1 transition-all hover:border-white hover:bg-white/30 active:scale-95 sm:gap-2 sm:px-4 sm:py-2"
       title="Klik untuk salin kode promo"
     >
       <span className="font-mono text-xs font-bold tracking-wider text-white sm:text-base">
@@ -291,14 +291,14 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
             <button
               aria-label="Slide sebelumnya"
               onClick={goPrev}
-              className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all opacity-70 md:opacity-0 md:group-hover/carousel:opacity-100 hover:bg-white hover:scale-110 sm:h-11 sm:w-11 md:left-4 md:h-12 md:w-12"
+              className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-md transition-all opacity-70 md:opacity-0 md:group-hover/carousel:opacity-100 hover:bg-white hover:scale-110 sm:h-11 sm:w-11 md:left-4 md:h-12 md:w-12"
             >
               <ChevronLeft className="h-5 w-5 text-gray-700" />
             </button>
             <button
               aria-label="Slide selanjutnya"
               onClick={goNext}
-              className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all opacity-70 md:opacity-0 md:group-hover/carousel:opacity-100 hover:bg-white hover:scale-110 sm:h-11 sm:w-11 md:right-4 md:h-12 md:w-12"
+              className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-md transition-all opacity-70 md:opacity-0 md:group-hover/carousel:opacity-100 hover:bg-white hover:scale-110 sm:h-11 sm:w-11 md:right-4 md:h-12 md:w-12"
             >
               <ChevronRight className="h-5 w-5 text-gray-700" />
             </button>

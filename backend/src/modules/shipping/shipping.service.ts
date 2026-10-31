@@ -43,6 +43,7 @@ export class ShippingService {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: biteshipApiKey },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) {
       this.logger.error(`Biteship Rates Fetch Failed: Status ${response.status}`);
@@ -69,7 +70,7 @@ export class ShippingService {
     const biteshipApiKey = this.configService.getOrThrow<string>('BITESHIP_API_KEY');
     const response = await fetch(
       `https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(search)}&type=single`,
-      { method: 'GET', headers: { Authorization: biteshipApiKey } },
+      { method: 'GET', headers: { Authorization: biteshipApiKey }, signal: AbortSignal.timeout(10000) },
     );
     if (!response.ok) {
       this.logger.error(`Biteship Area Fetch Failed: Status ${response.status}`);

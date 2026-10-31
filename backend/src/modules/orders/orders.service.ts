@@ -175,7 +175,7 @@ export class OrdersService {
 
     const { data: order, error } = await supabase
       .from('orders')
-      .select('*')
+      .select('id, user_id, status, subtotal, discount')
       .eq('id', orderId)
       .single();
 
@@ -299,7 +299,7 @@ export class OrdersService {
         shipping_area_id: destinationAreaId,
       })
       .eq('id', orderId)
-      .select()
+      .select('id, status, grand_total, shipping_cost, shipping_courier')
       .single();
 
     if (updateError) {

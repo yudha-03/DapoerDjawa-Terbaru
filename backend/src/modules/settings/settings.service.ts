@@ -15,7 +15,7 @@ export class SettingsService {
   async getBanners() {
     const { data, error } = await this.supabaseService.adminClient
       .from('hero_banners')
-      .select('*')
+      .select('id, title, subtitle, image_url, link_url, is_active, sort_order')
       .order('sort_order', { ascending: true });
     if (error) {
       this.logger.error('Failed to fetch banners:', error.message);
@@ -66,7 +66,7 @@ export class SettingsService {
   async getPromos() {
     const { data, error } = await this.supabaseService.adminClient
       .from('promo_codes')
-      .select('*')
+      .select('id, code, discount_type, discount_value, max_discount, min_order_value, usage_limit, used_count, is_active, start_date, end_date, created_at')
       .order('created_at', { ascending: false });
     if (error) {
       this.logger.error('Failed to fetch promos:', error.message);

@@ -57,27 +57,30 @@ export class AnalyticsService {
       const lowerName = trimmedName.toLowerCase();
       const escapedName = trimmedName.replace(/[%_\\]/g, '\\$&');
 
-      // Fetch 2-itemset rules (exact match on product_a)
-      const { data: rules2, error: err2 } = await supabase
-        .from('fp_growth_rules')
-        .select('product_b, product_c, support, confidence, lift')
-        .eq('product_a', trimmedName)
-        .order('confidence', { ascending: false })
-        .limit(10);
+      // Fetch 2-itemset and 3-itemset rules in parallel
+      const [rules2Result, rules3Result] = await Promise.all([
+        supabase
+          .from('fp_growth_rules')
+          .select('product_b, product_c, support, confidence, lift')
+          .eq('product_a', trimmedName)
+          .order('confidence', { ascending: false })
+          .limit(10),
+        supabase
+          .from('fp_growth_rules')
+          .select('product_a, product_b, product_c, support, confidence, lift')
+          .not('product_c', 'is', null)
+          .ilike('product_a', `%${escapedName}%`)
+          .order('confidence', { ascending: false })
+          .limit(10),
+      ]);
+
+      const { data: rules2, error: err2 } = rules2Result;
+      const { data: rules3Raw } = rules3Result;
 
       if (err2) {
         this.logger.error('Error fetch FP-Growth rules:', err2.message);
         return EMPTY_RESULT;
       }
-
-      // Fetch 3-itemset rules where this product is part of the antecedent
-      const { data: rules3Raw } = await supabase
-        .from('fp_growth_rules')
-        .select('product_a, product_b, product_c, support, confidence, lift')
-        .not('product_c', 'is', null)
-        .ilike('product_a', `%${escapedName}%`)
-        .order('confidence', { ascending: false })
-        .limit(10);
 
       // Filter 3-itemset: ensure exact product name match (not substring)
       const rules3 = (rules3Raw || []).filter((r) => {
@@ -113,10 +116,11 @@ export class AnalyticsService {
 
       if (!produkData?.length) return EMPTY_RESULT;
 
+      const produkIds = produkData.map((p) => p.id);
       const { data: varianData } = await supabase
         .from('produk_varian')
         .select('produk_id, price, img, stok')
-        .in('produk_id', produkData.map((p) => p.id))
+        .in('produk_id', produkIds)
         .order('price', { ascending: true });
 
       const recommendations = uniqueRules
@@ -228,23 +232,27 @@ export class AnalyticsService {
     try {
       const supabase = this.supabaseService.adminClient;
 
-      const { count: totalProductsCount } = await supabase
-        .from('produk')
-        .select('*', { count: 'exact', head: true });
-
-      const { data: orders, error } = await supabase
-        .from('orders')
-        .select('id, grand_total, created_at, order_items(product_name, price, qty)')
-        .eq('status', 'delivered');
-
-      const { data: rulesData } = await supabase
-        .from('fp_growth_rules')
-        .select('product_a, product_b, product_c, support, confidence, lift')
-        .order('confidence', { ascending: false });
-
-      const { data: variantsData, error: variantError } = await supabase
-        .from('produk_varian')
-        .select('img, produk(nama_produk)');
+      const [
+        { count: totalProductsCount },
+        { data: orders, error },
+        { data: rulesData },
+        { data: variantsData, error: variantError },
+      ] = await Promise.all([
+        supabase
+          .from('produk')
+          .select('*', { count: 'exact', head: true }),
+        supabase
+          .from('orders')
+          .select('id, grand_total, created_at, order_items(product_name, price, qty)')
+          .eq('status', 'delivered'),
+        supabase
+          .from('fp_growth_rules')
+          .select('product_a, product_b, product_c, support, confidence, lift')
+          .order('confidence', { ascending: false }),
+        supabase
+          .from('produk_varian')
+          .select('img, produk(nama_produk)'),
+      ]);
 
       if (variantError) this.logger.error('Error ambil relasi produk_varian:', variantError.message);
       if (error) throw new HttpException('Gagal mengambil data pesanan', HttpStatus.INTERNAL_SERVER_ERROR);

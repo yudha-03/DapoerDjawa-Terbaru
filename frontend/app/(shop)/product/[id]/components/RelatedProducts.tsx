@@ -36,7 +36,7 @@ function ProductCard({ product, showConfidence }: { product: RelatedProduct | Fp
           </div>
         )}
         <div className="relative aspect-square overflow-hidden bg-gray-50">
-          <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
+          <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-300 md:group-hover:scale-110" />
         </div>
         <div className="flex flex-col p-3 md:p-4">
           <h3 className="mb-1 text-xs md:text-sm font-bold text-gray-800 truncate">{product.name}</h3>

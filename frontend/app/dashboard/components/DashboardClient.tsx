@@ -4,10 +4,12 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { supabase } from '@/lib/supabase';
-import OrdersTab from './tabs/OrdersTab';
-import OverviewTab from './tabs/OverviewTab';
-import ProductsTab from './tabs/ProductsTab';
-import SettingsTab from './tabs/SettingsTab';
+import dynamic from 'next/dynamic';
+
+const OverviewTab = dynamic(() => import('./tabs/OverviewTab'), { ssr: false });
+const ProductsTab = dynamic(() => import('./tabs/ProductsTab'), { ssr: false });
+const OrdersTab = dynamic(() => import('./tabs/OrdersTab'), { ssr: false });
+const SettingsTab = dynamic(() => import('./tabs/SettingsTab'), { ssr: false });
 import Sidebar from './Sidebar';
 
 export interface DashboardStats {

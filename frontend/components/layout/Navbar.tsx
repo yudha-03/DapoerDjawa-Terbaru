@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { type Session } from '@supabase/supabase-js';
 import { useQuery } from '@tanstack/react-query';
-import { AnimatePresence, motion } from 'framer-motion';
 
 import { supabase } from '@/lib/supabase';
 
@@ -30,12 +29,8 @@ const footerLinks = [
 ];
 
 export const Footer = () => (
-  <motion.footer
-    className="mt-auto w-full border-t border-gray-200 bg-gray-50 py-10"
-    initial={{ opacity: 0 }}
-    whileInView={{ opacity: 1 }}
-    viewport={{ once: true, margin: '-40px' }}
-    transition={{ duration: 0.5 }}
+  <footer
+    className="mt-auto w-full border-t border-gray-200 bg-gray-50 py-10 animate-[fadeIn_0.5s_ease-out_both]"
   >
     <div className="container mx-auto px-6">
       <div className="flex flex-col items-center gap-6 md:flex-row md:justify-between">
@@ -60,7 +55,7 @@ export const Footer = () => (
         </div>
       </div>
     </div>
-  </motion.footer>
+  </footer>
 );
 
 export default function Navbar() {
@@ -70,7 +65,10 @@ export default function Navbar() {
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      const shouldBeScrolled = window.scrollY > 20;
+      setScrolled(prev => prev === shouldBeScrolled ? prev : shouldBeScrolled);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -131,11 +129,11 @@ export default function Navbar() {
       return (data ?? []).reduce((total, item) => total + (item.qty ?? 0), 0);
     },
     enabled: !!userId,
-    refetchInterval: 5000,
+    staleTime: 30000,
   });
 
   return (
-    <nav id="header" className={`fixed top-0 z-50 w-full bg-white/95 backdrop-blur-lg transition-all duration-300 ${scrolled ? 'py-2 shadow-md' : 'py-3 md:py-5 shadow-sm'}`}>
+    <nav id="header" className={`fixed top-0 z-50 w-full bg-white/95 backdrop-blur-sm transition-all duration-300 ${scrolled ? 'py-2 shadow-md' : 'py-3 md:py-5 shadow-sm'}`}>
       <div className="container relative mx-auto flex w-full flex-wrap items-center justify-between px-4 md:px-6">
         <div className="z-20 flex flex-1 items-center justify-start">
           <button
@@ -158,7 +156,7 @@ export default function Navbar() {
         </div>
 
         <div
-          className={`absolute left-0 top-full -z-10 w-full transform border-b border-gray-100 bg-white/95 px-4 pb-6 pt-4 shadow-lg backdrop-blur-lg transition-all duration-300 ease-in-out md:hidden ${
+          className={`absolute left-0 top-full -z-10 w-full transform border-b border-gray-100 bg-white/95 px-4 pb-6 pt-4 shadow-lg backdrop-blur-sm transition-all duration-300 ease-in-out md:hidden ${
             isMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-5 opacity-0 pointer-events-none'
           }`}
         >
@@ -203,20 +201,14 @@ export default function Navbar() {
               <circle cx="10.5" cy="18.5" r="1.5" />
               <circle cx="17.5" cy="18.5" r="1.5" />
             </svg>
-            <AnimatePresence>
-              {cartCount > 0 && (
-                <motion.span
+            {cartCount > 0 && (
+                <span
                   key={cartCount}
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 25 }}
-                  className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm"
+                  className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm animate-[badgePop_0.2s_ease-out]"
                 >
                   {cartCount > 99 ? '99+' : cartCount}
-                </motion.span>
+                </span>
               )}
-            </AnimatePresence>
           </Link>
         </div>
       </div>

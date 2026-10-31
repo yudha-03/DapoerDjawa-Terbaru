@@ -68,6 +68,7 @@ export class PaymentService {
           phone: order.customer_phone ? String(order.customer_phone) : undefined,
         },
       }),
+      signal: AbortSignal.timeout(15000),
     });
 
     const data = await response.json();
@@ -147,15 +148,18 @@ export class PaymentService {
       if (itemsError) {
         this.logger.error('Gagal mengambil order_items:', itemsError);
       } else if (items?.length) {
-        for (const item of items) {
-          if (item.variant_id && item.qty) {
-            const { error: rpcError } = await supabase.rpc('decrement_stock', {
-              variant_id: item.variant_id,
-              qty: Number(item.qty),
-            });
-            if (rpcError) this.logger.error(`Gagal mengurangi stok varian ${item.variant_id}: ${rpcError.message}`);
-          }
-        }
+        await Promise.all(
+          items
+            .filter((item) => item.variant_id && item.qty)
+            .map((item) =>
+              supabase.rpc('decrement_stock', {
+                variant_id: item.variant_id,
+                qty: Number(item.qty),
+              }).then(({ error: rpcError }) => {
+                if (rpcError) this.logger.error(`Gagal mengurangi stok varian ${item.variant_id}: ${rpcError.message}`);
+              }),
+            ),
+        );
       }
     }
 

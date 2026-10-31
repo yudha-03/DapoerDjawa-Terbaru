@@ -139,7 +139,6 @@ export default function ProductGrid({ products }: { products: Product[] }) {
         </div>
         {filteredProducts.length > 0 ? (
           <motion.div
-            key={sortOrder + searchQuery}
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-8"
             initial="hidden"
             animate="visible"
@@ -158,7 +157,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
               >
                 <Link href={p.link} className="group flex flex-col h-full bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-gray-200 hover:-translate-y-1">
                   <div className="relative aspect-square bg-gray-50 overflow-hidden">
-                    <Image src={p.img} alt={p.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover group-hover:scale-105 transition-transform duration-700" />
+                    <Image src={p.img} alt={p.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover md:group-hover:scale-105 transition-transform duration-300" />
                     <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
                   <div className="p-4 md:p-5 flex flex-col grow">

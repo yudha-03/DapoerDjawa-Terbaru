@@ -233,6 +233,7 @@ export class BiteshipService {
         Accept: 'application/json',
       },
       body: JSON.stringify(cleanPayload),
+      signal: AbortSignal.timeout(20000),
     });
 
     if (!biteshipResponse.ok) {
@@ -313,7 +314,7 @@ export class BiteshipService {
 
     const res = await fetch(
       `https://api.biteship.com/v1/trackings/${safeResi}/couriers/${safeCourier}`,
-      { method: 'GET', headers: { Authorization: biteshipApiKey } },
+      { method: 'GET', headers: { Authorization: biteshipApiKey }, signal: AbortSignal.timeout(15000) },
     );
 
     const data = await res.json();

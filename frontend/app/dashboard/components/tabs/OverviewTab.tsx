@@ -12,8 +12,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import type jsPDF from 'jspdf';
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
 import FpGrowthVisualization from './FpGrowthVisualization';
@@ -246,9 +245,11 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     }
   };
 
-  const handleExportPDF = (mode: TimeFrame) => {
+  const handleExportPDF = async (mode: TimeFrame) => {
     setShowExportMenu(false);
-    const doc = new jsPDF();
+    const { default: jsPDFLib } = await import('jspdf');
+    const { default: autoTable } = await import('jspdf-autotable');
+    const doc = new jsPDFLib();
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 14;

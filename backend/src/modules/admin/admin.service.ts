@@ -133,7 +133,11 @@ export class AdminService {
     const { data, error } = await this.supabaseService.adminClient
       .from('orders')
       .select(`
-        *,
+        id, invoice_number, user_id, status, subtotal, discount,
+        shipping_cost, grand_total, shipping_courier, shipping_address,
+        customer_name, customer_phone, shipping_city, shipping_postal_code,
+        payment_method, promo_code, tracking_number, biteship_order_id,
+        created_at, customer_note,
         order_items (
           id,
           qty,
@@ -214,12 +218,14 @@ export class AdminService {
           .select('variant_id, qty')
           .eq('order_id', orderId);
         if (items && items.length > 0) {
-          for (const item of items) {
-            await supabase.rpc('increment_stock', {
-              p_variant_id: item.variant_id,
-              p_qty: item.qty,
-            });
-          }
+          await Promise.all(
+            items.map((item) =>
+              supabase.rpc('increment_stock', {
+                p_variant_id: item.variant_id,
+                p_qty: item.qty,
+              }),
+            ),
+          );
           this.logger.log(`Stock restored for cancelled order ${orderId}`);
         }
       } catch (stockError) {

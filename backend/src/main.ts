@@ -1,3 +1,5 @@
+import * as compression from 'compression';
+
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -9,6 +11,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const cfg = app.get(ConfigService);
+  app.use(compression());
   app.use(helmet({
     hsts: {
       maxAge: 63072000, // 2 years

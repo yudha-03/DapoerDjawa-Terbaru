@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Copy, Check, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Check } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                             */
@@ -111,7 +111,6 @@ function ProgressBar({ running, duration, slideKey }: { running: boolean; durati
 
 export default function HeroCarousel({ banners, compact = false }: { banners: Banner[]; compact?: boolean }) {
   const [current, setCurrent] = useState(0);
-  const [autoplay, setAutoplay] = useState(true); // false setelah manual interaction
   const [hovered, setHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -129,7 +128,7 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
 
   // Mobile → no autoplay (standar universal e-commerce)
   // Reduced motion → no autoplay
-  const shouldAutoplay = autoplay && !hovered && !isMobile && !reducedMotion && banners.length > 1;
+  const shouldAutoplay = !hovered && !isMobile && !reducedMotion && banners.length > 1;
 
   /* ---- Timer management ---- */
   const clearTimer = useCallback(() => {
@@ -153,37 +152,21 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
     return clearTimer;
   }, [shouldAutoplay, current, advance, clearTimer]);
 
-  /* ---- Manual navigation: stop autorotation permanently (Baymard/W3C/Amazon) ---- */
-  const stopAutoplay = useCallback(() => {
-    setAutoplay(false);
-    clearTimer();
-  }, [clearTimer]);
-
+  /* ---- Manual navigation: reset timer, autoplay tetap jalan ---- */
   const goTo = useCallback((index: number) => {
-    stopAutoplay();
     setCurrent(index);
     progressKey.current += 1;
-  }, [stopAutoplay]);
+  }, []);
 
   const goNext = useCallback(() => {
-    stopAutoplay();
     setCurrent((p) => (p + 1) % banners.length);
     progressKey.current += 1;
-  }, [banners.length, stopAutoplay]);
+  }, [banners.length]);
 
   const goPrev = useCallback(() => {
-    stopAutoplay();
     setCurrent((p) => (p - 1 + banners.length) % banners.length);
     progressKey.current += 1;
-  }, [banners.length, stopAutoplay]);
-
-  /* ---- Play/Pause toggle ---- */
-  const toggleAutoplay = useCallback(() => {
-    setAutoplay((prev) => {
-      if (!prev) progressKey.current += 1;
-      return !prev;
-    });
-  }, []);
+  }, [banners.length]);
 
   /* ---- Touch/swipe handlers ---- */
   const onTouchStart = (e: React.TouchEvent) => {
@@ -206,9 +189,6 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
   const onMouseEnter = () => { if (canHover()) setHovered(true); };
   const onMouseLeave = () => setHovered(false);
 
-  /* ---- Keyboard focus → stop autoplay (W3C WAI-ARIA APG) ---- */
-  const onFocusIn = () => { if (autoplay) stopAutoplay(); };
-
   if (!banners?.length) return null;
 
   const transitionDuration = reducedMotion ? 0 : TRANSITION_MS;
@@ -219,7 +199,6 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
       role="region"
       aria-roledescription="carousel"
       aria-label="Banner promosi"
-      onFocus={onFocusIn}
     >
       <div
         className="group/carousel relative w-full overflow-hidden rounded-2xl bg-gray-100 shadow-lg"
@@ -370,24 +349,8 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
               <ChevronRight className="h-5 w-5 text-gray-700" />
             </button>
 
-            {/* Bottom bar: dots + play/pause */}
-            <div className="absolute bottom-2 z-20 flex w-full items-center justify-center gap-2 sm:bottom-3 md:bottom-4">
-              {/* Play/Pause button (W3C WAI-ARIA APG: must have visible rotation control) */}
-              {!isMobile && (
-                <button
-                  onClick={toggleAutoplay}
-                  aria-label={autoplay ? 'Hentikan rotasi slide' : 'Mulai rotasi slide'}
-                  className="flex h-6 w-6 items-center justify-center rounded-full bg-black/30 text-white/80 backdrop-blur-sm transition-all hover:bg-black/50 hover:text-white sm:h-7 sm:w-7"
-                >
-                  {autoplay ? (
-                    <Pause className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                  ) : (
-                    <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                  )}
-                </button>
-              )}
-
-              {/* Dot indicators */}
+            {/* Dot indicators */}
+            <div className="absolute bottom-2 z-20 flex w-full items-center justify-center gap-1.5 sm:bottom-3 sm:gap-2 md:bottom-4">
               {banners.map((_, idx) => (
                 <button
                   key={idx}

@@ -57,8 +57,8 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        {/* Aspect ratio container - gradual breakpoints */}
-        <div className="relative w-full aspect-[3/2] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[3/1] xl:aspect-[7/2]">
+        {/* Aspect ratio container - gradual breakpoints, gap minimal */}
+        <div className="relative w-full aspect-[2/1] sm:aspect-[5/2] md:aspect-[3/1] lg:aspect-[10/3] xl:aspect-[7/2]">
           {banners.map((c, index) => {
             const isActive = index === current;
             const img = (

@@ -133,7 +133,7 @@ export default function MainPageClient() {
 function MainPageLoading() {
   return (
     <div className="min-h-screen pt-24 bg-gray-50 animate-pulse flex flex-col items-center px-4 md:px-6 lg:px-8">
-      <div className="w-full max-w-[1600px] aspect-[3/2] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[3/1] xl:aspect-[7/2] bg-gray-200 rounded-2xl mb-10" />
+      <div className="w-full max-w-[1600px] aspect-[2/1] sm:aspect-[5/2] md:aspect-[3/1] lg:aspect-[10/3] xl:aspect-[7/2] bg-gray-200 rounded-2xl mb-10" />
       <div className="w-1/2 h-8 bg-gray-200 rounded" />
     </div>
   );

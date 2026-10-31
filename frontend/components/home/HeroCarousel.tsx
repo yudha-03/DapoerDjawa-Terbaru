@@ -112,7 +112,6 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
-  const progressKey = useRef(0); // force progress bar restart
 
   // Autoplay selalu aktif, pause saat hover (desktop only)
   const shouldAutoplay = !hovered && banners.length > 1;
@@ -127,7 +126,6 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
 
   const advance = useCallback(() => {
     setCurrent((p) => (p + 1) % banners.length);
-    progressKey.current += 1;
   }, [banners.length]);
 
   useEffect(() => {
@@ -142,17 +140,14 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
   /* ---- Manual navigation: reset timer, autoplay tetap jalan ---- */
   const goTo = useCallback((index: number) => {
     setCurrent(index);
-    progressKey.current += 1;
   }, []);
 
   const goNext = useCallback(() => {
     setCurrent((p) => (p + 1) % banners.length);
-    progressKey.current += 1;
   }, [banners.length]);
 
   const goPrev = useCallback(() => {
     setCurrent((p) => (p - 1 + banners.length) % banners.length);
-    progressKey.current += 1;
   }, [banners.length]);
 
   /* ---- Touch/swipe handlers ---- */
@@ -168,7 +163,6 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
     if (Math.abs(diff) > SWIPE_THRESHOLD) {
       // Swipe di mobile → pindah slide tapi tidak stop autoplay (karena mobile sudah no-autoplay)
       setCurrent((p) => diff > 0 ? (p + 1) % banners.length : (p - 1 + banners.length) % banners.length);
-      progressKey.current += 1;
     }
   };
 
@@ -314,7 +308,7 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
           <ProgressBar
             running={shouldAutoplay}
             duration={SLIDE_INTERVAL}
-            slideKey={progressKey.current}
+            slideKey={current}
           />
         )}
 

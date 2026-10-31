@@ -111,7 +111,7 @@ export default function SettingsTab() {
     cta_text: 'Belanja Sekarang',
     image_url: '',
     link_url: '',
-    sort_order: 0,
+    sort_order: 1,
     is_active: true,
   });
   const [promoForm, setPromoForm] = useState({
@@ -518,7 +518,7 @@ export default function SettingsTab() {
         cta_text: banner?.cta_text || 'Belanja Sekarang',
         image_url: banner?.image_url || '',
         link_url: banner?.link_url || '',
-        sort_order: banner?.sort_order ?? 0,
+        sort_order: banner?.sort_order ?? (banners.length > 0 ? Math.max(...banners.map(b => b.sort_order)) + 1 : 1),
         is_active: banner?.is_active ?? true,
       });
     } else if (type === 'promo') {

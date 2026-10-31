@@ -136,7 +136,7 @@ export default function ReviewSection({
                           {new Date(rev.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                         </p>
                       </div>
-                      <div className="flex text-[#FACC15]">
+                      <div className="flex text-[#FACC15]" role="img" aria-label={`${rev.rating} dari 5 bintang`}>
                         {[...Array(5)].map((_, i) => (
                           <Star key={i} className={`w-3 h-3 md:w-4 md:h-4 ${i < rev.rating ? 'fill-current' : 'text-gray-200'}`} />
                         ))}

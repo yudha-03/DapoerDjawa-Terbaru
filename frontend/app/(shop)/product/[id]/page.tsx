@@ -16,7 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: `${data.nama_produk} | ${STORE_NAME}`,
     description: data.deskripsi ? `${data.deskripsi.slice(0, 150)}...` : `Kue kering premium dari ${STORE_NAME}`,
-    openGraph: { images: [data.foto_2 || '/placeholder.png'] }
+    openGraph: { images: [data.foto_2 || '/placeholder.png'] },
+    alternates: { canonical: `https://www.dapoerdjawa.my.id/product/${id}` },
   };
 }
 

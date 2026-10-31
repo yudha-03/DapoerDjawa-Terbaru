@@ -12,9 +12,29 @@ interface BreadcrumbsProps {
   items: BreadcrumbItem[];
 }
 
+function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
+  const allItems = [{ label: 'Beranda', href: '/' }, ...items];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: allItems.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.label,
+      ...(item.href ? { item: `https://www.dapoerdjawa.my.id${item.href}` } : {}),
+    })),
+  };
+}
+
 export default function Breadcrumbs({ items }: BreadcrumbsProps) {
+  const jsonLd = buildBreadcrumbJsonLd(items);
+
   return (
     <nav aria-label="Breadcrumb" className="mb-4 md:mb-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <ol className="flex flex-wrap items-center gap-1.5 text-xs md:text-sm text-gray-500">
         <li>
           <Link href="/" className="flex items-center gap-1 font-medium transition hover:text-black">

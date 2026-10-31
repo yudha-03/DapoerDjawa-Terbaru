@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckCircle, ShoppingBag, ArrowRight } from 'lucide-react';
 
-import { supabaseServer } from '@/lib/supabase-server';
+import { createClient } from '@/lib/server';
 import { STORE_NAME } from '@/lib/store-defaults';
 import { Footer } from '@/components/layout/Navbar';
 
@@ -22,7 +22,8 @@ export default async function OrderSuccessPage({
   let invoiceNumber: string | null = null;
 
   if (orderId) {
-    const { data } = await supabaseServer
+    const supabase = await createClient();
+    const { data } = await supabase
       .from('orders')
       .select('invoice_number')
       .eq('id', orderId)

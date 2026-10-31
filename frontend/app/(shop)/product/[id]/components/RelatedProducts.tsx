@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -35,8 +36,7 @@ function ProductCard({ product, showConfidence }: { product: RelatedProduct | Fp
           </div>
         )}
         <div className="relative aspect-square overflow-hidden bg-gray-50">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+          <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
         </div>
         <div className="flex flex-col p-3 md:p-4">
           <h3 className="mb-1 text-xs md:text-sm font-bold text-gray-800 truncate">{product.name}</h3>

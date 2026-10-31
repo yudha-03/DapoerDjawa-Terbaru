@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, UseGuards } from '@nestjs/common';
 
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { AdminService } from './admin.service';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 
 @Controller('admin/orders')
 @UseGuards(AuthGuard)
@@ -16,7 +17,7 @@ export class AdminOrdersController {
   }
 
   @Patch(':id/status')
-  async updateStatus(@Param('id') orderId: string, @Body('status') status: string) {
-    return this.adminService.updateOrderStatus(orderId, status);
+  async updateStatus(@Param('id', ParseUUIDPipe) orderId: string, @Body() dto: UpdateOrderStatusDto) {
+    return this.adminService.updateOrderStatus(orderId, dto.status);
   }
 }

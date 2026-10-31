@@ -75,7 +75,7 @@ export default function ReviewSection({
                     <label className="block text-xs md:text-sm font-semibold text-gray-700 mb-2">Penilaian</label>
                     <div className="flex gap-2">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <button key={star} type="button" onClick={() => setNewRating(star)} className={`transition-colors ${star <= newRating ? 'text-[#FACC15]' : 'text-gray-200 hover:text-gray-300'}`}>
+                        <button key={star} type="button" onClick={() => setNewRating(star)} aria-label={`Beri penilaian ${star} bintang`} className={`transition-colors ${star <= newRating ? 'text-[#FACC15]' : 'text-gray-200 hover:text-gray-300'}`}>
                           <Star className="w-6 h-6 md:w-8 md:h-8 fill-current" />
                         </button>
                       ))}

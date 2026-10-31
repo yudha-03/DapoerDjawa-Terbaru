@@ -105,4 +105,5 @@ export interface OrderRow {
   total_width: number | null;
   total_height: number | null;
   shipping_area_id: string | null;
+  promo_code?: string | null;
 }

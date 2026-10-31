@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
 import { Footer } from '@/components/layout/Navbar';
 import { STORE_NAME } from '@/lib/store-defaults';
@@ -29,7 +30,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   ]);
 
   if (!produkRes.data) {
-    return <div className="min-h-screen flex items-center justify-center font-bold text-xl">Produk tidak ditemukan.</div>;
+    notFound();
   }
 
   const product = {
@@ -91,10 +92,16 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     'name': product.nama_produk,
     'image': product.foto_2,
     'description': product.deskripsi,
+    'brand': {
+      '@type': 'Brand',
+      'name': 'DapoerDjawa'
+    },
+    'sku': product.id,
     'offers': {
       '@type': 'AggregateOffer',
       'lowPrice': product.variants.length > 0 ? Math.min(...product.variants.map(v => v.price)) : 0,
-      'priceCurrency': 'IDR'
+      'priceCurrency': 'IDR',
+      'availability': product.variants.some(v => v.stok > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
     }
   };
 

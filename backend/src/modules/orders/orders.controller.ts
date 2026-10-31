@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Patch, Post, Query, Get, UseGuards } from '@nestjs/common';
+import { Body, Controller, Param, ParseUUIDPipe, Patch, Post, Query, Get, UseGuards } from '@nestjs/common';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
@@ -26,7 +26,7 @@ export class OrdersController {
 
   @Patch(':id/finalize')
   async finalizeOrder(
-    @Param('id') orderId: string,
+    @Param('id', ParseUUIDPipe) orderId: string,
     @Body() dto: FinalizeOrderDto,
     @CurrentUser() user: any,
   ) {
@@ -35,7 +35,7 @@ export class OrdersController {
 
   @Patch(':id/cancel')
   async cancelOrder(
-    @Param('id') orderId: string,
+    @Param('id', ParseUUIDPipe) orderId: string,
     @CurrentUser() user: any,
   ) {
     return this.ordersService.cancelOrderByCustomer(orderId, user.id);

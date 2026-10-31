@@ -65,11 +65,25 @@ export class OrdersService {
 
     const { data: cartItems, error: cartError } = await supabase
       .from('cart_items')
-      .select('id, qty, variant_id, produk_varian(price, ukuran, img, produk(nama_produk))')
+      .select('id, qty, variant_id, produk_varian(price, ukuran, img, stok, produk(nama_produk))')
       .eq('user_id', userId);
 
     if (cartError) throw new BadRequestException('Gagal memuat keranjang.');
     if (!cartItems?.length) throw new BadRequestException('Keranjang Anda kosong.');
+
+    // B-1: Validate stock before creating order
+    for (const item of cartItems) {
+      const variant = item.produk_varian as any;
+      if (!variant) throw new BadRequestException('Varian produk tidak ditemukan');
+      const productName = variant.produk?.nama_produk || 'Produk';
+      const availableStock = Number(variant.stok ?? 0);
+      const requestedQty = Number(item.qty || 1);
+      if (availableStock < requestedQty) {
+        throw new BadRequestException(
+          `Stok "${productName}" (${variant.ukuran || 'Reguler'}) tidak mencukupi. Tersedia: ${availableStock}, diminta: ${requestedQty}.`,
+        );
+      }
+    }
 
     let subtotal = 0;
     const itemsToInsert = cartItems.map((item) => {
@@ -117,6 +131,7 @@ export class OrdersService {
         discount: discountAmount,
         status: 'draft',
         invoice_number: invoiceNumber,
+        ...(promoCode ? { promo_code: promoCode.toUpperCase().trim() } : {}),
       })
       .select('id')
       .single();
@@ -133,6 +148,13 @@ export class OrdersService {
     if (itemsError) {
       this.logger.error('Failed to insert order items', itemsError);
       await supabase.from('orders').delete().eq('id', orderData.id);
+      // Rollback promo usage if claimed
+      if (promoCode) {
+        const { error: rollbackErr } = await supabase.rpc('decrement_promo_usage', {
+          p_promo_code: promoCode.toUpperCase().trim(),
+        });
+        if (rollbackErr) this.logger.warn('Failed to rollback promo usage:', rollbackErr.message);
+      }
       throw new BadRequestException('Gagal memproses item pesanan.');
     }
 
@@ -302,7 +324,7 @@ export class OrdersService {
 
     const { data: order, error } = await supabase
       .from('orders')
-      .select('id, status, user_id')
+      .select('id, status, user_id, promo_code, discount')
       .eq('id', orderId)
       .single();
 
@@ -320,6 +342,17 @@ export class OrdersService {
         .select('id, status')
         .single();
       if (cancelError) throw new BadRequestException('Gagal membatalkan pesanan');
+
+      // B-5: Restore promo usage count on cancel
+      if (order.promo_code && Number(order.discount) > 0) {
+        try {
+          await supabase.rpc('decrement_promo_usage', { p_promo_code: order.promo_code });
+          this.logger.log(`Promo usage restored for code ${order.promo_code} (order ${orderId})`);
+        } catch (promoErr) {
+          this.logger.error(`Failed to restore promo usage for ${order.promo_code}:`, promoErr);
+        }
+      }
+
       return { success: true, order: cancelled, message: 'Pesanan berhasil dibatalkan.' };
     }
 

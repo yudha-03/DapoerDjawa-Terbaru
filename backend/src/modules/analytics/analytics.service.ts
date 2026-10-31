@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { SupabaseService } from '../../config/supabase.config';
 
@@ -55,6 +55,7 @@ export class AnalyticsService {
       const supabase = this.supabaseService.adminClient;
       const trimmedName = productName.trim();
       const lowerName = trimmedName.toLowerCase();
+      const escapedName = trimmedName.replace(/[%_\\]/g, '\\$&');
 
       // Fetch 2-itemset rules (exact match on product_a)
       const { data: rules2, error: err2 } = await supabase
@@ -74,7 +75,7 @@ export class AnalyticsService {
         .from('fp_growth_rules')
         .select('product_a, product_b, product_c, support, confidence, lift')
         .not('product_c', 'is', null)
-        .ilike('product_a', `%${trimmedName}%`)
+        .ilike('product_a', `%${escapedName}%`)
         .order('confidence', { ascending: false })
         .limit(10);
 
@@ -246,7 +247,7 @@ export class AnalyticsService {
         .select('img, produk(nama_produk)');
 
       if (variantError) this.logger.error('Error ambil relasi produk_varian:', variantError.message);
-      if (error) return { success: false, error: 'Gagal mengambil data pesanan' };
+      if (error) throw new HttpException('Gagal mengambil data pesanan', HttpStatus.INTERNAL_SERVER_ERROR);
 
       const totalProducts = totalProductsCount || 0;
 
@@ -393,7 +394,7 @@ export class AnalyticsService {
       };
     } catch (err: unknown) {
       this.logger.error('Dashboard Exception:', err instanceof Error ? err.message : 'Internal Server Error');
-      return { success: false, error: 'Gagal memuat dashboard analitik' };
+      throw new HttpException('Gagal memuat dashboard analitik', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 
@@ -649,7 +650,7 @@ export class AnalyticsService {
       };
     } catch (error: unknown) {
       this.logger.error('FP-Growth Error:', error instanceof Error ? error.message : 'Terjadi kesalahan');
-      return { success: false, error: 'Gagal generate rule FP-Growth' };
+      throw new HttpException('Gagal generate rule FP-Growth', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 }

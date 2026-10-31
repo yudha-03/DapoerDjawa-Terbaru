@@ -1,11 +1,13 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { AdminService } from './admin.service';
+import { ChangeRoleDto } from './dto/change-role.dto';
 import { InviteAdminDto } from './dto/invite-admin.dto';
+import { UpdateNameDto } from './dto/update-name.dto';
 
 @Controller('admin/users')
 @UseGuards(AuthGuard)
@@ -34,12 +36,12 @@ export class AdminController {
   }
 
   @Patch(':id/name')
-  async updateName(@Param('id') userId: string, @Body('nama_user') namaUser: string) {
-    return this.adminService.updateAdminName(userId, namaUser);
+  async updateName(@Param('id', ParseUUIDPipe) userId: string, @Body() dto: UpdateNameDto) {
+    return this.adminService.updateAdminName(userId, dto.nama_user);
   }
 
   @Patch(':id/role')
-  async changeRole(@Param('id') userId: string, @Body('role') role: string, @CurrentUser() user: any) {
-    return this.adminService.changeUserRole(userId, role, user.id);
+  async changeRole(@Param('id', ParseUUIDPipe) userId: string, @Body() dto: ChangeRoleDto, @CurrentUser() user: any) {
+    return this.adminService.changeUserRole(userId, dto.role, user.id);
   }
 }

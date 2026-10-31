@@ -72,7 +72,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
             )}
           </div>
           <div className="flex items-center gap-2 relative" ref={sortRef}>
-            <Button variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-8 h-8 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)}>
+            <Button variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-8 h-8 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)} aria-label="Urutkan produk">
               <svg className="fill-current w-5 h-5 md:w-6 md:h-6 text-gray-600" viewBox="0 0 24 24"><path d="M7 11H17V13H7zM4 7H20V9H4zM10 15H14V17H10z" /></svg>
             </Button>
             {showSort && (
@@ -99,7 +99,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                 </div>
               </div>
             )}
-            <Button variant={showSearch ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-10 h-10 md:w-12 md:h-12 transition-transform active:scale-95" onClick={() => { setShowSearch(!showSearch); if (showSearch) setSearchQuery(''); }}>
+            <Button variant={showSearch ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-10 h-10 md:w-12 md:h-12 transition-transform active:scale-95" onClick={() => { setShowSearch(!showSearch); if (showSearch) setSearchQuery(''); }} aria-label="Cari produk">
               <svg className="fill-current w-5 h-5 md:w-6 md:h-6 text-gray-600" viewBox="0 0 24 24">
                 {showSearch ? <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /> : <path d="M10,18c1.846,0,3.543-0.635,4.897-1.688l4.396,4.396l1.414-1.414l-4.396-4.396C17.365,13.543,18,11.846,18,10 c0-4.411-3.589-8-8-8s-8,3.589-8,8S5.589,18,10,18z M10,4c3.309,0,6,2.691,6,6s-2.691,6-6,6s-6-2.691-6-6S6.691,4,10,4z" />}
               </svg>

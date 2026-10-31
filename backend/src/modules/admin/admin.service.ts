@@ -172,7 +172,7 @@ export class AdminService {
     // Ambil order saat ini untuk validasi transisi
     const { data: currentOrder, error: fetchError } = await supabase
       .from('orders')
-      .select('id, status')
+      .select('id, status, promo_code, discount')
       .eq('id', orderId)
       .single();
     if (fetchError || !currentOrder) {
@@ -224,6 +224,16 @@ export class AdminService {
         }
       } catch (stockError) {
         this.logger.error('Failed to restore stock:', stockError);
+      }
+    }
+
+    // B-6: Restore promo usage on cancel/refund
+    if (['cancelled', 'refunded'].includes(status) && currentOrder.promo_code && Number(currentOrder.discount) > 0) {
+      try {
+        await supabase.rpc('decrement_promo_usage', { p_promo_code: currentOrder.promo_code });
+        this.logger.log(`Promo usage restored for code ${currentOrder.promo_code} (order ${orderId})`);
+      } catch (promoError) {
+        this.logger.error('Failed to restore promo usage:', promoError);
       }
     }
 

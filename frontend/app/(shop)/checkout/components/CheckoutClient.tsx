@@ -13,6 +13,7 @@ import { toast } from '@/components/ui/toast';
 import { Footer } from '@/components/layout/Navbar';
 import FormField from './FormField';
 import Link from 'next/link';
+import Image from 'next/image';
 import Script from 'next/script';
 
 declare global {
@@ -274,8 +275,8 @@ export default function CheckoutClient() {
     onSuccess: (snapToken: string) => {
       if (window.snap) {
         window.snap.pay(snapToken, {
-          onSuccess: async () => { toast.add({ type: 'success', title: 'Pembayaran Berhasil!' }); await queryClient.invalidateQueries({ queryKey: ['orderHistory'] }); router.push('/orders'); },
-          onPending: async () => { toast.add({ type: 'success', title: 'Menunggu Pembayaran' }); await queryClient.invalidateQueries({ queryKey: ['orderHistory'] }); router.push('/orders'); },
+          onSuccess: async () => { toast.add({ type: 'success', title: 'Pembayaran Berhasil!' }); await queryClient.invalidateQueries({ queryKey: ['orderHistory'] }); router.push(`/order-success?order_id=${orderId}`); },
+          onPending: async () => { toast.add({ type: 'success', title: 'Menunggu Pembayaran' }); await queryClient.invalidateQueries({ queryKey: ['orderHistory'] }); router.push(`/order-success?order_id=${orderId}`); },
           onError: () => toast.add({ type: 'error', title: 'Pembayaran Gagal' }),
           onClose: () => toast.add({ type: 'error', title: 'Pembayaran Dibatalkan' }),
         });
@@ -397,8 +398,7 @@ export default function CheckoutClient() {
                   >
                     <div className="flex justify-between items-center mb-3 w-full">
                       <div className="relative w-16 h-10 bg-white border border-gray-200 rounded shrink-0 flex justify-center items-center overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={courier.img} alt={courier.name} width={64} height={40} className="w-full h-full object-contain p-1.5" onError={(e) => { (e.target as HTMLImageElement).src = '/icons/courier-default.svg'; }} />
+                        <Image src={courier.img} alt={courier.name} width={64} height={40} className="w-full h-full object-contain p-1.5" onError={(e) => { (e.target as HTMLImageElement).src = '/icons/courier-default.svg'; }} />
                       </div>
                       <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selectedCourierId === courier.id ? 'border-black' : 'border-gray-300'}`}>
                         {selectedCourierId === courier.id && <div className="w-2.5 h-2.5 bg-black rounded-full" />}

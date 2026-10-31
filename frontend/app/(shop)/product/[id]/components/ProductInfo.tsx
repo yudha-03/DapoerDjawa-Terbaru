@@ -168,11 +168,11 @@ export default function ProductInfo({
         <div className="mb-8 md:mb-10 flex flex-row items-center gap-4 md:gap-6">
           <span className="text-sm md:text-base font-bold text-gray-900">Jumlah:</span>
           <div className="flex h-12 w-36 md:h-12 md:w-36 items-center rounded-xl border-2 border-gray-200 bg-white shadow-sm overflow-hidden">
-            <button onClick={() => setQty(Math.max(0, qty - 1))} className="flex h-full w-12 md:w-12 items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors active:bg-gray-200">
+            <button onClick={() => setQty(Math.max(0, qty - 1))} aria-label="Kurangi jumlah" className="flex h-full w-12 md:w-12 items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors active:bg-gray-200">
               <Minus className="h-4 w-4" />
             </button>
             <div className="flex h-full flex-1 items-center justify-center border-x-2 border-gray-200 text-base md:text-lg font-bold text-[#111111] bg-gray-50">{qty}</div>
-            <button onClick={() => setQty(qty + 1)} className="flex h-full w-12 md:w-12 items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors active:bg-gray-200">
+            <button onClick={() => setQty(qty + 1)} aria-label="Tambah jumlah" className="flex h-full w-12 md:w-12 items-center justify-center text-gray-500 hover:bg-gray-100 transition-colors active:bg-gray-200">
               <Plus className="h-4 w-4" />
             </button>
           </div>

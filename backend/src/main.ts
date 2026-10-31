@@ -9,7 +9,13 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const cfg = app.get(ConfigService);
-  app.use(helmet());
+  app.use(helmet({
+    hsts: {
+      maxAge: 63072000, // 2 years
+      includeSubDomains: true,
+      preload: true,
+    },
+  }));
   const allowedOrigins = cfg.get<string>('FRONTEND_URL', 'http://localhost:3000')
     .split(',')
     .map(url => url.trim());

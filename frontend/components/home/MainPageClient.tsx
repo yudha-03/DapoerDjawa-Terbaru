@@ -65,7 +65,7 @@ export default function MainPageClient() {
           <button onClick={() => refetch()} className="mt-4 px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition">
             Coba Lagi
           </button>
-          {error instanceof Error && <p className="mt-4 text-xs text-gray-400">{error.message}</p>}
+          {error instanceof Error && <p className="mt-4 text-xs text-gray-400">Gagal memuat data. Silakan coba lagi.</p>}
         </div>
       </main>
     );

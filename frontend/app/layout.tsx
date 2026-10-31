@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NODE_ENV === 'production' ? STORE_DOMAIN : 'http://localhost:3000'
   ),
-  title: STORE_NAME,
+  title: { default: STORE_NAME, template: '%s | ' + STORE_NAME },
   description: STORE_DESCRIPTION,
   keywords: [STORE_NAME, 'toko kue', 'kue kering', 'cookies'],
   robots: { index: true, follow: true },

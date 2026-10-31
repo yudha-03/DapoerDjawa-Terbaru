@@ -74,9 +74,9 @@ export default function CartClient() {
   const { data: bannersData = [], isLoading: isBannerLoading } = useQuery<Banner[]>({
     queryKey: ['hero-banners'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('hero_banners').select('id, image_url, title, link_url, is_active, sort_order, created_at').eq('is_active', true).order('sort_order', { ascending: true });
+      const { data, error } = await supabase.from('hero_banners').select('id, image_url, title, subtitle, promo_code, cta_text, link_url, is_active, sort_order').eq('is_active', true).order('sort_order', { ascending: true });
       if (error) return toast.add({ type: 'error', title: 'Gagal Memuat Banner', description: 'Banner promosi gagal dimuat.' }), [];
-      return data.map((item) => ({ id: item.id, img: item.image_url, alt: item.title || 'Promo', link: item.link_url || '#' }));
+      return data.map((item) => ({ id: item.id, img: item.image_url, alt: item.title || 'Promo', link: item.link_url || '#', title: item.title || null, subtitle: item.subtitle || null, promoCode: item.promo_code || null, ctaText: item.cta_text || null }));
     },
     staleTime: 300000,
   });

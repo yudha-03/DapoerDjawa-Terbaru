@@ -58,7 +58,7 @@ function PromoCodeBadge({ code }: { code: string }) {
   );
 }
 
-export default function HeroCarousel({ banners }: { banners: Banner[] }) {
+export default function HeroCarousel({ banners, compact = false }: { banners: Banner[]; compact?: boolean }) {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStart = useRef(0);
@@ -117,7 +117,7 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
   const hasOverlay = (b: Banner) => b.title || b.subtitle || b.promoCode;
 
   return (
-    <div className="carousel relative mx-auto w-full max-w-[1600px] px-4 md:px-6 lg:px-8">
+    <div className={`carousel relative mx-auto w-full ${compact ? '' : 'max-w-[1600px] px-4 md:px-6 lg:px-8'}`}>
       <div
         className="carousel-inner relative w-full overflow-hidden rounded-2xl bg-gray-100 shadow-lg"
         onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches) setPaused(true); }}

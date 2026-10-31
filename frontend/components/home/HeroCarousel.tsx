@@ -142,12 +142,15 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
 
   useEffect(() => {
     clearTimer();
+    console.log('[Carousel] shouldAutoplay:', shouldAutoplay, 'hovered:', hovered, 'reducedMotion:', reducedMotion, 'banners:', banners.length, 'current:', current);
     if (!shouldAutoplay) return;
+    console.log('[Carousel] scheduling advance in', SLIDE_INTERVAL, 'ms');
     timerRef.current = setTimeout(() => {
+      console.log('[Carousel] advancing!');
       advance();
     }, SLIDE_INTERVAL);
     return clearTimer;
-  }, [shouldAutoplay, current, advance, clearTimer]);
+  }, [shouldAutoplay, current, advance, clearTimer, hovered, reducedMotion, banners.length]);
 
   /* ---- Manual navigation: reset timer, autoplay tetap jalan ---- */
   const goTo = useCallback((index: number) => {

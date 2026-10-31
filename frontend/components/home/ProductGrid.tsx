@@ -31,6 +31,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
 
   // Close sort dropdown on outside click
   const sortRef = useRef<HTMLDivElement>(null);
+  const sortBtnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!showSort) return;
     const handler = (e: MouseEvent) => {
@@ -72,19 +73,43 @@ export default function ProductGrid({ products }: { products: Product[] }) {
             )}
           </div>
           <div className="flex items-center gap-2 relative" ref={sortRef}>
-            <Button variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-8 h-8 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)} aria-label="Urutkan produk">
+            <Button ref={sortBtnRef} variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-8 h-8 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)} aria-label="Urutkan produk" aria-expanded={showSort} aria-haspopup="listbox">
               <svg className="fill-current w-5 h-5 md:w-6 md:h-6 text-gray-600" viewBox="0 0 24 24"><path d="M7 11H17V13H7zM4 7H20V9H4zM10 15H14V17H10z" /></svg>
             </Button>
             {showSort && (
-              <div className="absolute top-12 right-0 w-56 bg-white border border-gray-100 rounded-xl shadow-2xl z-20 overflow-hidden origin-top-right animate-in fade-in zoom-in-95 duration-200">
+              <div
+                className="absolute top-12 right-0 w-56 bg-white border border-gray-100 rounded-xl shadow-2xl z-20 overflow-hidden origin-top-right animate-in fade-in zoom-in-95 duration-200"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setShowSort(false);
+                    sortBtnRef.current?.focus();
+                  }
+                  if (e.key === 'Tab') {
+                    const focusable = e.currentTarget.querySelectorAll('button');
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                      e.preventDefault();
+                      setShowSort(false);
+                      sortBtnRef.current?.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                      e.preventDefault();
+                      setShowSort(false);
+                      sortBtnRef.current?.focus();
+                    }
+                  }
+                }}
+              >
                 <div className="bg-gray-50 px-3 py-2 border-b border-gray-100">
-                  <p className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">Urutkan</p>
+                  <p className="text-[10px] font-extrabold text-gray-600 uppercase tracking-widest">Urutkan</p>
                 </div>
-                <div className="p-1.5 flex flex-col gap-1">
+                <div className="p-1.5 flex flex-col gap-1" role="listbox" aria-label="Opsi pengurutan">
                   {SORT_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
-                      onClick={() => { setSortOrder(opt.id); setShowSort(false); }}
+                      role="option"
+                      aria-selected={sortOrder === opt.id}
+                      onClick={() => { setSortOrder(opt.id); setShowSort(false); sortBtnRef.current?.focus(); }}
                       className={`w-full text-left px-3 py-2 text-sm rounded-lg flex items-center gap-2 transition-all ${sortOrder === opt.id ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-100'}`}
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={opt.iconPath} /></svg>
@@ -92,7 +117,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                     </button>
                   ))}
                   {sortOrder !== 'default' && (
-                    <button onClick={() => setSortOrder('default')} className="w-full text-left px-3 py-2 text-sm rounded-lg text-red-500 hover:bg-red-50 flex items-center gap-2 mt-1">
+                    <button role="option" aria-selected={false} onClick={() => { setSortOrder('default'); setShowSort(false); sortBtnRef.current?.focus(); }} className="w-full text-left px-3 py-2 text-sm rounded-lg text-red-500 hover:bg-red-50 flex items-center gap-2 mt-1">
                       Hapus Filter
                     </button>
                   )}

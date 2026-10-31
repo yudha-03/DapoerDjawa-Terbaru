@@ -303,7 +303,7 @@ export default function CheckoutClient() {
 
       <div className="mb-6 lg:mb-10 text-center md:text-left">
         <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Pembayaran</h1>
-        <p className="text-gray-500 mt-1 text-sm md:text-base font-medium">Lengkapi alamat pengiriman dan selesaikan pembayaranmu.</p>
+        <p className="text-gray-600 mt-1 text-sm md:text-base font-medium">Lengkapi alamat pengiriman dan selesaikan pembayaranmu.</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6 md:gap-10">
@@ -386,9 +386,9 @@ export default function CheckoutClient() {
               <h2 className="text-lg md:text-xl font-semibold">Pilih Jasa Kurir</h2>
             </div>
             {!watchDestId ? (
-              <div className="bg-gray-50 border border-gray-200 border-dashed rounded-xl p-6 md:p-8 text-center text-gray-500 text-sm font-medium">Silakan cari dan pilih kecamatan tujuan terlebih dahulu.</div>
+              <div className="bg-gray-50 border border-gray-200 border-dashed rounded-xl p-6 md:p-8 text-center text-gray-600 text-sm font-medium">Silakan cari dan pilih kecamatan tujuan terlebih dahulu.</div>
             ) : isLoadingOngkir ? (
-              <div className="flex flex-col items-center justify-center gap-3 py-8 md:py-10 bg-gray-50/50 rounded-xl border border-gray-100"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /> <span className="text-sm text-gray-500 font-medium">Menghitung ongkos...</span></div>
+              <div className="flex flex-col items-center justify-center gap-3 py-8 md:py-10 bg-gray-50/50 rounded-xl border border-gray-100"><Loader2 className="w-8 h-8 animate-spin text-gray-400" /> <span className="text-sm text-gray-600 font-medium">Menghitung ongkos...</span></div>
             ) : dynamicCouriers?.length ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4 max-h-96 overflow-y-auto pr-1 pb-1">
                 {dynamicCouriers.map((courier: ShippingCourier) => (
@@ -405,7 +405,7 @@ export default function CheckoutClient() {
                       </div>
                     </div>
                     <p className="font-bold text-gray-900 pr-2 leading-tight">{courier.name}</p>
-                    <p className="text-sm text-gray-500 mb-3 flex-1 mt-1">{courier.estimasi}</p>
+                    <p className="text-sm text-gray-600 mb-3 flex-1 mt-1">{courier.estimasi}</p>
                     <p className="text-lg font-extrabold text-gray-900 mt-auto">Rp{courier.price.toLocaleString('id-ID')}</p>
                   </button>
                 ))}
@@ -449,7 +449,7 @@ export default function CheckoutClient() {
                 </div>
               </div>
             )}
-            <p className="text-xs text-gray-500 text-center mb-4 leading-relaxed px-1 md:px-2">
+            <p className="text-xs text-gray-600 text-center mb-4 leading-relaxed px-1 md:px-2">
               Dengan melakukan pembayaran, Anda menyetujui <Link href="/terms-conditions" className="text-gray-800 font-semibold hover:underline">Syarat &amp; Ketentuan</Link>.
             </p>
             <button type="submit" form="checkout-form" disabled={!isValid || !selectedCourierId || paymentMutation.isPending} className="w-full flex items-center justify-center gap-2.5 bg-black text-white font-bold py-3.5 rounded-xl hover:bg-gray-800 transition shadow-md disabled:bg-gray-300 disabled:cursor-not-allowed">

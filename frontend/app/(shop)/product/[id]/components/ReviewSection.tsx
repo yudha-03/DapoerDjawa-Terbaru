@@ -103,7 +103,7 @@ export default function ReviewSection({
           ) : (
             <div className="text-center py-8 md:py-10 px-4 border-2 border-dashed border-gray-200 rounded-2xl bg-white mt-2 md:mt-4">
               <User className="w-8 h-8 md:w-10 md:h-10 text-gray-300 mx-auto mb-3 md:mb-4" />
-              <p className="text-gray-500 text-xs md:text-sm mb-5 md:mb-6 font-medium">Anda harus masuk untuk menulis ulasan produk.</p>
+              <p className="text-gray-600 text-xs md:text-sm mb-5 md:mb-6 font-medium">Anda harus masuk untuk menulis ulasan produk.</p>
               <Link href="/login">
                 <Button className="w-full bg-[#111111] font-bold text-white h-10 md:h-12 rounded-xl text-xs md:text-sm">Masuk Sekarang</Button>
               </Link>

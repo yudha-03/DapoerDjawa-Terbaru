@@ -6,6 +6,8 @@ import { STORE_NAME } from '@/lib/store-defaults';
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import DetailClient from './components/DetailClient';
 
+export const revalidate = 300; // Revalidate every 5 minutes
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   if (!id) return { title: `URL Tidak Valid | ${STORE_NAME}` };
@@ -50,7 +52,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
     const recRes = await fetch(
       `${apiUrl}/analytics/recommendations?product=${encodeURIComponent(product.nama_produk)}`,
-      { cache: 'no-store' }
+      { next: { revalidate: 300 } }
     );
     const recData = await recRes.json();
 

@@ -48,7 +48,7 @@ export default async function OrderSuccessPage({
           </h1>
 
           {invoiceNumber && (
-            <p className="text-sm text-gray-500 font-medium mb-4">
+            <p className="text-sm text-gray-600 font-medium mb-4">
               No. Invoice:{' '}
               <span className="font-mono font-bold text-gray-800">
                 {invoiceNumber}
@@ -56,7 +56,7 @@ export default async function OrderSuccessPage({
             </p>
           )}
 
-          <p className="text-gray-500 text-sm md:text-base leading-relaxed mb-8 max-w-sm mx-auto">
+          <p className="text-gray-600 text-sm md:text-base leading-relaxed mb-8 max-w-sm mx-auto">
             Terima kasih telah berbelanja di {STORE_NAME}. Pesanan Anda sedang
             diproses.
           </p>

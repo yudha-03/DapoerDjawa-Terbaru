@@ -41,7 +41,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
       <div className="flex flex-col items-center justify-center bg-white border border-gray-100 rounded-3xl shadow-sm py-12 md:py-16 px-4 text-center">
         <div className="w-20 h-20 md:w-24 md:h-24 bg-gray-50 rounded-full flex items-center justify-center mb-4 animate-[float_3s_ease-in-out_infinite]"><ShoppingBag className="w-8 h-8 md:w-10 md:h-10 text-gray-300" /></div>
         <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Keranjang Belanja Kosong</h3>
-        <p className="text-sm md:text-base text-gray-500 mb-6">Yuk, mulai pilih kue favoritmu sekarang!</p>
+        <p className="text-sm md:text-base text-gray-600 mb-6">Yuk, mulai pilih kue favoritmu sekarang!</p>
         <Link href="/#shop" className="bg-black text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-800 transition">Mulai Belanja</Link>
       </div>
     );
@@ -81,7 +81,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-gray-900 text-base md:text-lg mb-1 truncate">{item.name}</h3>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-gray-500 font-medium text-sm md:text-base">Rp{item.price.toLocaleString('id-ID')}</p>
+                  <p className="text-gray-600 font-medium text-sm md:text-base">Rp{item.price.toLocaleString('id-ID')}</p>
                   {item.ukuran && <span className="text-xs bg-gray-100 text-gray-600 px-2.5 py-0.5 rounded-full font-semibold">{item.ukuran}</span>}
                 </div>
               </div>

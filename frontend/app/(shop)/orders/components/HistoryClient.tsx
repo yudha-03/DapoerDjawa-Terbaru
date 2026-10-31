@@ -92,7 +92,7 @@ export default function HistoryClient() {
         </Link>
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Riwayat Belanja</h1>
-          <p className="text-sm md:text-base text-gray-500 mt-1 font-medium">Lacak pesanan dan lihat riwayat transaksimu di sini.</p>
+          <p className="text-sm md:text-base text-gray-600 mt-1 font-medium">Lacak pesanan dan lihat riwayat transaksimu di sini.</p>
         </div>
       </div>
 
@@ -157,7 +157,7 @@ export default function HistoryClient() {
               <Package className="w-8 h-8 md:w-10 md:h-10 text-gray-300" />
             </div>
             <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Belum Ada Pesanan</h3>
-            <p className="text-sm md:text-base text-gray-500 mb-6 px-4">Kamu belum pernah melakukan transaksi. Yuk, mulai belanja!</p>
+            <p className="text-sm md:text-base text-gray-600 mb-6 px-4">Kamu belum pernah melakukan transaksi. Yuk, mulai belanja!</p>
             <Link href="/#shop" className="bg-black text-white px-6 py-3 rounded-xl text-sm md:text-base font-semibold hover:bg-gray-800 transition shadow-md">Belanja Sekarang</Link>
           </div>
         ) : filteredOrders.length === 0 ? (
@@ -165,7 +165,7 @@ export default function HistoryClient() {
             <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
               <Package className="w-8 h-8 md:w-10 md:h-10 text-gray-300" />
             </div>
-            <p className="text-sm md:text-base text-gray-500 font-medium">{EMPTY_MESSAGES[activeTab] || 'Tidak ada pesanan'}</p>
+            <p className="text-sm md:text-base text-gray-600 font-medium">{EMPTY_MESSAGES[activeTab] || 'Tidak ada pesanan'}</p>
           </div>
         ) : (
           <OrderList orders={filteredOrders} onOpenDetail={setSelectedOrder} />

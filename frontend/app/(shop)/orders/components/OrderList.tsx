@@ -60,7 +60,7 @@ export default function OrderList({ orders, onOpenDetail }: OrderListProps) {
             <div className="flex-1">
               <div className="flex justify-between items-start md:items-center mb-3">
                 <div>
-                  <p className="text-[10px] md:text-xs text-gray-500 font-bold uppercase tracking-wider mb-0.5 md:mb-1">No. Invoice</p>
+                  <p className="text-[10px] md:text-xs text-gray-600 font-bold uppercase tracking-wider mb-0.5 md:mb-1">No. Invoice</p>
                   <p className="font-bold text-gray-900 text-sm md:text-base">{order.invoice_number || `INV-${order.id.substring(0, 6).toUpperCase()}`}</p>
                 </div>
                 <span className={`text-[10px] sm:text-xs px-2.5 md:px-3 py-1 md:py-1.5 rounded-full font-extrabold uppercase tracking-widest text-center whitespace-nowrap ml-2 border ${getStatusBadgeStyle(order.status)}`}>{getStatusLabel(order.status) || 'SELESAI'}</span>
@@ -73,12 +73,12 @@ export default function OrderList({ orders, onOpenDetail }: OrderListProps) {
                     </div>
                   ))}
                 </div>
-                <div className="text-xs md:text-sm text-gray-500 font-medium">{order.order_items?.length || 0} Produk</div>
+                <div className="text-xs md:text-sm text-gray-600 font-medium">{order.order_items?.length || 0} Produk</div>
               </div>
             </div>
             <div className="flex flex-row md:flex-col items-center md:items-end justify-between border-t md:border-t-0 md:border-l border-gray-100 pt-3 md:pt-0 md:pl-6 gap-3">
               <div className="text-left md:text-right">
-                <p className="text-gray-500 font-medium text-[10px] md:text-xs mb-0.5 md:mb-1">Total Belanja</p>
+                <p className="text-gray-600 font-medium text-[10px] md:text-xs mb-0.5 md:mb-1">Total Belanja</p>
                 <p className="font-extrabold text-base md:text-lg text-gray-900">Rp{(order.grand_total || 0).toLocaleString('id-ID')}</p>
               </div>
               <div className="flex items-center gap-2">

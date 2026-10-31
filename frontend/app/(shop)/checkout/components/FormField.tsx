@@ -33,7 +33,7 @@ export default function FormField<T extends FieldValues>({
       ? error.message
       : undefined;
 
-  const baseClass = `w-full px-4 py-2.5 border rounded-lg focus:ring-1 focus:ring-black transition-all ${
+  const baseClass = `w-full px-4 py-2.5 border rounded-lg focus:ring-1 focus:ring-black transition-colors ${
     errorMsg ? 'border-red-500' : 'border-gray-300'
   }`;
 

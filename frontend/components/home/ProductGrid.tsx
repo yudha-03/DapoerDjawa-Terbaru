@@ -115,7 +115,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                       role="option"
                       aria-selected={sortOrder === opt.id}
                       onClick={() => { setSortOrder(opt.id); setShowSort(false); sortBtnRef.current?.focus(); }}
-                      className={`w-full text-left px-3 py-2 text-sm rounded-lg flex items-center gap-2 transition-all ${sortOrder === opt.id ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                      className={`w-full text-left px-3 py-2 text-sm rounded-lg flex items-center gap-2 transition-colors ${sortOrder === opt.id ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-100'}`}
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={opt.iconPath} /></svg>
                       {opt.label}
@@ -157,7 +157,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
               >
                 <Link href={p.link} className="group flex flex-col h-full bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden border border-gray-100 hover:border-gray-200 md:hover:-translate-y-1 md:transition-all md:duration-300">
                   <div className="relative aspect-square bg-gray-50 overflow-hidden">
-                    <Image src={p.img} alt={p.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover md:group-hover:scale-[1.08] transition-transform duration-700 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] will-change-transform" />
+                    <Image src={p.img} alt={p.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover md:group-hover:scale-[1.08] transition-transform duration-700 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] md:group-hover:will-change-transform" />
                     <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
                   <div className="p-4 md:p-5 flex flex-col grow">

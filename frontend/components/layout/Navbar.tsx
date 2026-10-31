@@ -133,7 +133,7 @@ export default function Navbar() {
   });
 
   return (
-    <nav id="header" className={`fixed top-0 z-50 w-full bg-white/95 backdrop-blur-sm transition-all duration-300 ${scrolled ? 'py-2 shadow-md' : 'py-3 md:py-5 shadow-sm'}`}>
+    <nav id="header" className={`fixed top-0 z-50 w-full bg-white/95 backdrop-blur-sm transition-[padding,box-shadow] duration-300 ${scrolled ? 'py-2 shadow-md' : 'py-3 md:py-5 shadow-sm'}`}>
       <div className="container relative mx-auto flex w-full flex-wrap items-center justify-between px-4 md:px-6">
         <div className="z-20 flex flex-1 items-center justify-start">
           <button
@@ -156,7 +156,7 @@ export default function Navbar() {
         </div>
 
         <div
-          className={`absolute left-0 top-full -z-10 w-full transform border-b border-gray-100 bg-white/95 px-4 pb-6 pt-4 shadow-lg backdrop-blur-sm transition-all duration-300 ease-in-out md:hidden ${
+          className={`absolute left-0 top-full -z-10 w-full transform border-b border-gray-100 bg-white/95 px-4 pb-6 pt-4 shadow-lg backdrop-blur-sm transition-[transform,opacity] duration-300 ease-in-out md:hidden ${
             isMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-5 opacity-0 pointer-events-none'
           }`}
         >
@@ -176,26 +176,26 @@ export default function Navbar() {
 
         <div className="absolute left-1/2 top-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
           <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95">
-            <Image src="/logo.png" alt="Logo DapoerDjawa" width={40} height={40} priority className={`w-auto drop-shadow-sm transition-all duration-300 ${scrolled ? 'h-7 md:h-9' : 'h-9 md:h-11'}`} />
+            <Image src="/logo.png" alt="Logo DapoerDjawa" width={40} height={40} priority className={`w-auto drop-shadow-sm transition-[height] duration-300 ${scrolled ? 'h-7 md:h-9' : 'h-9 md:h-11'}`} />
             <span className="hidden whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-900 sm:block md:text-2xl">DapoerDjawa</span>
           </Link>
         </div>
 
         <div className="z-20 flex flex-1 items-center justify-end gap-1 md:gap-3">
           {auth.canAccessDashboard && (
-            <Link href="/dashboard" className="rounded-full p-2.5 text-gray-600 transition-all hover:bg-gray-100 hover:text-black active:scale-95" title="Dashboard Analytics" aria-label="Dashboard Analytics">
+            <Link href="/dashboard" className="rounded-full p-2.5 text-gray-600 transition-[background-color,color,transform] hover:bg-gray-100 hover:text-black active:scale-95" title="Dashboard Analytics" aria-label="Dashboard Analytics">
               <svg className="fill-current" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
               </svg>
             </Link>
           )}
-          <Link href={auth.isLoggedIn ? '/profile' : '/login'} className="rounded-full p-2.5 text-gray-600 transition-all hover:bg-gray-100 hover:text-black active:scale-95" title={auth.isLoggedIn ? 'Profil Akun' : 'Masuk / Daftar'} aria-label={auth.isLoggedIn ? 'Profil Akun' : 'Masuk atau Daftar'}>
+          <Link href={auth.isLoggedIn ? '/profile' : '/login'} className="rounded-full p-2.5 text-gray-600 transition-[background-color,color,transform] hover:bg-gray-100 hover:text-black active:scale-95" title={auth.isLoggedIn ? 'Profil Akun' : 'Masuk / Daftar'} aria-label={auth.isLoggedIn ? 'Profil Akun' : 'Masuk atau Daftar'}>
             <svg className="fill-current" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="7" r="3" fill="none" />
               <path d="M12 2C9.243 2 7 4.243 7 7s2.243 5 5 5 5-2.243 5-5S14.757 2 12 2zM12 10c-1.654 0-3-1.346-3-3s1.346-3 3-3 3 1.346 3 3S13.654 10 12 10zM21 21v-1c0-3.859-3.141-7-7-7h-4c-3.86 0-7 3.141-7 7v1h2v-1c0-2.757 2.243-5 5-5h4c2.757 0 5 2.243 5 5v1H21z" />
             </svg>
           </Link>
-          <Link href="/cart" className="relative rounded-full p-2.5 text-gray-600 transition-all hover:bg-gray-100 hover:text-black active:scale-95" title="Keranjang Belanja" aria-label="Keranjang Belanja">
+          <Link href="/cart" className="relative rounded-full p-2.5 text-gray-600 transition-[background-color,color,transform] hover:bg-gray-100 hover:text-black active:scale-95" title="Keranjang Belanja" aria-label="Keranjang Belanja">
             <svg className="fill-current" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21,7H7.462L5.91,3.586C5.748,3.229,5.392,3,5,3H2v2h2.356L9.09,15.414C9.252,15.771,9.608,16,10,16h8c.4,0 .762-.238 .919-.606l3-7c.133-.309 .101-.663-.084-.944C21.649,7.169,21.336,7,21,7zM17.341,14h-6.697L8.371,9h11.112L17.341,14z" />
               <circle cx="10.5" cy="18.5" r="1.5" />

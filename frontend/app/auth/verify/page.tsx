@@ -204,7 +204,7 @@ function VerifyContent() {
             onKeyDown={(e) => handleOtpKeyDown(i, e)}
             disabled={isVerifying}
             aria-label={`Kode OTP digit ${i + 1}`}
-            className="h-12 w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-all focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
+            className="h-12 w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-colors focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
           />
         ))}
       </div>

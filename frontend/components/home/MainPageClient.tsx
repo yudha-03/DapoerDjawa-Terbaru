@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 
 import { Footer } from '../layout/Navbar';
 import HeroCarousel, { Banner } from './HeroCarousel';
@@ -12,6 +12,23 @@ interface MainPageClientProps {
 }
 
 export default function MainPageClient({ banners, products }: MainPageClientProps) {
+  const aboutRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = aboutRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add('about-visible');
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '-80px', threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -31,44 +48,23 @@ export default function MainPageClient({ banners, products }: MainPageClientProp
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <HeroCarousel banners={banners} />
       <ProductGrid products={products} />
-      <motion.section
+      <section
+        ref={aboutRef}
         id="about"
-        className="bg-white py-12 border-t border-gray-200 scroll-mt-20"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+        className="about-section bg-white py-12 border-t border-gray-200 scroll-mt-20"
       >
         <div className="container mx-auto px-5 max-w-4xl text-center md:text-left">
-          <motion.h2
-            className="uppercase font-bold text-gray-900 text-xl mb-4"
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
+          <h2 className="about-h2 uppercase font-bold text-gray-900 text-xl mb-4">
             Tentang Kami
-          </motion.h2>
-          <motion.p
-            className="text-gray-600 text-base leading-relaxed mb-4 text-justify"
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
+          </h2>
+          <p className="about-p1 text-gray-600 text-base leading-relaxed mb-4 text-justify">
             Dapoer Djawa adalah UMKM rumahan yang bermula di Perum BDS 2, Balikpapan, pada awal 2020. Tanpa pabrik atau mesin canggih, operasional kami jalankan dengan ketekunan dalam menimbang, menguleni, dan memanggang adonan secara manual setiap hari.
-          </motion.p>
-          <motion.p
-            className="text-gray-600 text-base leading-relaxed text-justify"
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
+          </p>
+          <p className="about-p2 text-gray-600 text-base leading-relaxed text-justify">
             Kini, pesanan telah meluas menjangkau lebih banyak pelanggan secara online. Pertumbuhan ini mendorong kami untuk terus bertransformasi menjadi lebih profesional dalam melayani Anda.
-          </motion.p>
+          </p>
         </div>
-      </motion.section>
+      </section>
       <Footer />
     </section>
   );

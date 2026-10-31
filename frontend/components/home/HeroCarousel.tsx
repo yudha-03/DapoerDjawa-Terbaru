@@ -63,15 +63,35 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
   const [paused, setPaused] = useState(false);
   const touchStart = useRef(0);
   const touchEnd = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const next = useCallback(() => setCurrent((p) => (p + 1) % banners.length), [banners.length]);
   const prev = useCallback(() => setCurrent((p) => (p - 1 + banners.length) % banners.length), [banners.length]);
 
+  // Reset timer setiap kali slide berubah manual (swipe/klik)
+  const resetTimer = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (banners.length > 1) {
+      timerRef.current = setInterval(next, 5000);
+    }
+  }, [banners.length, next]);
+
+  // Auto-advance
   useEffect(() => {
-    if (banners.length <= 1 || paused) return;
-    const timer = setInterval(next, 5000);
-    return () => clearInterval(timer);
+    if (banners.length <= 1 || paused) {
+      if (timerRef.current) clearInterval(timerRef.current);
+      return;
+    }
+    timerRef.current = setInterval(next, 5000);
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
   }, [banners.length, paused, next]);
+
+  const goTo = useCallback((index: number) => {
+    setCurrent(index);
+    resetTimer();
+  }, [resetTimer]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStart.current = e.targetTouches[0].clientX;
@@ -83,7 +103,12 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
   const onTouchEnd = () => {
     const diff = touchStart.current - touchEnd.current;
     if (Math.abs(diff) > 50) {
-      diff > 0 ? next() : prev();
+      if (diff > 0) {
+        setCurrent((p) => (p + 1) % banners.length);
+      } else {
+        setCurrent((p) => (p - 1 + banners.length) % banners.length);
+      }
+      resetTimer();
     }
   };
 
@@ -95,7 +120,7 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
     <div className="carousel relative mx-auto w-full max-w-[1600px] px-4 md:px-6 lg:px-8">
       <div
         className="carousel-inner relative w-full overflow-hidden rounded-2xl bg-gray-100 shadow-lg"
-        onMouseEnter={() => setPaused(true)}
+        onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches) setPaused(true); }}
         onMouseLeave={() => setPaused(false)}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -199,14 +224,14 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
           <>
             <button
               aria-label="Slide sebelumnya"
-              onClick={prev}
+              onClick={() => { prev(); resetTimer(); }}
               className="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 sm:h-10 sm:w-10 md:left-4 md:h-11 md:w-11"
             >
               <ChevronLeft className="h-4 w-4 text-gray-700 sm:h-5 sm:w-5" />
             </button>
             <button
               aria-label="Slide selanjutnya"
-              onClick={next}
+              onClick={() => { next(); resetTimer(); }}
               className="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 sm:h-10 sm:w-10 md:right-4 md:h-11 md:w-11"
             >
               <ChevronRight className="h-4 w-4 text-gray-700 sm:h-5 sm:w-5" />
@@ -217,7 +242,7 @@ export default function HeroCarousel({ banners }: { banners: Banner[] }) {
               {banners.map((_, idx) => (
                 <button
                   key={idx}
-                  onClick={() => setCurrent(idx)}
+                  onClick={() => goTo(idx)}
                   aria-label={`Slide ${idx + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-300 sm:h-2 ${idx === current ? 'w-5 bg-white shadow-md sm:w-7' : 'w-1.5 bg-white/50 hover:bg-white/70 sm:w-2'}`}
                 />

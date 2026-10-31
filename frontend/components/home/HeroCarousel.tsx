@@ -65,33 +65,46 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
   const touchEnd = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const next = useCallback(() => setCurrent((p) => (p + 1) % banners.length), [banners.length]);
-  const prev = useCallback(() => setCurrent((p) => (p - 1 + banners.length) % banners.length), [banners.length]);
-
-  // Reset timer setiap kali slide berubah manual (swipe/klik)
-  const resetTimer = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (banners.length > 1) {
-      timerRef.current = setInterval(next, 5000);
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
     }
-  }, [banners.length, next]);
+  }, []);
 
-  // Auto-advance
+  const startTimer = useCallback(() => {
+    clearTimer();
+    if (banners.length > 1) {
+      timerRef.current = setInterval(() => {
+        setCurrent((p) => (p + 1) % banners.length);
+      }, 5000);
+    }
+  }, [banners.length, clearTimer]);
+
+  // Start/stop timer based on pause state
   useEffect(() => {
     if (banners.length <= 1 || paused) {
-      if (timerRef.current) clearInterval(timerRef.current);
+      clearTimer();
       return;
     }
-    timerRef.current = setInterval(next, 5000);
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [banners.length, paused, next]);
+    startTimer();
+    return clearTimer;
+  }, [banners.length, paused, startTimer, clearTimer]);
 
   const goTo = useCallback((index: number) => {
     setCurrent(index);
-    resetTimer();
-  }, [resetTimer]);
+    if (!paused) startTimer();
+  }, [paused, startTimer]);
+
+  const goNext = useCallback(() => {
+    setCurrent((p) => (p + 1) % banners.length);
+    if (!paused) startTimer();
+  }, [banners.length, paused, startTimer]);
+
+  const goPrev = useCallback(() => {
+    setCurrent((p) => (p - 1 + banners.length) % banners.length);
+    if (!paused) startTimer();
+  }, [banners.length, paused, startTimer]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStart.current = e.targetTouches[0].clientX;
@@ -103,12 +116,7 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
   const onTouchEnd = () => {
     const diff = touchStart.current - touchEnd.current;
     if (Math.abs(diff) > 50) {
-      if (diff > 0) {
-        setCurrent((p) => (p + 1) % banners.length);
-      } else {
-        setCurrent((p) => (p - 1 + banners.length) % banners.length);
-      }
-      resetTimer();
+      diff > 0 ? goNext() : goPrev();
     }
   };
 
@@ -224,14 +232,14 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
           <>
             <button
               aria-label="Slide sebelumnya"
-              onClick={() => { prev(); resetTimer(); }}
+              onClick={goPrev}
               className="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 sm:h-10 sm:w-10 md:left-4 md:h-11 md:w-11"
             >
               <ChevronLeft className="h-4 w-4 text-gray-700 sm:h-5 sm:w-5" />
             </button>
             <button
               aria-label="Slide selanjutnya"
-              onClick={() => { next(); resetTimer(); }}
+              onClick={goNext}
               className="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 sm:h-10 sm:w-10 md:right-4 md:h-11 md:w-11"
             >
               <ChevronRight className="h-4 w-4 text-gray-700 sm:h-5 sm:w-5" />

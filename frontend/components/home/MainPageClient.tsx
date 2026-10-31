@@ -26,6 +26,10 @@ async function fetchMainPageData(): Promise<MainPageData> {
     img: b.image_url,
     alt: b.title || 'Hero Banner Dapoer Djawa',
     link: b.link_url,
+    title: b.title || null,
+    subtitle: b.subtitle || null,
+    promoCode: b.promo_code || null,
+    ctaText: b.cta_text || null,
   }));
   const products = ((produkRes.data as Produk[]) ?? []).map((p) => {
     const variants = ((variantRes.data as ProdukVarian[]) ?? []).filter((v) => v.produk_id === p.id);

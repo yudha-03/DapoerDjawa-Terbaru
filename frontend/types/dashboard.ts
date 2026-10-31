@@ -73,6 +73,9 @@ export interface PromoCode {
 export interface HeroBanner {
   id: string;
   title: string;
+  subtitle?: string | null;
+  promo_code?: string | null;
+  cta_text?: string | null;
   image_url: string;
   link_url?: string | null;
   is_active: boolean;

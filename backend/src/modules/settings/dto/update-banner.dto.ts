@@ -8,6 +8,21 @@ export class UpdateBannerDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(300)
+  subtitle?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  promo_code?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  cta_text?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(500)
   image_url?: string;
 

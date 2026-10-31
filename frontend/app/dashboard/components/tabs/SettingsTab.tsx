@@ -28,6 +28,9 @@ type HeroBanner = {
   id: string;
   image_url: string;
   title: string;
+  subtitle?: string | null;
+  promo_code?: string | null;
+  cta_text?: string | null;
   link_url?: string | null;
   is_active: boolean;
   sort_order: number;
@@ -103,6 +106,9 @@ export default function SettingsTab() {
   });
   const [bannerForm, setBannerForm] = useState({
     title: '',
+    subtitle: '',
+    promo_code: '',
+    cta_text: 'Belanja Sekarang',
     image_url: '',
     link_url: '',
     sort_order: 0,
@@ -228,6 +234,9 @@ export default function SettingsTab() {
       }
       const payload = {
         title: bannerForm.title,
+        subtitle: bannerForm.subtitle || null,
+        promo_code: bannerForm.promo_code || null,
+        cta_text: bannerForm.cta_text || 'Belanja Sekarang',
         image_url: finalImageUrl,
         link_url: bannerForm.link_url || null,
         sort_order: Number(bannerForm.sort_order),
@@ -504,6 +513,9 @@ export default function SettingsTab() {
       const banner = item as Partial<HeroBanner> | null;
       setBannerForm({
         title: banner?.title || '',
+        subtitle: banner?.subtitle || '',
+        promo_code: banner?.promo_code || '',
+        cta_text: banner?.cta_text || 'Belanja Sekarang',
         image_url: banner?.image_url || '',
         link_url: banner?.link_url || '',
         sort_order: banner?.sort_order ?? 0,
@@ -614,15 +626,25 @@ export default function SettingsTab() {
                           Urutan: {b.sort_order}
                         </span>
                       </div>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block mt-1 ${
-                          b.is_active
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : 'bg-gray-100 text-gray-500'
-                        }`}
-                      >
-                        {b.is_active ? 'Aktif' : 'Non-Aktif'}
-                      </span>
+                      {b.subtitle && (
+                        <p className="text-xs text-gray-500 truncate mt-0.5">{b.subtitle}</p>
+                      )}
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider inline-block ${
+                            b.is_active
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-gray-100 text-gray-500'
+                          }`}
+                        >
+                          {b.is_active ? 'Aktif' : 'Non-Aktif'}
+                        </span>
+                        {b.promo_code && (
+                          <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                            {b.promo_code}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                   <div className="flex gap-2 shrink-0">
@@ -862,8 +884,41 @@ export default function SettingsTab() {
                     value={bannerForm.title}
                     onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
-                    placeholder="Contoh: Promo Lebaran"
+                    placeholder="Contoh: Spesial Lebaran 2026"
                   />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Subtitle / Deskripsi</label>
+                  <input
+                    type="text"
+                    value={bannerForm.subtitle}
+                    onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
+                    className="w-full mt-1 p-2.5 border rounded-xl text-sm"
+                    placeholder="Contoh: Diskon 15% untuk semua kue kering"
+                  />
+                  <p className="text-[11px] text-gray-400 mt-1">Opsional. Tampil di bawah judul.</p>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Kode Promo</label>
+                  <input
+                    type="text"
+                    value={bannerForm.promo_code}
+                    onChange={(e) => setBannerForm({ ...bannerForm, promo_code: e.target.value.toUpperCase() })}
+                    className="w-full mt-1 p-2.5 border rounded-xl text-sm font-mono uppercase"
+                    placeholder="Contoh: LEBARAN26"
+                  />
+                  <p className="text-[11px] text-gray-400 mt-1">Opsional. Tampil sebagai badge yang bisa di-copy pengunjung.</p>
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700">Teks Tombol CTA</label>
+                  <input
+                    type="text"
+                    value={bannerForm.cta_text}
+                    onChange={(e) => setBannerForm({ ...bannerForm, cta_text: e.target.value })}
+                    className="w-full mt-1 p-2.5 border rounded-xl text-sm"
+                    placeholder="Belanja Sekarang"
+                  />
+                  <p className="text-[11px] text-gray-400 mt-1">Tampil apabila Link Tujuan diisi.</p>
                 </div>
                 <div>
                   <label className="text-xs font-bold text-gray-700">Gambar Banner</label>

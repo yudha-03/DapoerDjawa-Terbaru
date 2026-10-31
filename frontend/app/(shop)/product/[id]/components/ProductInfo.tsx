@@ -117,7 +117,7 @@ export default function ProductInfo({
               <button
                 key={i}
                 onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
-                className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl md:rounded-2xl overflow-hidden border-2 bg-white shadow-sm transition-all duration-300 cursor-pointer ${activeIndex === i ? 'border-[#111111] shadow-lg ring-2 ring-black/20 scale-105' : 'border-gray-200 hover:border-gray-400 hover:shadow-md'}`}
+                className={`relative w-16 h-16 md:w-20 md:h-20 rounded-xl md:rounded-2xl overflow-hidden border-2 bg-white transition-all duration-300 cursor-pointer ${activeIndex === i ? 'border-[#111111] ring-2 ring-black/20 scale-105' : 'border-gray-200 hover:border-gray-400'}`}
               >
                 <Image src={src} alt={`${product.nama_produk} ${i + 1}`} fill sizes="80px" className="object-cover" />
               </button>

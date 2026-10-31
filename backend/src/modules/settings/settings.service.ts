@@ -76,6 +76,13 @@ export class SettingsService {
   }
 
   async createPromo(dto: CreatePromoDto) {
+    if (dto.discount_type === 'percentage' && dto.discount_value > 100) {
+      throw new BadRequestException('Diskon persentase tidak boleh lebih dari 100%');
+    }
+    if (dto.start_date && dto.end_date && new Date(dto.end_date) < new Date(dto.start_date)) {
+      throw new BadRequestException('Tanggal selesai tidak boleh lebih awal dari tanggal mulai');
+    }
+
     const { data, error } = await this.supabaseService.adminClient
       .from('promo_codes')
       .insert([dto])
@@ -89,6 +96,13 @@ export class SettingsService {
   }
 
   async updatePromo(id: string, dto: UpdatePromoDto) {
+    if (dto.discount_type === 'percentage' && dto.discount_value !== undefined && dto.discount_value > 100) {
+      throw new BadRequestException('Diskon persentase tidak boleh lebih dari 100%');
+    }
+    if (dto.start_date && dto.end_date && new Date(dto.end_date) < new Date(dto.start_date)) {
+      throw new BadRequestException('Tanggal selesai tidak boleh lebih awal dari tanggal mulai');
+    }
+
     const { data, error } = await this.supabaseService.adminClient
       .from('promo_codes')
       .update(dto)

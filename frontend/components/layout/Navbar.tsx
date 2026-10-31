@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { type Session } from '@supabase/supabase-js';
 import { useQuery } from '@tanstack/react-query';
 
@@ -40,7 +41,7 @@ export const Footer = () => (
           </p>
           <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:justify-start">
             {footerLinks.map(({ href, label }) => (
-              <Link key={href} href={href} className="text-xs text-gray-500 transition-colors hover:text-black hover:underline">
+              <Link key={href} href={href} className="text-xs text-gray-500 transition-colors hover:text-black hover:underline py-2">
                 {label}
               </Link>
             ))}
@@ -59,10 +60,16 @@ export const Footer = () => (
 );
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [auth, setAuth] = useState({ isLoggedIn: false, canAccessDashboard: false });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -177,7 +184,7 @@ export default function Navbar() {
         <div className="absolute left-1/2 top-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
           <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2 transition-transform hover:scale-105 active:scale-95">
             <Image src="/logo.png" alt="Logo DapoerDjawa" width={40} height={40} priority className={`w-auto drop-shadow-sm transition-[height] duration-300 ${scrolled ? 'h-7 md:h-9' : 'h-9 md:h-11'}`} />
-            <span className="hidden whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-900 sm:block md:text-2xl">DapoerDjawa</span>
+            <span className="hidden whitespace-nowrap text-xl font-extrabold tracking-tight text-gray-900 md:block md:text-2xl">DapoerDjawa</span>
           </Link>
         </div>
 

@@ -60,7 +60,7 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
     };
 
     fetchSuggestions();
-  }, [cartProductNames.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(cartProductNames)]); // stable serialization avoids comma-in-name ambiguity
 
   const handleAddToCart = async (suggestion: BundlingSuggestion) => {
     if (!userId) {
@@ -94,6 +94,7 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
       }
 
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
+      await queryClient.invalidateQueries({ queryKey: ['cartCount'] });
       showCartModal({
         productName: suggestion.name,
         variant: suggestion.ukuran || 'Reguler',

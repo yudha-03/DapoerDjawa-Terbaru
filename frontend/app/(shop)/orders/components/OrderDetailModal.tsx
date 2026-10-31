@@ -64,11 +64,11 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
   if (!order) return null;
 
   const isUnpaid = ['draft', 'pending', 'unpaid'].includes(order.status?.toLowerCase() || '');
-  const isCancellable = ['draft', 'pending', 'paid'].includes(order.status?.toLowerCase() || '');
+  const isCancellable = ['draft', 'pending', 'paid', 'settlement', 'lunas'].includes(order.status?.toLowerCase() || '');
 
   const handleCancelOrder = async () => {
     if (!order) return;
-    const isPaid = order.status?.toLowerCase() === 'paid';
+    const isPaid = ['paid', 'settlement', 'lunas'].includes(order.status?.toLowerCase() || '');
     const confirmed = await confirm({
       title: isPaid ? 'Ajukan Pembatalan Pesanan?' : 'Batalkan Pesanan?',
       description: isPaid

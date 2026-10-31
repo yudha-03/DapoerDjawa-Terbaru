@@ -311,7 +311,7 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
                   key={idx}
                   onClick={() => goTo(idx)}
                   aria-label={`Slide ${idx + 1}`}
-                  className={`p-1 -m-1 group`}
+                  className={`p-2 -m-2 group`}
                 >
                   <span className={`block h-1.5 rounded-full transition-all duration-300 sm:h-2 ${idx === current ? 'w-5 bg-white shadow-md sm:w-7' : 'w-1.5 bg-white/50 group-hover:bg-white/70 sm:w-2'}`} />
                 </button>

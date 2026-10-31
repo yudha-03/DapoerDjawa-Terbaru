@@ -1,4 +1,4 @@
-import { Body, Controller, Param, ParseUUIDPipe, Patch, Post, Query, Get, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Param, ParseUUIDPipe, Patch, Post, Query, Get, UseGuards } from '@nestjs/common';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
@@ -16,7 +16,9 @@ export class OrdersController {
     @Query('code') code: string,
     @Query('subtotal') subtotal: string,
   ) {
-    return this.ordersService.validatePromo(code, Number(subtotal) || 0);
+    const numSubtotal = Number(subtotal) || 0;
+    if (numSubtotal <= 0) throw new BadRequestException('Subtotal harus lebih dari 0');
+    return this.ordersService.validatePromo(code, numSubtotal);
   }
 
   @Post('checkout')

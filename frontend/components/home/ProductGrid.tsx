@@ -28,6 +28,11 @@ export default function ProductGrid({ products }: { products: Product[] }) {
   const [showSearch, setShowSearch] = useState(false);
   const [sortOrder, setSortOrder] = useState('default');
   const [showSort, setShowSort] = useState(false);
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    hasAnimated.current = true;
+  }, []);
 
   // Close sort dropdown on outside click
   const sortRef = useRef<HTMLDivElement>(null);
@@ -140,7 +145,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
         {filteredProducts.length > 0 ? (
           <motion.div
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-8"
-            initial="hidden"
+            initial={hasAnimated.current ? false : "hidden"}
             animate="visible"
             variants={{
               hidden: { opacity: 0 },

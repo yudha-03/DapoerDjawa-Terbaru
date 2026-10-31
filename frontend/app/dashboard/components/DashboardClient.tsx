@@ -6,10 +6,10 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import dynamic from 'next/dynamic';
 
-const OverviewTab = dynamic(() => import('./tabs/OverviewTab'), { ssr: false });
-const ProductsTab = dynamic(() => import('./tabs/ProductsTab'), { ssr: false });
-const OrdersTab = dynamic(() => import('./tabs/OrdersTab'), { ssr: false });
-const SettingsTab = dynamic(() => import('./tabs/SettingsTab'), { ssr: false });
+const OverviewTab = dynamic(() => import('./tabs/OverviewTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
+const ProductsTab = dynamic(() => import('./tabs/ProductsTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
+const OrdersTab = dynamic(() => import('./tabs/OrdersTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
+const SettingsTab = dynamic(() => import('./tabs/SettingsTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
 import Sidebar from './Sidebar';
 
 export interface DashboardStats {

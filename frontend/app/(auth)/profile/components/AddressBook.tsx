@@ -1,12 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Loader2, MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CheckCircle, Loader2, MapPin, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
+
+type DestinationResult = { id: string; name: string; label?: string };
 
 type Address = {
   id: string;
@@ -42,6 +44,14 @@ export default function AddressBook() {
   const [isSaving, setIsSaving] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
+  // Destination area search state
+  const [destKeyword, setDestKeyword] = useState('');
+  const [debouncedDestKeyword, setDebouncedDestKeyword] = useState('');
+  const [destResults, setDestResults] = useState<DestinationResult[]>([]);
+  const [isSearchingDest, setIsSearchingDest] = useState(false);
+  const [showDestDropdown, setShowDestDropdown] = useState(false);
+  const destDropdownRef = useRef<HTMLDivElement>(null);
+
   const loadAddresses = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
@@ -58,6 +68,51 @@ export default function AddressBook() {
 
   useEffect(() => { loadAddresses(); }, [loadAddresses]);
 
+  // Debounce destination keyword
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedDestKeyword(destKeyword), 600);
+    return () => clearTimeout(timer);
+  }, [destKeyword]);
+
+  // Search destination areas
+  useEffect(() => {
+    if (debouncedDestKeyword.length < 3) { setDestResults([]); return; }
+    const searchAreas = async () => {
+      setIsSearchingDest(true);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/shipping/areas?search=${encodeURIComponent(debouncedDestKeyword)}`, {
+          headers: { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+        });
+        const result = await res.json();
+        setDestResults((result.data as DestinationResult[]) || []);
+      } catch {
+        setDestResults([]);
+      } finally {
+        setIsSearchingDest(false);
+      }
+    };
+    searchAreas();
+  }, [debouncedDestKeyword]);
+
+  // Click outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (destDropdownRef.current && !destDropdownRef.current.contains(e.target as Node)) {
+        setShowDestDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleSelectDestination = (dest: DestinationResult) => {
+    const label = dest.label || dest.name;
+    setForm({ ...form, destination_id: dest.id, destination_label: label });
+    setDestKeyword(label);
+    setShowDestDropdown(false);
+  };
+
   const handleEdit = (addr: Address) => {
     setEditingId(addr.id);
     setForm({
@@ -69,12 +124,14 @@ export default function AddressBook() {
       destination_id: addr.destination_id,
       destination_label: addr.destination_label,
     });
+    setDestKeyword(addr.destination_label || '');
     setShowForm(true);
   };
 
   const handleAdd = () => {
     setEditingId(null);
     setForm(emptyForm);
+    setDestKeyword('');
     setShowForm(true);
   };
 
@@ -82,12 +139,13 @@ export default function AddressBook() {
     setShowForm(false);
     setEditingId(null);
     setForm(emptyForm);
+    setDestKeyword('');
   };
 
   const handleSave = async () => {
     if (!userId) return;
-    if (!form.recipient_name.trim() || !form.phone.trim() || !form.street.trim() || !form.postal_code.trim() || !form.destination_label.trim()) {
-      toast.add({ type: 'error', title: 'Semua kolom wajib diisi' });
+    if (!form.recipient_name.trim() || !form.phone.trim() || !form.street.trim() || !form.postal_code.trim() || !form.destination_label.trim() || !form.destination_id.trim()) {
+      toast.add({ type: 'error', title: 'Semua kolom wajib diisi (termasuk kecamatan tujuan)' });
       return;
     }
 
@@ -126,10 +184,18 @@ export default function AddressBook() {
       variant: 'danger',
     });
     if (!confirmed) return;
+    const deletedAddr = addresses.find((a) => a.id === id);
     const { error } = await supabase.from('addresses').delete().eq('id', id).eq('user_id', userId!);
     if (error) {
       toast.add({ type: 'error', title: 'Gagal menghapus alamat' });
       return;
+    }
+    // Auto-promote first remaining address if the deleted one was default
+    if (deletedAddr?.is_default) {
+      const remaining = addresses.filter((a) => a.id !== id);
+      if (remaining.length > 0) {
+        await supabase.from('addresses').update({ is_default: true }).eq('id', remaining[0].id).eq('user_id', userId!);
+      }
     }
     toast.add({ type: 'success', title: 'Alamat dihapus' });
     await loadAddresses();
@@ -202,10 +268,48 @@ export default function AddressBook() {
               <label className="text-xs font-semibold text-gray-500">Kode Pos</label>
               <input value={form.postal_code} onChange={(e) => setForm({ ...form, postal_code: e.target.value })} maxLength={5} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black" placeholder="76114" />
             </div>
-            <div>
-              <label className="text-xs font-semibold text-gray-500">Kecamatan/Kota</label>
-              <input value={form.destination_label} onChange={(e) => setForm({ ...form, destination_label: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black" placeholder="Balikpapan Selatan" />
+          </div>
+          <div className="relative" ref={destDropdownRef}>
+            <label className="text-xs font-semibold text-gray-500">Kecamatan / Kota Tujuan</label>
+            <div className="relative mt-1">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Search className="h-4 w-4 text-gray-400" />
+              </div>
+              <input
+                type="text"
+                placeholder="Ketik minimal 3 huruf (misal: Cicendo)..."
+                value={destKeyword}
+                onChange={(e) => {
+                  setDestKeyword(e.target.value);
+                  setShowDestDropdown(true);
+                  if (form.destination_id) {
+                    setForm({ ...form, destination_id: '', destination_label: '' });
+                  }
+                }}
+                onFocus={() => setShowDestDropdown(true)}
+                onKeyDown={(e) => { if (e.key === 'Escape') setShowDestDropdown(false); }}
+                className={`w-full pl-9 pr-9 py-2 rounded-lg border text-sm focus:outline-none focus:ring-1 focus:ring-black transition-colors ${
+                  form.destination_id ? 'border-green-500 bg-green-50/50 text-green-900 font-medium' : 'border-gray-300'
+                }`}
+              />
+              {isSearchingDest && <div className="absolute inset-y-0 right-0 pr-3 flex items-center"><Loader2 className="h-4 w-4 animate-spin text-gray-400" /></div>}
+              {form.destination_id && !isSearchingDest && <div className="absolute inset-y-0 right-0 pr-3 flex items-center"><CheckCircle className="h-4 w-4 text-green-500" /></div>}
             </div>
+            {showDestDropdown && destKeyword.length >= 3 && (
+              <ul className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl max-h-40 overflow-y-auto">
+                {isSearchingDest ? (
+                  <li className="px-4 py-4 text-center text-xs text-gray-500 flex flex-col items-center gap-1"><Loader2 className="h-4 w-4 animate-spin text-gray-400" /> Mencari...</li>
+                ) : destResults.length ? (
+                  destResults.map((res) => (
+                    <li key={res.id} onClick={() => handleSelectDestination(res)} className="px-3 py-2 hover:bg-gray-50 cursor-pointer border-b border-gray-100 text-sm font-medium text-gray-800">
+                      {res.name || res.label}
+                    </li>
+                  ))
+                ) : (
+                  <li className="px-4 py-3 text-center text-xs text-gray-500">Kecamatan tidak ditemukan.</li>
+                )}
+              </ul>
+            )}
           </div>
           <div className="flex gap-2 pt-2">
             <Button onClick={handleSave} disabled={isSaving} className="flex-1 bg-black text-white hover:bg-gray-800 rounded-xl text-sm">
@@ -237,14 +341,14 @@ export default function AddressBook() {
                 </div>
                 <div className="flex items-center gap-1">
                   {!addr.is_default && (
-                    <button onClick={() => handleSetDefault(addr.id)} className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-amber-600" title="Jadikan alamat utama">
+                    <button onClick={() => handleSetDefault(addr.id)} className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-amber-600" title="Jadikan alamat utama">
                       <Star className="h-3.5 w-3.5" />
                     </button>
                   )}
-                  <button onClick={() => handleEdit(addr)} className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+                  <button onClick={() => handleEdit(addr)} className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={() => handleDelete(addr.id)} className="rounded-md p-1 text-gray-400 hover:bg-red-50 hover:text-red-500">
+                  <button onClick={() => handleDelete(addr.id)} className="rounded-md p-2 text-gray-400 hover:bg-red-50 hover:text-red-500">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>

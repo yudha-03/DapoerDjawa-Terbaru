@@ -50,7 +50,7 @@ export default function CartClient() {
       if (!userId) return [];
       const { data, error } = await supabase
         .from('cart_items')
-        .select(`id, qty, variant_id, produk_varian (price, ukuran, img, foto_2, produk (nama_produk, deskripsi))`)
+        .select(`id, qty, variant_id, produk_varian (price, ukuran, img, foto_2, stok, produk (nama_produk, deskripsi))`)
         .eq('user_id', userId);
 
       if (error) throw error;
@@ -64,6 +64,7 @@ export default function CartClient() {
           img: variant?.img || '/placeholder.jpg',
           price: Number(variant?.price ?? 0),
           qty: Number(item.qty ?? 1),
+          stok: Number((variant as Record<string, unknown>)?.stok ?? 99),
         };
       });
     },
@@ -84,6 +85,7 @@ export default function CartClient() {
     mutationFn: async ({ id, delta }: { id: string; delta: number }) => {
       const item = cartItems.find((c) => c.id === id);
       if (!item || item.qty + delta < 1) return;
+      if (delta > 0 && item.qty + delta > item.stok) return;
       const { error } = await supabase.from('cart_items').update({ qty: item.qty + delta }).eq('id', id).eq('user_id', userId);
       if (error) throw error;
     },
@@ -91,7 +93,12 @@ export default function CartClient() {
       await queryClient.cancelQueries({ queryKey: ['cart', userId] });
       const previousCart = queryClient.getQueryData<CartItem[]>(['cart', userId]);
       queryClient.setQueryData<CartItem[]>(['cart', userId], (old = []) =>
-        old.map((item) => item.id === id ? { ...item, qty: Math.max(1, item.qty + delta) } : item)
+        old.map((item) => {
+          if (item.id !== id) return item;
+          const newQty = item.qty + delta;
+          if (newQty < 1 || newQty > item.stok) return item;
+          return { ...item, qty: newQty };
+        })
       );
       return { previousCart };
     },
@@ -99,7 +106,7 @@ export default function CartClient() {
       if (context?.previousCart) queryClient.setQueryData(['cart', userId], context.previousCart);
       toast.add({ type: 'error', title: 'Gagal Mengubah Jumlah', description: 'Pastikan koneksi internet stabil.' });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['cart', userId] }),
+    onSettled: () => { queryClient.invalidateQueries({ queryKey: ['cart', userId] }); queryClient.invalidateQueries({ queryKey: ['cartCount'] }); },
   });
 
   const removeItemMutation = useMutation({
@@ -107,7 +114,7 @@ export default function CartClient() {
       const { error } = await supabase.from('cart_items').delete().eq('id', id).eq('user_id', userId);
       if (error) throw error;
     },
-    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ['cart', userId] }), toast.add({ type: 'success', title: 'Produk Dihapus' })),
+    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ['cart', userId] }), queryClient.invalidateQueries({ queryKey: ['cartCount'] }), toast.add({ type: 'success', title: 'Produk Dihapus' })),
     onError: () => toast.add({ type: 'error', title: 'Gagal Menghapus Produk' }),
   });
 
@@ -116,7 +123,7 @@ export default function CartClient() {
       const { error } = await supabase.from('cart_items').delete().eq('user_id', userId);
       if (error) throw error;
     },
-    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ['cart', userId] }), toast.add({ type: 'success', title: 'Keranjang Dikosongkan' })),
+    onSuccess: () => (queryClient.invalidateQueries({ queryKey: ['cart', userId] }), queryClient.invalidateQueries({ queryKey: ['cartCount'] }), toast.add({ type: 'success', title: 'Keranjang Dikosongkan' })),
   });
 
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.qty, 0);
@@ -144,6 +151,7 @@ export default function CartClient() {
     },
     onSuccess: (newOrderId) => {
       queryClient.invalidateQueries({ queryKey: ['cart', userId] });
+      queryClient.invalidateQueries({ queryKey: ['cartCount'] });
       toast.add({ type: 'success', title: 'Pesanan Disiapkan', description: 'Mengarahkan ke pembayaran...' });
       router.push(`/checkout?order_id=${newOrderId}`);
     },
@@ -182,7 +190,16 @@ export default function CartClient() {
 
       <div className="flex flex-col items-start gap-8 lg:flex-row">
         <div className="flex w-full flex-col gap-6 lg:w-2/3">
-          <CartList items={cartItems} isLoading={isCartLoading} onUpdateQty={(id, delta) => updateQtyMutation.mutate({ id, delta })} onRemoveItem={(id) => removeItemMutation.mutate(id)} />
+          <CartList items={cartItems} isLoading={isCartLoading} onUpdateQty={(id, delta) => updateQtyMutation.mutate({ id, delta })} onRemoveItem={async (id) => {
+            const item = cartItems.find((c) => c.id === id);
+            const confirmed = await confirm({
+              title: 'Hapus Produk?',
+              description: `${item?.name || 'Produk ini'} akan dihapus dari keranjang.`,
+              confirmLabel: 'Ya, Hapus',
+              variant: 'danger',
+            });
+            if (confirmed) removeItemMutation.mutate(id);
+          }} />
           {!isCartLoading && cartItems.length > 0 && (
             <CartBundlingSuggestion cartProductNames={cartProductNames} userId={userId} />
           )}

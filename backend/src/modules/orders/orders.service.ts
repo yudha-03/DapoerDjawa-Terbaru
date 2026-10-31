@@ -339,9 +339,10 @@ export class OrdersService {
         .from('orders')
         .update({ status: 'cancelled' })
         .eq('id', orderId)
+        .eq('status', order.status)
         .select('id, status')
         .single();
-      if (cancelError) throw new BadRequestException('Gagal membatalkan pesanan');
+      if (cancelError || !cancelled) throw new BadRequestException('Gagal membatalkan pesanan (sudah diproses oleh operasi lain)');
 
       // B-5: Restore promo usage count on cancel
       if (order.promo_code && Number(order.discount) > 0) {
@@ -362,9 +363,10 @@ export class OrdersService {
         .from('orders')
         .update({ status: 'cancel_requested' })
         .eq('id', orderId)
+        .eq('status', 'paid')
         .select('id, status')
         .single();
-      if (reqError) throw new BadRequestException('Gagal mengajukan pembatalan');
+      if (reqError || !requested) throw new BadRequestException('Gagal mengajukan pembatalan (status sudah berubah)');
       return { success: true, order: requested, message: 'Permintaan pembatalan dikirim ke admin. Mohon tunggu persetujuan.' };
     }
 

@@ -38,7 +38,7 @@ export class AdminService {
     const { data: existingProfile, error: profileError } = await supabaseAdmin
       .from('users')
       .select('id_user, email, role')
-      .eq('email', email)
+      .ilike('email', email)
       .maybeSingle();
     if (profileError) throw profileError;
 
@@ -50,7 +50,7 @@ export class AdminService {
       const { data: userData, error: userError } = await supabaseAdmin
         .from('users')
         .update({ role: 'admin' })
-        .eq('email', email)
+        .ilike('email', email)
         .select(ADMIN_FIELDS)
         .single();
       if (userError) throw userError;
@@ -203,11 +203,12 @@ export class AdminService {
       .from('orders')
       .update({ status })
       .eq('id', orderId)
+      .eq('status', currentStatus)
       .select('id, status')
       .single();
-    if (error) {
-      this.logger.error('Failed to update order status:', error.message);
-      throw new ConflictException('Gagal mengubah status pesanan');
+    if (error || !data) {
+      this.logger.error('Failed to update order status:', error?.message || 'No rows updated (concurrent modification)');
+      throw new ConflictException('Gagal mengubah status pesanan (status sudah berubah oleh operasi lain)');
     }
 
     // Restore stok apabila cancel/refund dari status paid

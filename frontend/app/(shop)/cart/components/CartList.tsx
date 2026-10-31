@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
-export type CartItem = { id: string; variant_id: string; name: string; ukuran: string; img: string; price: number; qty: number; };
+export type CartItem = { id: string; variant_id: string; name: string; ukuran: string; img: string; price: number; qty: number; stok: number; };
 
 interface CartListProps {
   items: CartItem[];
@@ -93,9 +93,9 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
             <div className="flex items-center justify-between md:w-auto md:gap-6 w-full">
               <div className="w-auto md:w-32 flex justify-center">
                 <div className="flex items-center justify-between border border-gray-200 rounded-full p-1 w-32 md:w-32 bg-gray-50">
-                  <button onClick={() => onUpdateQty(item.id, -1)} aria-label="Kurangi jumlah" className="w-10 h-10 md:w-9 md:h-9 flex justify-center items-center rounded-full bg-white shadow-sm text-gray-600 hover:text-black hover:bg-gray-100 transition active:scale-95"><Minus className="w-3 h-3 md:w-4 md:h-4" /></button>
+                  <button onClick={() => onUpdateQty(item.id, -1)} disabled={item.qty <= 1} aria-label="Kurangi jumlah" className="w-10 h-10 md:w-9 md:h-9 flex justify-center items-center rounded-full bg-white shadow-sm text-gray-600 hover:text-black hover:bg-gray-100 transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"><Minus className="w-3 h-3 md:w-4 md:h-4" /></button>
                   <span className="font-bold text-gray-900 text-sm md:text-base">{item.qty}</span>
-                  <button onClick={() => onUpdateQty(item.id, 1)} aria-label="Tambah jumlah" className="w-10 h-10 md:w-9 md:h-9 flex justify-center items-center rounded-full bg-white shadow-sm text-gray-600 hover:text-black hover:bg-gray-100 transition active:scale-95"><Plus className="w-3 h-3 md:w-4 md:h-4" /></button>
+                  <button onClick={() => onUpdateQty(item.id, 1)} disabled={item.qty >= item.stok} aria-label="Tambah jumlah" className="w-10 h-10 md:w-9 md:h-9 flex justify-center items-center rounded-full bg-white shadow-sm text-gray-600 hover:text-black hover:bg-gray-100 transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"><Plus className="w-3 h-3 md:w-4 md:h-4" /></button>
                 </div>
               </div>
               <div className="flex items-center justify-end gap-3 md:gap-4 w-auto md:w-44">

@@ -154,7 +154,7 @@ export default function ReviewSection({
 
                     {isAdmin && (
                       <div className="mt-3 md:mt-4 flex items-center gap-3 md:gap-4">
-                        <button type="button" onClick={() => handleDeleteReview(rev.id)} className="text-xs p-2 font-semibold text-red-500 hover:text-red-700 transition">Hapus Ulasan</button>
+                        <button type="button" onClick={() => handleDeleteReview(rev.id)} className="text-xs p-2.5 min-h-[44px] inline-flex items-center font-semibold text-red-500 hover:text-red-700 transition">Hapus Ulasan</button>
                         <button
                           type="button"
                           disabled={isSubmittingReply}
@@ -162,7 +162,7 @@ export default function ReviewSection({
                             if (isReplying) { setReplyingTo(null); setReplyText(''); return; }
                             setReplyingTo(rev.id); setReplyText(rev.reply || '');
                           }}
-                          className="text-xs p-2 font-semibold text-blue-600 hover:text-blue-800 transition disabled:opacity-50"
+                          className="text-xs p-2.5 min-h-[44px] inline-flex items-center font-semibold text-blue-600 hover:text-blue-800 transition disabled:opacity-50"
                         >
                           {isReplying ? 'Tutup' : rev.reply ? 'Edit Balasan' : 'Balas'}
                         </button>

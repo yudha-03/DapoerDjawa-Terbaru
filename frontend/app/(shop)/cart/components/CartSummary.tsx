@@ -28,6 +28,18 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
   const [promoError, setPromoError] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
 
+  // Recalculate discount when subtotal changes
+  React.useEffect(() => {
+    if (!appliedPromo) return;
+    if (appliedPromo.type === 'percentage') {
+      let newDiscount = Math.round(subtotal * (appliedPromo.value / 100));
+      if (appliedPromo.maxDiscount && newDiscount > appliedPromo.maxDiscount) {
+        newDiscount = appliedPromo.maxDiscount;
+      }
+      setAppliedPromo(prev => prev ? { ...prev, discountAmount: newDiscount } : null);
+    }
+  }, [subtotal]);
+
   const checkPromoMutation = useMutation({
     mutationFn: async (code: string) => {
       const { data: { session } } = await supabase.auth.getSession();

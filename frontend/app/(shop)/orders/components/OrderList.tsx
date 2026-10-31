@@ -82,7 +82,7 @@ export default function OrderList({ orders, onOpenDetail }: OrderListProps) {
                 <p className="font-extrabold text-base md:text-lg text-gray-900">Rp{(order.grand_total || 0).toLocaleString('id-ID')}</p>
               </div>
               <div className="flex items-center gap-2">
-                {isUnpaid && <Link href={`/checkout?order_id=${order.id}`} className="bg-black text-white px-3 md:px-4 py-2 rounded-xl text-xs md:text-sm font-bold hover:bg-gray-800 transition shadow-sm flex items-center gap-1.5 md:gap-2 shrink-0"><CreditCard className="w-3.5 h-3.5 md:w-4 md:h-4" /> Bayar</Link>}
+                {isUnpaid && (order.grand_total || 0) > 0 && (order.order_items?.length || 0) > 0 && <Link href={`/checkout?order_id=${order.id}`} className="bg-black text-white px-3 md:px-4 py-2 rounded-xl text-xs md:text-sm font-bold hover:bg-gray-800 transition shadow-sm flex items-center gap-1.5 md:gap-2 shrink-0"><CreditCard className="w-3.5 h-3.5 md:w-4 md:h-4" /> Bayar</Link>}
                 <button type="button" onClick={() => onOpenDetail(order)} className="bg-white border border-gray-300 text-gray-700 px-3 md:px-4 py-2 rounded-xl text-xs md:text-sm font-bold hover:bg-gray-50 transition shadow-sm flex items-center gap-1.5 md:gap-2 shrink-0"><Eye className="w-3.5 h-3.5 md:w-4 md:h-4" /> Detail</button>
               </div>
             </div>

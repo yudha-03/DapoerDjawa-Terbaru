@@ -53,7 +53,8 @@ export class BiteshipController {
         throw new ForbiddenException('Webhook signature tidak valid');
       }
     } else {
-      this.logger.warn('BITESHIP_WEBHOOK_SECRET not configured — skipping signature validation');
+      this.logger.error('BITESHIP_WEBHOOK_SECRET not configured — rejecting webhook for security');
+      throw new ForbiddenException('Webhook secret not configured');
     }
 
     return this.biteshipService.handleWebhook(body);

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
 
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
@@ -25,12 +25,12 @@ export class SettingsController {
   }
 
   @Put('banners/:id')
-  updateBanner(@Param('id') id: string, @Body() dto: UpdateBannerDto) {
+  updateBanner(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBannerDto) {
     return this.settingsService.updateBanner(id, dto);
   }
 
   @Delete('banners/:id')
-  deleteBanner(@Param('id') id: string) {
+  deleteBanner(@Param('id', ParseUUIDPipe) id: string) {
     return this.settingsService.deleteBanner(id);
   }
 
@@ -45,12 +45,12 @@ export class SettingsController {
   }
 
   @Put('promos/:id')
-  updatePromo(@Param('id') id: string, @Body() dto: UpdatePromoDto) {
+  updatePromo(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePromoDto) {
     return this.settingsService.updatePromo(id, dto);
   }
 
   @Delete('promos/:id')
-  deletePromo(@Param('id') id: string) {
+  deletePromo(@Param('id', ParseUUIDPipe) id: string) {
     return this.settingsService.deletePromo(id);
   }
 }

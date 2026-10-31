@@ -38,7 +38,10 @@ export default function LoginForm() {
     setIsLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/verify` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/verify`,
+        queryParams: { hd: 'gmail.com' },
+      },
     });
     if (error) {
       toast.add({ type: 'error', title: 'Login Gagal', description: 'Terjadi kesalahan saat login Google.' });

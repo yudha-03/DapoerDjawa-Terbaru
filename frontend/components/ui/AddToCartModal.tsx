@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, createContext, useContext, useRef } from 'react';
+import { useState, useCallback, createContext, useContext, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CheckCircle, ShoppingCart, X } from 'lucide-react';
@@ -43,16 +43,14 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
     setClosing(true);
   };
 
-  // After exit transition ends, unmount
-  useEffect(() => {
-    if (!closing) return;
-    const id = setTimeout(() => {
+  // After exit transition ends, unmount via onTransitionEnd
+  const handleTransitionEnd = () => {
+    if (closing) {
       setVisible(false);
       setClosing(false);
       setState(null);
-    }, 200); // match longest transition duration
-    return () => clearTimeout(id);
-  }, [closing]);
+    }
+  };
 
   const formatRupiah = (n: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
@@ -78,6 +76,7 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
               transition: 'opacity 200ms ease, transform 200ms ease',
             }}
             onClick={(e) => e.stopPropagation()}
+            onTransitionEnd={handleTransitionEnd}
             className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-gray-100"
           >
             {/* Header */}

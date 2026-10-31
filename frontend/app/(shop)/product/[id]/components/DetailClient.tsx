@@ -29,7 +29,7 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
   const showCartModal = useCartModal();
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(product?.variants?.[0] || null);
-  const [qty, setQty] = useState(0);
+  const [qty, setQty] = useState(1);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
 
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
@@ -117,6 +117,7 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
       }
 
       await queryClient.invalidateQueries({ queryKey: ['cart'] });
+      await queryClient.invalidateQueries({ queryKey: ['cartCount'] });
       showCartModal({
         productName: product.nama_produk,
         variant: selectedVariant.ukuran || 'Reguler',
@@ -124,7 +125,7 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
         price: Number(selectedVariant.price),
         image: selectedVariant.img || product.variants?.[0]?.img || '/placeholder.jpg',
       });
-      setQty(0);
+      setQty(1);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Terjadi kesalahan yang tidak diketahui.';
       toast.add({ type: 'error', title: message });
@@ -147,7 +148,15 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
         rating: newRating,
         comment: newComment.trim(),
       }]).select().single();
-      if (error) throw error;
+      if (error) {
+        // Handle duplicate review (unique constraint violation)
+        if (error.code === '23505' || error.message?.toLowerCase().includes('duplicate') || error.message?.toLowerCase().includes('unique')) {
+          toast.add({ type: 'error', title: 'Anda sudah memberikan ulasan untuk varian ini.' });
+          setIsSubmittingReview(false);
+          return;
+        }
+        throw error;
+      }
       if (data) {
         setReviews((current) => [data as Review, ...current]);
         setNewComment('');

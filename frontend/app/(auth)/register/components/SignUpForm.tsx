@@ -43,7 +43,7 @@ export default function SignUpForm() {
   }, [step]);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (/^[a-zA-Z\s]*$/.test(e.target.value)) setName(e.target.value);
+    if (/^[a-zA-Z\s.\-']*$/.test(e.target.value)) setName(e.target.value);
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -52,6 +52,9 @@ export default function SignUpForm() {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanName || !cleanEmail || !password) {
       return toast.add({ title: 'Pendaftaran Gagal', description: 'Semua kolom wajib diisi.', type: 'error' });
+    }
+    if (!/^[^@\s]+@gmail\.com$/i.test(cleanEmail)) {
+      return toast.add({ title: 'Email Tidak Valid', description: 'Hanya email @gmail.com yang diperbolehkan.', type: 'error' });
     }
     if (password.length < 8) {
       return toast.add({ title: 'Password Lemah', description: 'Password minimal terdiri dari 8 karakter.', type: 'error' });
@@ -150,7 +153,10 @@ export default function SignUpForm() {
     setIsLoading(true);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/verify` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/verify`,
+        queryParams: { hd: 'gmail.com' },
+      },
     });
     if (error) {
       toast.add({ title: 'Pendaftaran Google Gagal', description: 'Proses pendaftaran dengan Google dibatalkan atau bermasalah.', type: 'error' });

@@ -138,10 +138,14 @@ export class BiteshipService {
       .eq('id', orderId)
       .maybeSingle();
 
-    if (orderError) throw new Error(`Database error: ${orderError.message}`);
+    if (orderError) throw new BadRequestException(`Database error: ${orderError.message}`);
     if (!order) throw new NotFoundException('Pesanan tidak ditemukan');
 
     const typedOrder = order as OrderRow;
+
+    if (typedOrder.status !== 'paid') {
+      throw new BadRequestException('Pengiriman hanya bisa dibuat untuk pesanan berstatus "paid"');
+    }
 
     if (typedOrder.biteship_order_id) {
       throw new ConflictException({
@@ -168,7 +172,7 @@ export class BiteshipService {
     }
 
     const { data: claimed, error: claimError } = await supabaseAdmin.rpc('claim_order_shipment', { p_order_id: orderId });
-    if (claimError) throw new Error(`RPC error: ${claimError.message}`);
+    if (claimError) throw new BadRequestException(`RPC error: ${claimError.message}`);
     if (!claimed) {
       throw new ConflictException({ error: 'Pickup sedang diproses sistem lain', orderId: typedOrder.id });
     }
@@ -269,7 +273,7 @@ export class BiteshipService {
 
     if (saveError) {
       this.logger.error(`Gagal update DB setelah shipment: ${saveError.message}`);
-      throw new Error('Gagal update status pesanan');
+      throw new BadGatewayException('Gagal update status pesanan');
     }
     if (!savedOrder) throw new ConflictException('Pesanan sedang diproses');
 
@@ -319,7 +323,7 @@ export class BiteshipService {
 
     const data = await res.json();
     if (!res.ok || !data.success) {
-      throw new Error(data.error || 'Data pelacakan tidak ditemukan');
+      throw new NotFoundException(data.error || 'Data pelacakan tidak ditemukan');
     }
 
     const history = (data.history || []).map(

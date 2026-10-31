@@ -49,7 +49,9 @@ export class PaymentService {
 
     if (orderError || !order) throw new NotFoundException('Order tidak ditemukan');
     if (order.user_id !== userId) throw new ForbiddenException('Anda tidak memiliki akses ke order ini');
-    if (['paid', 'shipped', 'delivered'].includes(order.status)) throw new BadRequestException('Order sudah dibayar');
+    if (order.status !== 'pending') {
+      throw new BadRequestException('Order harus berstatus pending untuk pembayaran');
+    }
 
     const grossAmount = Math.round(Number(order.grand_total));
     if (!grossAmount || grossAmount <= 0) throw new BadRequestException('Total order tidak valid');
@@ -148,18 +150,27 @@ export class PaymentService {
       if (itemsError) {
         this.logger.error('Gagal mengambil order_items:', itemsError);
       } else if (items?.length) {
-        await Promise.all(
-          items
-            .filter((item) => item.variant_id && item.qty)
-            .map((item) =>
-              supabase.rpc('decrement_stock', {
-                variant_id: item.variant_id,
-                qty: Number(item.qty),
-              }).then(({ error: rpcError }) => {
-                if (rpcError) this.logger.error(`Gagal mengurangi stok varian ${item.variant_id}: ${rpcError.message}`);
-              }),
-            ),
-        );
+        const MAX_RETRIES = 3;
+        const RETRY_DELAY_MS = 500;
+
+        for (const item of items.filter((i) => i.variant_id && i.qty)) {
+          let succeeded = false;
+          for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            const { error: rpcError } = await supabase.rpc('decrement_stock', {
+              variant_id: item.variant_id,
+              qty: Number(item.qty),
+            });
+            if (!rpcError) {
+              succeeded = true;
+              break;
+            }
+            this.logger.warn(`Stock decrement attempt ${attempt}/${MAX_RETRIES} failed for variant ${item.variant_id}: ${rpcError.message}`);
+            if (attempt < MAX_RETRIES) await new Promise((r) => setTimeout(r, RETRY_DELAY_MS * attempt));
+          }
+          if (!succeeded) {
+            this.logger.error(`CRITICAL: Stock decrement FAILED after ${MAX_RETRIES} retries for variant ${item.variant_id}, order ${order_id}. Manual review required.`);
+          }
+        }
       }
     }
 

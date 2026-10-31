@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -53,6 +53,17 @@ export default function CheckoutClient() {
   const [debouncedKeyword, setDebouncedKeyword] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedCourierId, setSelectedCourierId] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   const [savedAddresses, setSavedAddresses] = useState<{ id: string; label: string; recipient_name: string; phone: string; street: string; postal_code: string; destination_id: string; destination_label: string; is_default: boolean }[]>([]);
 
   useEffect(() => {
@@ -224,7 +235,7 @@ export default function CheckoutClient() {
         } as ShippingCourier;
       });
     },
-    enabled: !!watchDestId,
+    enabled: !!watchDestId && !!orderData,
   });
 
   const handleSelectDestination = (dest: DestinationResult) => {
@@ -266,7 +277,7 @@ export default function CheckoutClient() {
       }
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/payment/tokenize`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', ...(tokenSession?.access_token ? { Authorization: `Bearer ${tokenSession.access_token}` } : {}) },
-        body: JSON.stringify({ order_id: orderData.id }),
+        body: JSON.stringify({ order_id: orderData?.id }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Gagal mendapatkan token pembayaran');
@@ -298,7 +309,7 @@ export default function CheckoutClient() {
 
   return (
     <>
-    <main className="container mx-auto max-w-7xl px-4 md:px-6 pt-24 lg:pt-32 pb-12 lg:pb-16 flex-1 w-full relative z-0 animate-[fade-in-up_0.4s_ease-out_both]">
+    <main className="container mx-auto max-w-7xl px-4 md:px-6 pt-24 lg:pt-32 pb-12 lg:pb-16 flex-1 w-full relative z-0 animate-none">
       <Script src={`https://app.${process.env.NEXT_PUBLIC_MIDTRANS_ENV === 'production' ? '' : 'sandbox.'}midtrans.com/snap/snap.js`} data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY} strategy="lazyOnload" />
 
       <div className="mb-6 lg:mb-10 text-center md:text-left">
@@ -308,7 +319,7 @@ export default function CheckoutClient() {
 
       <div className="flex flex-col lg:flex-row gap-6 md:gap-10">
         <div className="w-full lg:w-[65%] space-y-6 md:space-y-8">
-          <form id="checkout-form" onSubmit={handleSubmit((data) => paymentMutation.mutate(data))} className="bg-white p-5 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+          <form id="checkout-form" onSubmit={handleSubmit((data) => paymentMutation.mutate(data))} className="bg-white p-5 md:p-8 rounded-2xl shadow-sm border border-gray-100 overflow-visible">
             {savedAddresses.length > 0 && (
               <div className="mb-6 pb-6 border-b border-gray-100">
                 <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Pilih Alamat Tersimpan</p>
@@ -334,7 +345,7 @@ export default function CheckoutClient() {
               <div className="md:col-span-2">
                 <FormField label="Alamat Jalan, No Rumah, RT/RW" name="street" register={register} errors={errors} isTextArea placeholder="Jl. Merdeka No. 123, Blok C..." />
               </div>
-              <div className="md:col-span-2 relative">
+              <div className="md:col-span-2 relative" ref={dropdownRef}>
                 <label className="block text-sm font-semibold mb-1.5">Kecamatan / Kota Tujuan</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

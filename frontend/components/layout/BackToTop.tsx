@@ -18,7 +18,7 @@ export default function BackToTop() {
   return (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className={`fixed bottom-6 left-6 z-[60] flex h-11 w-11 items-center justify-center rounded-full bg-white text-gray-700 shadow-lg border border-gray-200 hover:bg-gray-50 hover:shadow-xl transition-[opacity,transform,box-shadow,background-color] duration-300 active:scale-95 ${
+      className={`fixed bottom-20 left-6 z-[60] flex h-11 w-11 items-center justify-center rounded-full bg-white text-gray-700 shadow-lg border border-gray-200 hover:bg-gray-50 hover:shadow-xl transition-[opacity,transform,box-shadow,background-color] duration-300 active:scale-95 ${
         visible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-75 translate-y-4 pointer-events-none'
       }`}
       aria-label="Kembali ke atas"

@@ -636,9 +636,18 @@ export class AnalyticsService {
       const finalRules = [...unique3, ...unique2];
 
       if (finalRules.length) {
-        await supabase.from('fp_growth_rules').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-        const { error: insertError } = await supabase.from('fp_growth_rules').insert(finalRules);
+        const batchId = new Date().toISOString();
+        const rulesWithBatch = finalRules.map((r) => ({ ...r, batch_id: batchId }));
+        const { error: insertError } = await supabase.from('fp_growth_rules').insert(rulesWithBatch);
         if (insertError) throw new Error(insertError.message);
+        // Delete old rules only after successful insert
+        const { error: deleteError } = await supabase
+          .from('fp_growth_rules')
+          .delete()
+          .neq('batch_id', batchId);
+        if (deleteError) {
+          this.logger.error('Failed to delete old FP-Growth rules:', deleteError.message);
+        }
       }
 
       return {

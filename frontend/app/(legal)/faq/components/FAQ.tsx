@@ -122,7 +122,7 @@ export default function FAQ() {
                     const key = `${category.category}-${idx}`;
                     const isOpen = openIndex === key;
                     return (
-                      <div key={key} className="rounded-xl border border-gray-100 bg-gray-50 overflow-hidden transition-all">
+                      <div key={key} className="rounded-xl border border-gray-100 bg-gray-50 overflow-hidden">
                         <button
                           onClick={() => toggleItem(key)}
                           className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-gray-800 transition hover:bg-gray-100"
@@ -130,7 +130,7 @@ export default function FAQ() {
                           <span>{item.q}</span>
                           <ChevronDown className={`h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                         </button>
-                        <div className={`grid transition-all duration-300 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                        <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                           <div className="overflow-hidden">
                             <p className="px-5 pb-4 text-sm leading-relaxed text-gray-600">{item.a}</p>
                           </div>

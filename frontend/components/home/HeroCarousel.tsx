@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-
-import { Button } from '@/components/ui/button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface Banner {
   id: string | number;
@@ -16,46 +15,108 @@ export interface Banner {
 const isValidLink = (url: string) => url.startsWith('/') || /^https:\/\//i.test(url);
 
 export default function HeroCarousel({ banners }: { banners: Banner[] }) {
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStart = useRef(0);
+  const touchEnd = useRef(0);
 
+  const next = useCallback(() => setCurrent((p) => (p + 1) % banners.length), [banners.length]);
+  const prev = useCallback(() => setCurrent((p) => (p - 1 + banners.length) % banners.length), [banners.length]);
+
+  // Auto-advance with pause on hover
   useEffect(() => {
-    if (banners.length <= 1) return;
-    const timer = setInterval(() => setCurrentSlide((p) => (p + 1) % banners.length), 5000);
+    if (banners.length <= 1 || paused) return;
+    const timer = setInterval(next, 5000);
     return () => clearInterval(timer);
-  }, [banners.length]);
+  }, [banners.length, paused, next]);
+
+  // Swipe handlers
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStart.current = e.targetTouches[0].clientX;
+    touchEnd.current = e.targetTouches[0].clientX;
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    touchEnd.current = e.targetTouches[0].clientX;
+  };
+  const onTouchEnd = () => {
+    const diff = touchStart.current - touchEnd.current;
+    if (Math.abs(diff) > 50) {
+      diff > 0 ? next() : prev();
+    }
+  };
 
   if (!banners?.length) return null;
 
   return (
-    <div className="carousel relative container mx-auto px-4 md:px-0 max-w-[1600px]">
-      <div className="carousel-inner relative w-full rounded-xl shadow-md bg-gray-100 flex items-center justify-center overflow-hidden">
-        {banners.map((c, index) => {
-          const img = (
-            <div className="relative w-full aspect-[16/9] md:aspect-[7/2]">
+    <div className="carousel relative mx-auto w-full max-w-[1600px] px-4 md:px-6 lg:px-8">
+      <div
+        className="carousel-inner relative w-full overflow-hidden rounded-2xl bg-gray-100 shadow-lg"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+      >
+        {/* Aspect ratio container - gradual breakpoints */}
+        <div className="relative w-full aspect-[3/2] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[3/1] xl:aspect-[7/2]">
+          {banners.map((c, index) => {
+            const isActive = index === current;
+            const img = (
               <Image
                 src={c.img}
                 alt={c.alt}
                 fill
                 priority={index === 0}
-                sizes="(max-width: 768px) 100vw, 1200px"
-                className="object-cover"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+                className={`object-cover transition-opacity duration-700 ease-in-out ${isActive ? 'opacity-100' : 'opacity-0'}`}
               />
-            </div>
-          );
-          const safeLink = c.link && isValidLink(c.link) ? c.link : null;
-          return (
-            <div key={c.id} className={`w-full transition-all duration-700 ease-in-out ${index === currentSlide ? 'relative opacity-100 z-10 scale-100' : 'absolute top-0 left-0 opacity-0 z-0 pointer-events-none scale-[1.02]'}`}>
-              {safeLink ? <Link href={safeLink} className="w-full block">{img}</Link> : <div className="w-full block">{img}</div>}
-            </div>
-          );
-        })}
+            );
+            const safeLink = c.link && isValidLink(c.link) ? c.link : null;
+            return (
+              <div
+                key={c.id}
+                className={`absolute inset-0 ${isActive ? 'z-10' : 'z-0 pointer-events-none'}`}
+                aria-hidden={!isActive}
+              >
+                {safeLink ? (
+                  <Link href={safeLink} className="block h-full w-full" tabIndex={isActive ? 0 : -1}>
+                    {img}
+                  </Link>
+                ) : (
+                  img
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Navigation arrows */}
         {banners.length > 1 && (
           <>
-            <Button variant="outline" size="icon" aria-label="Slide sebelumnya" onClick={() => setCurrentSlide((p) => (p - 1 + banners.length) % banners.length)} className="w-8 h-8 absolute left-2 rounded-full bg-white/80 z-20">‹</Button>
-            <Button variant="outline" size="icon" aria-label="Slide selanjutnya" onClick={() => setCurrentSlide((p) => (p + 1) % banners.length)} className="w-8 h-8 absolute right-2 rounded-full bg-white/80 z-20">›</Button>
-            <div className="absolute bottom-3 flex justify-center gap-2 z-20 w-full">
+            <button
+              aria-label="Slide sebelumnya"
+              onClick={prev}
+              className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 md:left-4 md:h-11 md:w-11"
+            >
+              <ChevronLeft className="h-5 w-5 text-gray-700" />
+            </button>
+            <button
+              aria-label="Slide selanjutnya"
+              onClick={next}
+              className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md backdrop-blur-sm transition-all hover:bg-white hover:scale-110 md:right-4 md:h-11 md:w-11"
+            >
+              <ChevronRight className="h-5 w-5 text-gray-700" />
+            </button>
+
+            {/* Dot indicators */}
+            <div className="absolute bottom-3 z-20 flex w-full justify-center gap-2 md:bottom-4">
               {banners.map((_, idx) => (
-                <button key={idx} onClick={() => setCurrentSlide(idx)} className={`h-2 rounded-full transition-all ${idx === currentSlide ? 'bg-gray-900 w-6' : 'bg-gray-400 w-2'}`} />
+                <button
+                  key={idx}
+                  onClick={() => setCurrent(idx)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all duration-300 ${idx === current ? 'w-7 bg-white shadow-md' : 'w-2 bg-white/50 hover:bg-white/70'}`}
+                />
               ))}
             </div>
           </>

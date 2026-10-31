@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -159,8 +160,9 @@ export default function SignUpForm() {
 
   return (
     <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-xl md:p-8">
+      <AnimatePresence mode="wait">
       {step === 'otp' ? (
-        <div className="py-2">
+        <motion.div key="otp" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.25 }} className="py-2">
           <div className="text-center mb-6">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
               <svg className="h-8 w-8 text-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -217,9 +219,9 @@ export default function SignUpForm() {
           <p className="mt-4 text-center text-[11px] text-gray-400">
             Cek folder spam apabila email tidak ditemukan di inbox.
           </p>
-        </div>
+        </motion.div>
       ) : (
-      <>
+      <motion.div key="register" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.25 }}>
       <div className="mb-8 text-center">
         <h1 className="mb-2 text-2xl font-bold">Buat Akun Baru</h1>
         <p className="text-sm text-gray-500">Isi data di bawah untuk membuat akun</p>
@@ -265,8 +267,9 @@ export default function SignUpForm() {
         Sudah punya akun?{' '}
         <Link href="/login" className="font-semibold text-black hover:underline">Masuk</Link>
       </div>
-      </>
+      </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }

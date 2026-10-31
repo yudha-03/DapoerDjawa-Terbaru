@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -47,7 +48,7 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-xl md:p-8">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: 'easeOut' }} className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-xl md:p-8">
       <div className="mb-8 text-center">
         <h1 className="mb-2 text-2xl font-bold">Masuk ke Akun Anda</h1>
         <p className="text-sm text-gray-500">Masukkan email untuk melanjutkan</p>
@@ -94,6 +95,6 @@ export default function LoginForm() {
         Belum punya akun?{' '}
         <Link href="/register" className="font-semibold text-black hover:underline">Daftar</Link>
       </div>
-    </div>
+    </motion.div>
   );
 }

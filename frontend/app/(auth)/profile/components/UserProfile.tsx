@@ -184,7 +184,7 @@ export default function UserProfile() {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-6 shadow-xl md:p-8 animate-pulse">
+      <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-6 shadow-xl md:p-8 animate-shimmer">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 h-24 w-24 rounded-full bg-gray-200" />
           <div className="mx-auto mb-3 h-6 w-48 rounded-md bg-gray-200" />

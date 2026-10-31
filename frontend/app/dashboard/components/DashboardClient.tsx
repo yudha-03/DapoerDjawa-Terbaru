@@ -107,7 +107,7 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
   if (isLoading || !role) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-pulse text-gray-500 font-medium flex items-center gap-2">
+        <div className="animate-shimmer text-gray-500 font-medium flex items-center gap-2">
           <div className="w-5 h-5 border-2 border-gray-500 border-t-transparent rounded-full animate-spin" />
           Memeriksa akses keamanan...
         </div>

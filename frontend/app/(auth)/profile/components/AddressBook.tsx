@@ -150,7 +150,7 @@ export default function AddressBook() {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-6 shadow-xl md:p-8 animate-pulse">
+      <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-6 shadow-xl md:p-8 animate-shimmer">
         <div className="h-6 w-40 rounded bg-gray-200 mb-4" />
         <div className="space-y-3">
           {[1, 2].map((i) => <div key={i} className="h-20 rounded-xl bg-gray-100" />)}

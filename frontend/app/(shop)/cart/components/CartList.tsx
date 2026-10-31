@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -65,14 +65,17 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
           visible: { opacity: 1, transition: { staggerChildren: 0.06 } }
         }}
       >
+      <AnimatePresence mode="popLayout">
         {items.map((item) => (
           <motion.div
             key={item.id}
+            layout
             className="flex flex-col md:flex-row md:items-center p-4 border border-gray-100 rounded-3xl bg-white shadow-sm hover:shadow-md transition-shadow gap-4 md:gap-0"
             variants={{
               hidden: { opacity: 0, x: -20 },
               visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
             }}
+            exit={{ opacity: 0, x: -20, transition: { duration: 0.2 } }}
           >
             <div className="flex items-center gap-4 md:gap-5 flex-1">
               <div className="relative w-20 h-20 md:w-24 md:h-24 bg-gray-50 rounded-2xl overflow-hidden shrink-0 border border-gray-100">
@@ -105,6 +108,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
             </div>
           </motion.div>
         ))}
+      </AnimatePresence>
       </motion.div>
     </div>
   );

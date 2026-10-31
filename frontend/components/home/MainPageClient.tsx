@@ -97,7 +97,7 @@ export default function MainPageClient() {
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
+        transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
       >
         <div className="container mx-auto px-5 max-w-4xl text-center md:text-left">
           <motion.h2
@@ -136,7 +136,7 @@ export default function MainPageClient() {
 
 function MainPageLoading() {
   return (
-    <div className="min-h-screen pt-24 bg-gray-50 animate-pulse flex flex-col items-center px-4 md:px-6 lg:px-8">
+    <div className="min-h-screen pt-24 bg-gray-50 animate-shimmer flex flex-col items-center px-4 md:px-6 lg:px-8">
       <div className="w-full max-w-[1600px] aspect-[3/1] md:aspect-[10/3] lg:aspect-[7/2] bg-gray-200 rounded-2xl mb-10" />
       <div className="w-1/2 h-8 bg-gray-200 rounded" />
     </div>

@@ -85,7 +85,7 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
       <h2 className="mb-6 text-xl font-extrabold text-gray-900">Ringkasan Pesanan</h2>
 
       {isCartLoading ? (
-        <div className="animate-pulse space-y-4">
+        <div className="animate-shimmer space-y-4">
           <div className="h-4 w-full rounded bg-gray-200" />
           <div className="h-10 w-full rounded-xl bg-gray-200" />
           <div className="h-8 w-2/3 rounded bg-gray-200" />

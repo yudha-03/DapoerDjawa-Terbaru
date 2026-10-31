@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { ArrowLeft, Package } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import { supabase } from '@/lib/supabase';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -153,7 +154,7 @@ export default function HistoryClient() {
           <div className="text-center py-10 text-red-500 font-medium text-sm md:text-base">Gagal memuat riwayat pesanan: {(error as Error)?.message || 'Terjadi kesalahan'}</div>
         ) : orders.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 md:py-16 text-center">
-            <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+            <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4 animate-[float_3s_ease-in-out_infinite]">
               <Package className="w-8 h-8 md:w-10 md:h-10 text-gray-300" />
             </div>
             <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Belum Ada Pesanan</h3>
@@ -161,14 +162,22 @@ export default function HistoryClient() {
             <Link href="/#shop" className="bg-black text-white px-6 py-3 rounded-xl text-sm md:text-base font-semibold hover:bg-gray-800 transition shadow-md">Belanja Sekarang</Link>
           </div>
         ) : filteredOrders.length === 0 ? (
+          <AnimatePresence mode="wait">
+          <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
           <div className="flex flex-col items-center justify-center py-12 md:py-16 text-center">
-            <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+            <div className="w-16 h-16 md:w-20 md:h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4 animate-[float_3s_ease-in-out_infinite]">
               <Package className="w-8 h-8 md:w-10 md:h-10 text-gray-300" />
             </div>
             <p className="text-sm md:text-base text-gray-600 font-medium">{EMPTY_MESSAGES[activeTab] || 'Tidak ada pesanan'}</p>
           </div>
+          </motion.div>
+          </AnimatePresence>
         ) : (
+          <AnimatePresence mode="wait">
+          <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
           <OrderList orders={filteredOrders} onOpenDetail={setSelectedOrder} />
+          </motion.div>
+          </AnimatePresence>
         )}
       </div>
 

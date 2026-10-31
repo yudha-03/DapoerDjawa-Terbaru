@@ -130,8 +130,10 @@ export default function FAQ() {
                           <span>{item.q}</span>
                           <ChevronDown className={`h-4 w-4 shrink-0 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                         </button>
-                        <div className={`overflow-hidden transition-all duration-200 ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
-                          <p className="px-5 pb-4 text-sm leading-relaxed text-gray-600">{item.a}</p>
+                        <div className={`grid transition-all duration-300 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                          <div className="overflow-hidden">
+                            <p className="px-5 pb-4 text-sm leading-relaxed text-gray-600">{item.a}</p>
+                          </div>
                         </div>
                       </div>
                     );

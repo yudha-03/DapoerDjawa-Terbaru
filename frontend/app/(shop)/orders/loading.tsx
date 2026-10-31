@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="animate-pulse">
+    <div className="animate-shimmer">
       <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
         <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-gray-200 shrink-0" />
         <div className="space-y-2 w-full">

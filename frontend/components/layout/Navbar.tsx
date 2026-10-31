@@ -53,7 +53,7 @@ export const Footer = () => (
         </div>
         <div className="flex items-center gap-6">
           {socialLinks.map(({ href, img, alt }) => (
-            <a key={alt} href={href} target="_blank" rel="noopener noreferrer" aria-label={alt} className="transition-transform hover:scale-110">
+            <a key={alt} href={href} target="_blank" rel="noopener noreferrer" aria-label={alt} className="transition-transform hover:scale-105">
               <Image src={img} alt={alt} width={32} height={32} className="h-8 w-8" />
             </a>
           ))}
@@ -210,6 +210,7 @@ export default function Navbar() {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 25 }}
                   className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm"
                 >
                   {cartCount > 99 ? '99+' : cartCount}

@@ -155,7 +155,7 @@ export default function CartClient() {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
       className="mx-auto w-full max-w-7xl px-4 py-6 md:py-12 sm:px-6 lg:px-8"
     >
       <Breadcrumbs items={[{ label: 'Keranjang' }]} />

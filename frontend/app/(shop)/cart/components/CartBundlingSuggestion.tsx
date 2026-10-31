@@ -120,7 +120,7 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[1, 2].map((i) => (
-            <div key={i} className="animate-pulse rounded-xl border border-gray-100 bg-white p-3">
+            <div key={i} className="animate-shimmer rounded-xl border border-gray-100 bg-white p-3">
               <div className="flex items-center gap-3">
                 <div className="h-14 w-14 rounded-xl bg-gray-100 shrink-0" />
                 <div className="flex-1 space-y-2">

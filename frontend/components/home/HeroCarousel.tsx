@@ -157,6 +157,7 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
 
   return (
     <div
+      data-carousel
       className={`carousel relative mx-auto w-full ${compact ? '' : 'max-w-[1600px] px-4 md:px-6 lg:px-8'}`}
       role="region"
       aria-roledescription="carousel"

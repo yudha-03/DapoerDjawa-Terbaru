@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,9 +76,14 @@ export default function ProductGrid({ products }: { products: Product[] }) {
             <Button ref={sortBtnRef} variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-8 h-8 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)} aria-label="Urutkan produk" aria-expanded={showSort} aria-haspopup="listbox">
               <svg className="fill-current w-5 h-5 md:w-6 md:h-6 text-gray-600" viewBox="0 0 24 24"><path d="M7 11H17V13H7zM4 7H20V9H4zM10 15H14V17H10z" /></svg>
             </Button>
+            <AnimatePresence>
             {showSort && (
-              <div
-                className="absolute top-12 right-0 w-56 bg-white border border-gray-100 rounded-xl shadow-2xl z-20 overflow-hidden origin-top-right animate-in fade-in zoom-in-95 duration-200"
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: -5 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -5 }}
+                transition={{ duration: 0.15, ease: 'easeOut' }}
+                className="absolute top-12 right-0 w-56 bg-white border border-gray-100 rounded-xl shadow-2xl z-20 overflow-hidden origin-top-right"
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') {
                     setShowSort(false);
@@ -122,8 +127,9 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                     </button>
                   )}
                 </div>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
             <Button variant={showSearch ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-10 h-10 md:w-12 md:h-12 transition-transform active:scale-95" onClick={() => { setShowSearch(!showSearch); if (showSearch) setSearchQuery(''); }} aria-label="Cari produk">
               <svg className="fill-current w-5 h-5 md:w-6 md:h-6 text-gray-600" viewBox="0 0 24 24">
                 {showSearch ? <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /> : <path d="M10,18c1.846,0,3.543-0.635,4.897-1.688l4.396,4.396l1.414-1.414l-4.396-4.396C17.365,13.543,18,11.846,18,10 c0-4.411-3.589-8-8-8s-8,3.589-8,8S5.589,18,10,18z M10,4c3.309,0,6,2.691,6,6s-2.691,6-6,6s-6-2.691-6-6S6.691,4,10,4z" />}

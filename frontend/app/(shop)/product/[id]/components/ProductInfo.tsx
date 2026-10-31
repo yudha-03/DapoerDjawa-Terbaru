@@ -86,14 +86,14 @@ export default function ProductInfo({
             <>
               <button
                 onClick={goPrev}
-                className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm text-gray-700 transition-colors hover:bg-white active:scale-95"
+                className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/90 text-gray-700 transition-colors hover:bg-white active:scale-95"
                 aria-label="Foto sebelumnya"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
                 onClick={goNext}
-                className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm text-gray-700 transition-colors hover:bg-white active:scale-95"
+                className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 z-10 flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-full bg-white/90 text-gray-700 transition-colors hover:bg-white active:scale-95"
                 aria-label="Foto berikutnya"
               >
                 <ChevronRight className="h-5 w-5" />

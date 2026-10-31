@@ -103,7 +103,7 @@ export default function ProductInfo({
                   <button
                     key={i}
                     onClick={() => goTo(i, i > activeIndex ? 1 : -1)}
-                    className={`h-2 rounded-full transition-all duration-300 ${activeIndex === i ? 'w-6 bg-white shadow-sm' : 'w-2 bg-white/50 hover:bg-white/80'}`}
+                    className={`h-2 rounded-full transition-all duration-300 ${activeIndex === i ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'}`}
                     aria-label={`Foto ${i + 1}`}
                   />
                 ))}

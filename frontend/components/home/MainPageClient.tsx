@@ -1,77 +1,17 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 
-import { supabase } from '@/lib/supabase';
 import { Footer } from '../layout/Navbar';
 import HeroCarousel, { Banner } from './HeroCarousel';
 import ProductGrid, { Product } from './ProductGrid';
 
-type Produk = { id: string; nama_produk: string; created_at?: string };
-type ProdukVarian = { id: string; produk_id: string; price: number; img: string | null };
-type MainPageData = { banners: Banner[]; products: Product[] };
-
-async function fetchMainPageData(): Promise<MainPageData> {
-  const [bannerRes, produkRes, variantRes] = await Promise.all([
-    supabase.from('hero_banners').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
-    supabase.from('produk').select('*').order('created_at', { ascending: true }),
-    supabase.from('produk_varian').select('*'),
-  ]);
-  if (bannerRes.error) throw new Error(`Banner error: ${bannerRes.error.message}`);
-  if (produkRes.error) throw new Error(`Produk error: ${produkRes.error.message}`);
-  if (variantRes.error) throw new Error(`Varian error: ${variantRes.error.message}`);
-  const banners = (bannerRes.data ?? []).map((b) => ({
-    id: b.id,
-    img: b.image_url,
-    alt: b.title || 'Hero Banner Dapoer Djawa',
-    link: b.link_url,
-    title: b.title || null,
-    subtitle: b.subtitle || null,
-    promoCode: b.promo_code || null,
-    ctaText: b.cta_text || null,
-  }));
-  const products = ((produkRes.data as Produk[]) ?? []).map((p) => {
-    const variants = ((variantRes.data as ProdukVarian[]) ?? []).filter((v) => v.produk_id === p.id);
-    const minPrice = variants.length ? Math.min(...variants.map((v) => v.price)) : 0;
-    return {
-      id: p.id,
-      name: p.nama_produk,
-      price: minPrice,
-      img: variants[0]?.img ?? '/placeholder.png',
-      link: `/product/${p.id}`,
-    };
-  });
-  return { banners, products };
+interface MainPageClientProps {
+  banners: Banner[];
+  products: Product[];
 }
 
-export default function MainPageClient() {
-  const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['mainPageData'],
-    queryFn: fetchMainPageData,
-    staleTime: 300000,
-    refetchOnWindowFocus: false,
-    retry: 2,
-  });
-
-  if (isLoading) return <MainPageLoading />;
-
-  if (isError) {
-    return (
-      <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="text-center max-w-md">
-          <div className="text-4xl mb-4">😥</div>
-          <h1 className="text-lg font-bold text-gray-900">Gagal Memuat Halaman</h1>
-          <button onClick={() => refetch()} className="mt-4 px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition">
-            Coba Lagi
-          </button>
-          {error instanceof Error && <p className="mt-4 text-xs text-gray-400">Gagal memuat data. Silakan coba lagi.</p>}
-        </div>
-      </main>
-    );
-  }
-
-  const { banners = [], products = [] } = data ?? {};
+export default function MainPageClient({ banners, products }: MainPageClientProps) {
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -131,14 +71,5 @@ export default function MainPageClient() {
       </motion.section>
       <Footer />
     </section>
-  );
-}
-
-function MainPageLoading() {
-  return (
-    <div className="min-h-screen pt-24 bg-gray-50 animate-shimmer flex flex-col items-center px-4 md:px-6 lg:px-8">
-      <div className="w-full max-w-[1600px] aspect-[3/1] md:aspect-[10/3] lg:aspect-[7/2] bg-gray-200 rounded-2xl mb-10" />
-      <div className="w-1/2 h-8 bg-gray-200 rounded" />
-    </div>
   );
 }

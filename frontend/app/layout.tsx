@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Inter } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 
 import BackToTop from '@/components/layout/BackToTop';
@@ -12,8 +12,7 @@ import { Toaster } from '@/components/ui/toast';
 import { STORE_DESCRIPTION, STORE_DOMAIN, STORE_NAME } from '@/lib/store-defaults';
 import { cn } from '@/lib/utils';
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -45,9 +44,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="id"
       suppressHydrationWarning
-      className={cn('font-sans', geist.variable)}
+      className={cn('font-sans', inter.variable)}
     >
-      <body className={`${inter.className} font-normal text-gray-800 antialiased overflow-y-scroll`} suppressHydrationWarning>
+      <body className="font-sans font-normal text-gray-800 antialiased overflow-y-scroll" suppressHydrationWarning>
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:text-black">
           Langsung ke konten utama
         </a>

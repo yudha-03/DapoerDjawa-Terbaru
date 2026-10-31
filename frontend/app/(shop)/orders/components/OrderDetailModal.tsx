@@ -308,7 +308,7 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
             {isCancellable && (
               <button type="button" onClick={handleCancelOrder} disabled={isCancelling} className="w-full sm:w-auto px-6 py-2.5 md:py-3 border border-red-200 text-red-600 rounded-xl font-bold text-sm hover:bg-red-50 active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2 disabled:opacity-50">
                 {isCancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
-                {order.status?.toLowerCase() === 'paid' ? 'Ajukan Pembatalan' : 'Batalkan Pesanan'}
+                {['paid', 'settlement', 'lunas'].includes(order.status?.toLowerCase() || '') ? 'Ajukan Pembatalan' : 'Batalkan Pesanan'}
               </button>
             )}
             <button type="button" onClick={handleDownloadInvoice} className="w-full sm:w-auto px-6 py-2.5 md:py-3 border border-gray-300 text-gray-700 rounded-xl font-bold text-sm hover:bg-gray-50 active:scale-[0.98] transition shadow-sm flex items-center justify-center gap-2">

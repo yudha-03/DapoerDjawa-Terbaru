@@ -38,6 +38,7 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
       }
       setAppliedPromo(prev => prev ? { ...prev, discountAmount: newDiscount } : null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- appliedPromo intentionally omitted to avoid infinite loop; setAppliedPromo callback reads latest state
   }, [subtotal]);
 
   const checkPromoMutation = useMutation({

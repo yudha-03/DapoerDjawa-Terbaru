@@ -204,9 +204,13 @@ export default function AddressBook() {
   const handleSetDefault = async (id: string) => {
     if (!userId) return;
     try {
-      await supabase.from('addresses').update({ is_default: false }).eq('user_id', userId);
-      const { error } = await supabase.from('addresses').update({ is_default: true }).eq('id', id).eq('user_id', userId);
-      if (error) throw error;
+      const { error } = await supabase.rpc('swap_default_address', { p_user_id: userId, p_address_id: id });
+      if (error) {
+        // Fallback if RPC doesn't exist: sequential updates
+        await supabase.from('addresses').update({ is_default: false }).eq('user_id', userId).eq('is_default', true);
+        const { error: setErr } = await supabase.from('addresses').update({ is_default: true }).eq('id', id).eq('user_id', userId);
+        if (setErr) throw setErr;
+      }
       toast.add({ type: 'success', title: 'Alamat utama diperbarui' });
     } catch {
       toast.add({ type: 'error', title: 'Gagal mengubah alamat utama' });

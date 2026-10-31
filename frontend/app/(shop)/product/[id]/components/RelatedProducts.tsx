@@ -28,7 +28,7 @@ function ProductCard({ product, showConfidence }: { product: RelatedProduct | Fp
 
   return (
     <motion.div variants={cardVariants}>
-      <Link href={`/product/${product.id}`} className="group relative flex flex-col overflow-hidden rounded-xl md:rounded-2xl bg-white transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border border-gray-100 h-full">
+      <Link href={`/product/${product.id}`} className="group relative flex flex-col overflow-hidden rounded-xl md:rounded-2xl bg-white transition-shadow duration-300 hover:shadow-xl md:hover:-translate-y-1 md:transition-all md:duration-300 border border-gray-100 h-full">
         {showConfidence && confidence > 0 && (
           <div className="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 shadow-sm">
             <TrendingUp className="h-2.5 w-2.5 text-white" />
@@ -36,7 +36,7 @@ function ProductCard({ product, showConfidence }: { product: RelatedProduct | Fp
           </div>
         )}
         <div className="relative aspect-square overflow-hidden bg-gray-50">
-          <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-300 md:group-hover:scale-110" />
+          <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition-transform duration-500 ease-out will-change-transform md:group-hover:scale-110" />
         </div>
         <div className="flex flex-col p-3 md:p-4">
           <h3 className="mb-1 text-xs md:text-sm font-bold text-gray-800 truncate">{product.name}</h3>

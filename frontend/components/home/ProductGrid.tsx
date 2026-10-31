@@ -155,9 +155,9 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                   visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } },
                 }}
               >
-                <Link href={p.link} className="group flex flex-col h-full bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-gray-200 hover:-translate-y-1">
+                <Link href={p.link} className="group flex flex-col h-full bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden border border-gray-100 hover:border-gray-200 md:hover:-translate-y-1 md:transition-all md:duration-300">
                   <div className="relative aspect-square bg-gray-50 overflow-hidden">
-                    <Image src={p.img} alt={p.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover md:group-hover:scale-105 transition-transform duration-300" />
+                    <Image src={p.img} alt={p.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover md:group-hover:scale-105 transition-transform duration-500 ease-out will-change-transform" />
                     <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
                   <div className="p-4 md:p-5 flex flex-col grow">

@@ -79,7 +79,7 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
           >
             <div className="flex items-center gap-4 md:gap-5 flex-1">
               <div className="relative w-20 h-20 md:w-24 md:h-24 bg-gray-50 rounded-2xl overflow-hidden shrink-0 border border-gray-100">
-                <Image src={item.img} alt={item.name} fill sizes="(max-width: 768px) 80px, 96px" className="object-cover hover:scale-105 transition-transform duration-500" />
+                <Image src={item.img} alt={item.name} fill sizes="(max-width: 768px) 80px, 96px" className="object-cover md:hover:scale-105 transition-transform duration-500 ease-out will-change-transform" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-gray-900 text-base md:text-lg mb-1 truncate">{item.name}</h3>

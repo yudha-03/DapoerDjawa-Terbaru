@@ -397,7 +397,7 @@ export class AnalyticsService {
     }
   }
 
-  async generateFpGrowthRules(minSupport = 0.03, minConfidence = 0.3) {
+  async generateFpGrowthRules(minSupport = 0.05, minConfidence = 0.4) {
     try {
       const supabase = this.supabaseService.adminClient;
 

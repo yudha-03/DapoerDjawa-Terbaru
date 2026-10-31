@@ -38,10 +38,6 @@ const hasOverlay = (b: Banner) => b.title || b.subtitle || b.promoCode;
 /** Detect device with real hover capability (not touch-only) */
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
 
-/** Detect prefers-reduced-motion */
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /* ------------------------------------------------------------------ */
 /*  PromoCodeBadge                                                    */
 /* ------------------------------------------------------------------ */
@@ -112,17 +108,11 @@ function ProgressBar({ running, duration, slideKey }: { running: boolean; durati
 export default function HeroCarousel({ banners, compact = false }: { banners: Banner[]; compact?: boolean }) {
   const [current, setCurrent] = useState(0);
   const [hovered, setHovered] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
   const progressKey = useRef(0); // force progress bar restart
-
-  // Detect reduced motion on mount (hanya untuk animasi transisi, bukan autoplay)
-  useEffect(() => {
-    setReducedMotion(prefersReducedMotion());
-  }, []);
 
   // Autoplay selalu aktif, pause saat hover (desktop only)
   const shouldAutoplay = !hovered && banners.length > 1;
@@ -188,7 +178,7 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
 
   if (!banners?.length) return null;
 
-  const transitionDuration = reducedMotion ? 0 : TRANSITION_MS;
+  const transitionDuration = TRANSITION_MS;
 
   return (
     <div

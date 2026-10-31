@@ -23,14 +23,14 @@ export default function Sidebar({ role, activeTab, setActiveTab }: SidebarProps)
         <p className="text-sm font-bold text-gray-800 capitalize">{role}</p>
       </div>
 
-      <nav className="flex md:flex-col gap-1 overflow-x-auto scrollbar-hide">
+      <nav className="flex md:flex-col gap-1 overflow-x-auto scrollbar-hide pb-1 md:pb-0 -mb-1 md:mb-0">
         {NAV_ITEMS
           .filter((item) => item.roles.includes(role))
           .map((item) => (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`whitespace-nowrap text-left px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+              className={`whitespace-nowrap text-left px-3 sm:px-4 py-2.5 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                 activeTab === item.id
                   ? 'bg-black text-white'
                   : 'text-gray-600 hover:bg-gray-100'

@@ -70,7 +70,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                     <p className="mt-1.5 text-sm text-gray-500 leading-relaxed">{state.description}</p>
                   )}
                 </div>
-                <button onClick={() => handleClose(false)} className="shrink-0 rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
+                <button onClick={() => handleClose(false)} className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
                   <X className="h-4 w-4" />
                 </button>
               </div>

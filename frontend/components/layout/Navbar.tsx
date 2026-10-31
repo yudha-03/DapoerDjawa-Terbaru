@@ -53,7 +53,7 @@ export const Footer = () => (
         </div>
         <div className="flex items-center gap-6">
           {socialLinks.map(({ href, img, alt }) => (
-            <a key={alt} href={href} target="_blank" rel="noopener noreferrer" aria-label={alt} className="transition-transform hover:scale-105">
+            <a key={alt} href={href} target="_blank" rel="noopener noreferrer" aria-label={alt} className="flex items-center justify-center p-2 rounded-full transition-transform hover:scale-105">
               <Image src={img} alt={alt} width={32} height={32} className="h-8 w-8" />
             </a>
           ))}
@@ -141,7 +141,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setIsMenuOpen((prev) => !prev)}
-            className="block cursor-pointer rounded-lg p-2 text-gray-700 hover:bg-gray-100 hover:text-black md:hidden transition-colors"
+            className="block cursor-pointer rounded-lg p-2.5 text-gray-700 hover:bg-gray-100 hover:text-black md:hidden transition-colors"
             aria-label="Toggle Menu"
             aria-expanded={isMenuOpen}
           >

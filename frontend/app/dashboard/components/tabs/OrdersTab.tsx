@@ -262,7 +262,8 @@ export default function OrdersTab() {
         <h2 className="text-lg sm:text-2xl font-bold text-gray-800">Daftar Pesanan</h2>
       </div>
 
-      <div className="border rounded-md overflow-hidden overflow-x-auto">
+      <div className="border rounded-md overflow-hidden -mx-3 sm:mx-0">
+        <div className="overflow-x-auto">
         <Table>
           <TableHeader className="bg-gray-50">
             <TableRow>
@@ -321,6 +322,7 @@ export default function OrdersTab() {
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {!isLoading && orders.length > ITEMS_PER_PAGE && (

@@ -42,7 +42,7 @@ export default function Contact() {
           <ArrowLeft className="h-4 w-4" /> Kembali ke Beranda
         </Link>
         <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm md:p-12">
-          <h1 className="mb-2 text-3xl font-bold text-gray-900">Hubungi Kami</h1>
+          <h1 className="mb-2 text-2xl md:text-3xl font-bold text-gray-900">Hubungi Kami</h1>
           <p className="mb-8 border-b border-gray-100 pb-8 text-sm text-gray-500">
             Ada pertanyaan, saran, atau kendala? Kami senang mendengar dari Anda. Silakan hubungi kami melalui salah satu kanal berikut.
           </p>

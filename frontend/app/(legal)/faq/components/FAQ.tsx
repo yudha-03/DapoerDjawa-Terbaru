@@ -109,7 +109,7 @@ export default function FAQ() {
           <ArrowLeft className="h-4 w-4" /> Kembali ke Beranda
         </Link>
         <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm md:p-12">
-          <h1 className="mb-2 text-3xl font-bold text-gray-900">Pertanyaan Umum (FAQ)</h1>
+          <h1 className="mb-2 text-2xl md:text-3xl font-bold text-gray-900">Pertanyaan Umum (FAQ)</h1>
           <p className="mb-8 border-b border-gray-100 pb-8 text-sm text-gray-500">
             Temukan jawaban atas pertanyaan yang sering diajukan seputar DapoerDjawa.
           </p>

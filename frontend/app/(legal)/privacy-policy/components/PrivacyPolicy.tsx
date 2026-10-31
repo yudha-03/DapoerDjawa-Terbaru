@@ -14,7 +14,7 @@ export default function PrivacyPolicy() {
           <ArrowLeft className="h-4 w-4" /> Kembali ke Beranda
         </Link>
         <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm md:p-12">
-          <h1 className="mb-2 text-3xl font-bold text-gray-900">Kebijakan Privasi</h1>
+          <h1 className="mb-2 text-2xl md:text-3xl font-bold text-gray-900">Kebijakan Privasi</h1>
           <p className="mb-8 border-b border-gray-100 pb-8 text-sm text-gray-500">Pembaruan Terakhir: Oktober 2026</p>
           <div className="space-y-8 text-gray-600">
             <section>

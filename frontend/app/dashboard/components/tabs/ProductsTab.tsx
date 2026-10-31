@@ -466,7 +466,7 @@ export default function ProductsTab() {
         <input type="text" placeholder="Cari nama produk atau ukuran..." className="w-full border-none bg-transparent text-sm text-gray-800 outline-none focus:ring-0" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} aria-label="Cari produk" />
       </div>
 
-      <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
+      <div className="overflow-hidden rounded-none sm:rounded-xl border bg-white shadow-sm -mx-3 sm:mx-0">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-gray-50 font-medium text-gray-600">

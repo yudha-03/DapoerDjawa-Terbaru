@@ -176,7 +176,7 @@ export default function SignUpForm() {
             <p className="mt-1 text-sm font-bold text-gray-900">{email.trim().toLowerCase()}</p>
           </div>
 
-          <div className="flex justify-center gap-2 mb-6" onPaste={handleOtpPaste}>
+          <div className="flex justify-center gap-1.5 sm:gap-2 mb-6" onPaste={handleOtpPaste}>
             {otp.map((digit, i) => (
               <input
                 key={i}
@@ -190,7 +190,7 @@ export default function SignUpForm() {
                 onKeyDown={(e) => handleOtpKeyDown(i, e)}
                 disabled={isVerifying}
                 aria-label={`Kode OTP digit ${i + 1}`}
-                className="h-12 w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-all focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
+                className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl border-2 border-gray-200 text-center text-lg font-bold text-gray-900 outline-none transition-all focus:border-black focus:ring-2 focus:ring-black/10 disabled:opacity-50"
               />
             ))}
           </div>

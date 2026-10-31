@@ -111,7 +111,7 @@ export default function ReviewSection({
           )}
         </div>
 
-        <div className="w-full lg:w-2/3 flex flex-col gap-4 md:gap-6 max-h-125 md:max-h-150 overflow-y-auto pr-2 md:pr-4 custom-scrollbar">
+        <div className="w-full lg:w-2/3 flex flex-col gap-4 md:gap-6 max-h-[60vh] md:max-h-125 overflow-y-auto pr-2 md:pr-4 custom-scrollbar">
           {reviews.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 md:py-20 text-center bg-gray-50 rounded-2xl md:rounded-[2rem] border border-gray-100">
               <Star className="w-10 h-10 md:w-12 md:h-12 text-gray-200 mb-3 md:mb-4" />
@@ -154,7 +154,7 @@ export default function ReviewSection({
 
                     {isAdmin && (
                       <div className="mt-3 md:mt-4 flex items-center gap-3 md:gap-4">
-                        <button type="button" onClick={() => handleDeleteReview(rev.id)} className="text-[10px] md:text-xs font-semibold text-red-500 hover:text-red-700 transition">Hapus Ulasan</button>
+                        <button type="button" onClick={() => handleDeleteReview(rev.id)} className="text-xs p-2 font-semibold text-red-500 hover:text-red-700 transition">Hapus Ulasan</button>
                         <button
                           type="button"
                           disabled={isSubmittingReply}
@@ -162,7 +162,7 @@ export default function ReviewSection({
                             if (isReplying) { setReplyingTo(null); setReplyText(''); return; }
                             setReplyingTo(rev.id); setReplyText(rev.reply || '');
                           }}
-                          className="text-[10px] md:text-xs font-semibold text-blue-600 hover:text-blue-800 transition disabled:opacity-50"
+                          className="text-xs p-2 font-semibold text-blue-600 hover:text-blue-800 transition disabled:opacity-50"
                         >
                           {isReplying ? 'Tutup' : rev.reply ? 'Edit Balasan' : 'Balas'}
                         </button>

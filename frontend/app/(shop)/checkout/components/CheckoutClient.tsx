@@ -360,7 +360,7 @@ export default function CheckoutClient() {
                 </div>
                 {errors.destinationId && <p className="text-red-500 text-xs mt-1.5 font-medium">{errors.destinationId.message}</p>}
                 {showDropdown && keyword.length >= 3 && (
-                  <ul className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl max-h-60 overflow-y-auto">
+                  <ul className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-xl max-h-48 overflow-y-auto">
                     {isSearchingDest ? (
                       <li className="px-4 py-8 text-center text-sm text-gray-500 flex flex-col items-center gap-2"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /> Mencari wilayah...</li>
                     ) : searchResults?.length ? (
@@ -419,7 +419,7 @@ export default function CheckoutClient() {
         </div>
 
         <div className="w-full lg:w-[35%]">
-          <div className="bg-white border border-gray-100 rounded-2xl p-5 md:p-7 lg:sticky top-28 shadow-sm">
+          <div className="bg-white border border-gray-100 rounded-2xl p-5 md:p-7 lg:sticky lg:top-28 shadow-sm">
             <h2 className="uppercase tracking-wide font-bold text-gray-900 text-base md:text-lg mb-5 md:mb-6 pb-2 border-b border-gray-100">Ringkasan Pesanan</h2>
             {isOrderLoading ? (
               <div className="flex items-center justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div>

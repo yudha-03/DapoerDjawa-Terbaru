@@ -606,9 +606,9 @@ export default function SettingsTab() {
               banners.map((b) => (
                 <div
                   key={b.id}
-                  className="p-5 flex items-center justify-between hover:bg-gray-50 transition gap-4"
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-gray-50 transition gap-4"
                 >
-                  <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex items-center gap-4 min-w-0 flex-1">
                     <Image
                       src={b.image_url}
                       alt={b.title}
@@ -1076,7 +1076,7 @@ export default function SettingsTab() {
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-gray-700">Tanggal Mulai</label>
                     <input

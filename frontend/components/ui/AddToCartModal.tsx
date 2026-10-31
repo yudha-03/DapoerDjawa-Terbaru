@@ -71,7 +71,7 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
                   </div>
                   <span className="text-sm font-bold text-gray-900">Ditambahkan ke Keranjang</span>
                 </div>
-                <button onClick={close} className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
+                <button onClick={close} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
                   <X className="h-4 w-4" />
                 </button>
               </div>

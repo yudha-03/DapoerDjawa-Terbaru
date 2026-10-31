@@ -530,7 +530,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
               <ChevronDown className={`h-4 w-4 transition-transform ${showFpGrowthPanel ? 'rotate-180' : ''}`} />
             </button>
             {showFpGrowthPanel && (
-              <div className="absolute left-0 sm:right-0 sm:left-auto top-full mt-2 w-80 sm:w-96 origin-top-right rounded-2xl border border-amber-100 bg-white p-5 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="absolute right-0 sm:right-0 sm:left-auto top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 origin-top-right rounded-2xl border border-amber-100 bg-white p-5 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100">
                     <SlidersHorizontal className="h-4 w-4 text-amber-700" />
@@ -779,7 +779,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
                     )}
                   </div>
                 </div>
-                <div className="text-sm font-bold text-gray-800">
+                <div className="text-sm font-bold text-gray-800 break-words">
                   {rule.product_a} <span className="text-amber-600">→</span> {rule.product_b}
                 </div>
                 <div className="mt-2 space-y-1 text-xs text-gray-600">

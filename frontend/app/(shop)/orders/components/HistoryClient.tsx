@@ -88,7 +88,7 @@ export default function HistoryClient() {
     <div>
       <Breadcrumbs items={[{ label: 'Keranjang', href: '/cart' }, { label: 'Riwayat Belanja' }]} />
       <div className="flex items-center gap-3 md:gap-4 mb-6 md:mb-8">
-        <Link href="/cart" className="p-2 bg-white rounded-full border border-gray-200 hover:bg-gray-100 transition shadow-sm shrink-0">
+        <Link href="/cart" className="p-2.5 bg-white rounded-full border border-gray-200 hover:bg-gray-100 transition shadow-sm shrink-0">
           <ArrowLeft className="w-4 h-4 md:w-5 md:h-5 text-gray-700" />
         </Link>
         <div>
@@ -110,7 +110,7 @@ export default function HistoryClient() {
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveTab(tab.key)}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-colors shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-colors shrink-0 ${
                       isActive
                         ? 'bg-black text-white'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'

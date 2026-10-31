@@ -20,7 +20,7 @@ export default function ReturnPolicy() {
         </Link>
 
         <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm md:p-12">
-          <h1 className="mb-2 text-3xl font-bold text-gray-900">Kebijakan Pengembalian</h1>
+          <h1 className="mb-2 text-2xl md:text-3xl font-bold text-gray-900">Kebijakan Pengembalian</h1>
           <p className="mb-8 border-b border-gray-100 pb-8 text-sm text-gray-500">Pembaruan Terakhir: Agustus 2026</p>
 
           <div className="mb-8 flex gap-3 rounded-xl border border-orange-100 bg-orange-50 p-4">

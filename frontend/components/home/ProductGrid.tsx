@@ -73,7 +73,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
             )}
           </div>
           <div className="flex items-center gap-2 relative" ref={sortRef}>
-            <Button ref={sortBtnRef} variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-8 h-8 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)} aria-label="Urutkan produk" aria-expanded={showSort} aria-haspopup="listbox">
+            <Button ref={sortBtnRef} variant={showSort ? 'secondary' : 'ghost'} size="icon" className="rounded-full w-10 h-10 md:w-10 md:h-10" onClick={() => setShowSort(!showSort)} aria-label="Urutkan produk" aria-expanded={showSort} aria-haspopup="listbox">
               <svg className="fill-current w-5 h-5 md:w-6 md:h-6 text-gray-600" viewBox="0 0 24 24"><path d="M7 11H17V13H7zM4 7H20V9H4zM10 15H14V17H10z" /></svg>
             </Button>
             <AnimatePresence>
@@ -140,7 +140,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
         {filteredProducts.length > 0 ? (
           <motion.div
             key={sortOrder + searchQuery}
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-8"
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-8"
             initial="hidden"
             animate="visible"
             variants={{

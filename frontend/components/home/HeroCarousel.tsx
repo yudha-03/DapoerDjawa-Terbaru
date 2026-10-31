@@ -119,13 +119,13 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
   const touchEndX = useRef(0);
   const progressKey = useRef(0); // force progress bar restart
 
-  // Detect reduced motion on mount
+  // Detect reduced motion on mount (hanya untuk animasi transisi, bukan autoplay)
   useEffect(() => {
     setReducedMotion(prefersReducedMotion());
   }, []);
 
-  // Autoplay selalu aktif (desktop + mobile), pause saat hover (desktop only)
-  const shouldAutoplay = !hovered && !reducedMotion && banners.length > 1;
+  // Autoplay selalu aktif, pause saat hover (desktop only)
+  const shouldAutoplay = !hovered && banners.length > 1;
 
   /* ---- Timer management ---- */
   const clearTimer = useCallback(() => {
@@ -142,15 +142,12 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
 
   useEffect(() => {
     clearTimer();
-    console.log('[Carousel] shouldAutoplay:', shouldAutoplay, 'hovered:', hovered, 'reducedMotion:', reducedMotion, 'banners:', banners.length, 'current:', current);
     if (!shouldAutoplay) return;
-    console.log('[Carousel] scheduling advance in', SLIDE_INTERVAL, 'ms');
     timerRef.current = setTimeout(() => {
-      console.log('[Carousel] advancing!');
       advance();
     }, SLIDE_INTERVAL);
     return clearTimer;
-  }, [shouldAutoplay, current, advance, clearTimer, hovered, reducedMotion, banners.length]);
+  }, [shouldAutoplay, current, advance, clearTimer]);
 
   /* ---- Manual navigation: reset timer, autoplay tetap jalan ---- */
   const goTo = useCallback((index: number) => {

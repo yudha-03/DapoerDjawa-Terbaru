@@ -113,22 +113,19 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
   const [current, setCurrent] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
   const progressKey = useRef(0); // force progress bar restart
 
-  // Detect mobile + reduced motion on mount
+  // Detect reduced motion on mount
   useEffect(() => {
-    setIsMobile(!canHover());
     setReducedMotion(prefersReducedMotion());
   }, []);
 
-  // Mobile → no autoplay (standar universal e-commerce)
-  // Reduced motion → no autoplay
-  const shouldAutoplay = !hovered && !isMobile && !reducedMotion && banners.length > 1;
+  // Autoplay selalu aktif (desktop + mobile), pause saat hover (desktop only)
+  const shouldAutoplay = !hovered && !reducedMotion && banners.length > 1;
 
   /* ---- Timer management ---- */
   const clearTimer = useCallback(() => {

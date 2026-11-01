@@ -182,6 +182,84 @@ export const QUESTIONS: SiteQuestion[] = [
     inFaqSchema: true,
     gbpSeed: false,
   },
+  // === Buying Intent (harvest + fanout) ===
+  {
+    id: 'kirim-luar-kota',
+    question: 'Apakah DapoerDjawa melayani pengiriman luar kota Balikpapan?',
+    answer:
+      'Ya, kami melayani pengiriman ke seluruh Indonesia melalui Biteship. Saat checkout, sistem otomatis menghitung ongkos kirim berdasarkan alamat tujuan. Pengiriman dalam Balikpapan umumnya 1-2 hari, luar Kalimantan 3-7 hari kerja tergantung kurir yang dipilih.',
+    source: 'harvest',
+    category: 'Pengiriman',
+    routes: ['/faq'],
+    inFaqSchema: true,
+    gbpSeed: true,
+  },
+  {
+    id: 'minimum-order',
+    question: 'Apakah ada minimum pemesanan?',
+    answer:
+      'Tidak ada minimum order. Anda bisa memesan mulai dari 1 toples. Setiap produk tersedia dalam kemasan 300 gram dan 500 gram.',
+    source: 'harvest',
+    category: 'Pemesanan',
+    routes: ['/faq'],
+    inFaqSchema: true,
+    gbpSeed: true,
+  },
+  {
+    id: 'hampers-kustomisasi',
+    question: 'Apakah bisa pesan hampers atau paket kustomisasi?',
+    answer:
+      'Saat ini DapoerDjawa belum menyediakan layanan hampers kustomisasi melalui website. Namun, Anda bisa memesan beberapa produk sekaligus dan sistem kami akan memberikan rekomendasi bundling otomatis berdasarkan pola belanja pelanggan lain.',
+    source: 'fanout',
+    category: 'Pemesanan',
+    routes: ['/faq'],
+    inFaqSchema: true,
+    gbpSeed: true,
+  },
+  {
+    id: 'packing-aman',
+    question: 'Bagaimana pengemasan produk untuk pengiriman?',
+    answer:
+      'Semua produk dikemas dalam toples kedap udara, kemudian dibungkus bubble wrap dan dimasukkan ke dalam kardus. Pengemasan dirancang agar kue kering tetap utuh dan renyah saat sampai tujuan.',
+    source: 'fanout',
+    category: 'Pengiriman',
+    routes: ['/faq'],
+    inFaqSchema: true,
+    gbpSeed: true,
+  },
+  {
+    id: 'pesan-lebaran',
+    question: 'Kapan sebaiknya memesan kue kering untuk Lebaran?',
+    answer:
+      'Kami menyarankan memesan minimal 2-3 minggu sebelum Lebaran. Menjelang hari raya, permintaan meningkat dan beberapa varian bisa kehabisan stok. Pesan lebih awal untuk memastikan ketersediaan produk favorit Anda.',
+    source: 'harvest',
+    category: 'Pemesanan',
+    routes: ['/faq'],
+    inFaqSchema: true,
+    gbpSeed: true,
+  },
+  {
+    id: 'halal',
+    question: 'Apakah produk DapoerDjawa halal?',
+    answer:
+      'Semua produk DapoerDjawa dibuat dari bahan baku halal. Kami menggunakan mentega, tepung, gula, selai, dan keju yang tersedia di pasaran lokal Balikpapan. Proses pembuatan dilakukan di dapur rumahan yang bersih dan higienis.',
+    source: 'harvest',
+    category: 'Produk',
+    routes: ['/faq'],
+    inFaqSchema: true,
+    gbpSeed: true,
+  },
+  {
+    id: 'rekomendasi-bundling',
+    question: 'Apa itu rekomendasi bundling di DapoerDjawa?',
+    answer:
+      'DapoerDjawa menggunakan algoritma FP-Growth untuk menganalisis pola belanja pelanggan. Saat Anda melihat produk atau keranjang belanja, sistem otomatis menampilkan produk yang sering dibeli bersamaan, lengkap dengan persentase kepercayaan (confidence), sehingga memudahkan Anda menemukan kombinasi kue kering yang cocok.',
+    source: 'fanout',
+    category: 'Produk',
+    routes: ['/faq'],
+    inFaqSchema: true,
+    gbpSeed: false,
+  },
 ];
 
 /** Group questions by category */

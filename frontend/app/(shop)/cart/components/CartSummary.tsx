@@ -53,7 +53,7 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
         { headers: { Authorization: `Bearer ${session.access_token}` } },
       );
       const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Gagal memvalidasi promo.');
+      if (!res.ok) throw new Error(result.error || result.message || 'Gagal memvalidasi promo.');
       return result;
     },
     onSuccess: (data) => {

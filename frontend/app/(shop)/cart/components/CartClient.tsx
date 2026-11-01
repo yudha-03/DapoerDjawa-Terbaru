@@ -147,7 +147,7 @@ export default function CartClient() {
       });
 
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Gagal membuat pesanan');
+      if (!response.ok) throw new Error(result.error || result.message || 'Gagal membuat pesanan');
       return result.order_id;
     },
     onSuccess: (newOrderId) => {

@@ -42,6 +42,14 @@ function VerifyContent() {
       // Enforce gmail.com only - reject workspace/custom domains
       if (!user.email.endsWith('@gmail.com')) {
         toast.add({ type: 'error', title: 'Email Tidak Diizinkan', description: 'Hanya akun @gmail.com yang dapat mendaftar.' });
+        // Delete rejected OAuth user from auth.users via backend
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) {
+          await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/reject-oauth`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${session.access_token}` },
+          }).catch(() => {});
+        }
         await supabase.auth.signOut();
         router.replace('/register');
         return;

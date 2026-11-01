@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { SupabaseModule } from './config/supabase.config';
 import { AdminModule } from './modules/admin/admin.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { BiteshipModule } from './modules/biteship/biteship.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentModule } from './modules/payment/payment.module';
@@ -27,6 +28,7 @@ class HealthController {
     SupabaseModule,
     AdminModule,
     AnalyticsModule,
+    AuthModule,
     BiteshipModule,
     OrdersModule,
     PaymentModule,

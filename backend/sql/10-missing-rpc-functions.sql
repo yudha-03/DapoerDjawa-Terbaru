@@ -2,6 +2,7 @@
 -- Jalankan di Supabase SQL Editor (idempotent - aman dijalankan ulang)
 
 -- 1. decrement_stock: dipanggil oleh payment webhook saat status = paid
+DROP FUNCTION IF EXISTS decrement_stock(UUID, INTEGER);
 CREATE OR REPLACE FUNCTION decrement_stock(p_variant_id UUID, p_qty INTEGER)
 RETURNS VOID AS $$
 BEGIN

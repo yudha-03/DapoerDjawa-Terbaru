@@ -315,10 +315,10 @@ export class OrdersService {
         grand_total: grandTotal,
         customer_note: payload.customerNote,
         status: 'pending',
-        total_weight: totalWeight,
-        total_length: totalLength,
-        total_width: totalWidth,
-        total_height: totalHeight,
+        total_weight: Math.ceil(totalWeight),
+        total_length: Math.ceil(totalLength),
+        total_width: Math.ceil(totalWidth),
+        total_height: Math.ceil(totalHeight),
         shipping_area_id: destinationAreaId,
       })
       .eq('id', orderId)

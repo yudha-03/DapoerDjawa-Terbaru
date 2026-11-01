@@ -10,6 +10,21 @@ import { getStatusLabel, getStatusBadgeStyle } from '@/lib/constants';
 type OrderListProps = { orders: Order[]; onOpenDetail: (order: Order) => void; };
 
 export default function OrderList({ orders, onOpenDetail }: OrderListProps) {
+  if (orders.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mb-4">
+          <Package className="w-10 h-10 text-amber-400" />
+        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">Belum Ada Pesanan</h3>
+        <p className="text-gray-500 mb-6 max-w-sm">Anda belum memiliki pesanan. Yuk mulai belanja kue kering favorit Anda!</p>
+        <Link href="/#shop" className="px-6 py-3 bg-amber-600 text-white rounded-xl font-semibold hover:bg-amber-700 transition-colors">
+          Mulai Belanja
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 md:space-y-6">
       {orders.map((order) => {

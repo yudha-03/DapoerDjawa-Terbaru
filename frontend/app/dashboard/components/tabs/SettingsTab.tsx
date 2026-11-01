@@ -533,9 +533,39 @@ export default function SettingsTab() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-        <Loader2 className="w-8 h-8 animate-spin mb-2 text-amber-600" />
-        <p className="font-medium">Memuat Pengaturan...</p>
+      <div className="space-y-8 max-w-5xl pb-10 animate-pulse">
+        <div>
+          <div className="h-8 bg-gray-200 rounded-lg w-56 mb-2" />
+          <div className="h-4 bg-gray-200 rounded w-80" />
+        </div>
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="bg-gray-50/50 border-b border-gray-100 p-4 sm:p-6 flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <div className="w-5 h-5 bg-gray-200 rounded" />
+                <div className="h-5 bg-gray-200 rounded w-40" />
+              </div>
+              <div className="h-9 bg-gray-200 rounded-xl w-32" />
+            </div>
+            <div className="p-5 space-y-4">
+              {[1, 2].map((j) => (
+                <div key={j} className="flex items-center justify-between">
+                  <div className="flex items-center gap-4 flex-1">
+                    <div className="w-24 h-12 bg-gray-200 rounded-lg shrink-0" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-4 bg-gray-200 rounded w-3/4" />
+                      <div className="h-3 bg-gray-200 rounded w-1/2" />
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <div className="h-8 w-8 bg-gray-200 rounded-lg" />
+                    <div className="h-8 w-8 bg-gray-200 rounded-lg" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     );
   }

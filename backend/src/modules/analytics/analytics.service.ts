@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { SupabaseService } from '../../config/supabase.config';
 import { MemoryCache } from '../../common/utils/cache.util';
@@ -441,6 +441,12 @@ export class AnalyticsService {
         const items = order.order_items as unknown as Array<{ product_name: string }>;
         return Array.from(new Set(items.map((item) => item.product_name)));
       });
+
+      if (allBaskets.length > 10_000) {
+        throw new BadRequestException(
+          'Terlalu banyak transaksi. Maksimum 10.000 transaksi untuk analisis FP-Growth.',
+        );
+      }
 
       const result = runFpGrowth(allBaskets, minSupport, minConfidence);
       if (!result) return { success: true, totalRules: 0, processData: null };

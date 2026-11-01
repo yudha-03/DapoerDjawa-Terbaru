@@ -209,8 +209,12 @@ export default function OrdersTab() {
               <p className="text-sm text-gray-500">Memuat data pesanan...</p>
             </div>
           ) : orders.length === 0 ? (
-            <div className="flex items-center justify-center h-32 text-gray-500 text-sm">
-              Belum ada pesanan masuk.
+            <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+              <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mb-3">
+                <Package className="w-8 h-8 text-amber-400" />
+              </div>
+              <h4 className="text-sm font-semibold text-gray-900 mb-1">Belum Ada Pesanan Masuk</h4>
+              <p className="text-xs text-gray-500 max-w-xs">Pesanan dari pelanggan akan muncul di sini setelah mereka melakukan transaksi.</p>
             </div>
           ) : (
             paginatedOrders.map((order) => (
@@ -270,8 +274,14 @@ export default function OrdersTab() {
               </TableRow>
             ) : orders.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center h-32 text-gray-500">
-                  Belum ada pesanan masuk.
+                <TableCell colSpan={6} className="text-center py-12">
+                  <div className="flex flex-col items-center justify-center">
+                    <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mb-3">
+                      <Package className="w-8 h-8 text-amber-400" />
+                    </div>
+                    <h4 className="text-sm font-semibold text-gray-900 mb-1">Belum Ada Pesanan Masuk</h4>
+                    <p className="text-xs text-gray-500 max-w-xs">Pesanan dari pelanggan akan muncul di sini setelah mereka melakukan transaksi.</p>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (

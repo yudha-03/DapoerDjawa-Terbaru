@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MapPin, Truck, CheckCircle, Loader2, AlertCircle, Search, Map } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
+import { sanitizeInput } from '@/lib/sanitize';
 import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
 import { Footer } from '@/components/layout/Footer';
@@ -261,15 +262,15 @@ export default function CheckoutClient() {
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {})
         },
         body: JSON.stringify({
-          customerName: formData.name,
+          customerName: sanitizeInput(formData.name),
           customerPhone: formData.phone,
-          shippingAddress: formData.street,
-          shippingCity: formData.destinationLabel,
+          shippingAddress: sanitizeInput(formData.street),
+          shippingCity: sanitizeInput(formData.destinationLabel),
           shippingPostalCode: formData.postalCode,
           shippingCourier: formData.courierName,
           shippingCost: formData.courierPrice,
           shippingAreaId: formData.destinationId,
-          customerNote: formData.customerNote,
+          customerNote: formData.customerNote ? sanitizeInput(formData.customerNote) : undefined,
         })
       });
       if (!finalizeRes.ok) {

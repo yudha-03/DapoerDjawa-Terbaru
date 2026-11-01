@@ -15,6 +15,7 @@ describe('HttpExceptionFilter', () => {
     host = {
       switchToHttp: () => ({
         getResponse: () => ({ status: mockStatus }),
+        getRequest: () => ({ method: 'GET', url: '/test' }),
       }),
     };
   });

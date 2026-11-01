@@ -710,6 +710,17 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
         </div>
       </div>
 
+      {showFpGrowthResults && fpGrowthRules.length === 0 && (
+        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-xs">
+          <div className="flex flex-col items-center py-8 text-center">
+            <div className="w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center mb-3">
+              <Sparkles className="w-8 h-8 text-purple-400" />
+            </div>
+            <h4 className="text-sm font-semibold text-gray-900 mb-1">Belum Ada Rekomendasi</h4>
+            <p className="text-xs text-gray-500 max-w-xs">Tidak ditemukan pola bundling dengan parameter saat ini. Coba turunkan nilai minimum support atau confidence, lalu jalankan ulang.</p>
+          </div>
+        </div>
+      )}
       {showFpGrowthResults && fpGrowthRules.length > 0 && (
         <div className="rounded-2xl border border-amber-100 bg-white p-3 sm:p-6 shadow-xs">
           <div className="mb-4 sm:mb-5 flex items-center gap-2">

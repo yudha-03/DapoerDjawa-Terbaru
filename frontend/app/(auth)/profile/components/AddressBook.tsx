@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle, Loader2, MapPin, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react';
 
 import { supabase } from '@/lib/supabase';
+import { sanitizeInput } from '@/lib/sanitize';
 import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -152,10 +153,17 @@ export default function AddressBook() {
 
     setIsSaving(true);
     try {
+      const sanitizedForm = {
+        ...form,
+        recipient_name: sanitizeInput(form.recipient_name),
+        street: sanitizeInput(form.street),
+        destination_label: sanitizeInput(form.destination_label),
+      };
+
       if (editingId) {
         const { error } = await supabase
           .from('addresses')
-          .update({ ...form, updated_at: new Date().toISOString() })
+          .update({ ...sanitizedForm, updated_at: new Date().toISOString() })
           .eq('id', editingId)
           .eq('user_id', userId);
         if (error) throw error;
@@ -164,7 +172,7 @@ export default function AddressBook() {
         const isFirst = addresses.length === 0;
         const { error } = await supabase
           .from('addresses')
-          .insert({ ...form, user_id: userId, is_default: isFirst });
+          .insert({ ...sanitizedForm, user_id: userId, is_default: isFirst });
         if (error) throw error;
         toast.add({ type: 'success', title: 'Alamat berhasil ditambahkan' });
       }

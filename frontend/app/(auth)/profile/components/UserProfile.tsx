@@ -7,6 +7,7 @@ import { Check, Eye, EyeOff, Key, Loader2, LogOut, Mail, Pencil, Phone, Shield, 
 import type { User as SupabaseUser } from '@supabase/supabase-js';
 
 import { supabase } from '@/lib/supabase';
+import { sanitizeInput } from '@/lib/sanitize';
 import { toast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
 
@@ -109,7 +110,7 @@ export default function UserProfile() {
     setIsSaving(true);
     try {
       const updateData = editField === 'name'
-        ? { nama_user: trimmed }
+        ? { nama_user: sanitizeInput(trimmed) }
         : { no_hp: trimmed || null };
 
       const { error } = await supabase

@@ -24,10 +24,10 @@ BEGIN
   FROM promo_codes
   WHERE UPPER(code) = UPPER(p_promo_code)
     AND is_active = true
-    AND (valid_from IS NULL OR valid_from <= NOW())
-    AND (valid_until IS NULL OR valid_until >= NOW())
+    AND (start_date IS NULL OR start_date <= NOW())
+    AND (end_date IS NULL OR end_date >= NOW())
     AND (usage_limit IS NULL OR used_count < usage_limit)
-    AND (min_purchase IS NULL OR p_subtotal >= min_purchase)
+    AND (min_order_value IS NULL OR p_subtotal >= min_order_value)
   FOR UPDATE;
 
   IF NOT FOUND THEN

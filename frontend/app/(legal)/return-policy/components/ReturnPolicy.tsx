@@ -28,7 +28,7 @@ export default function ReturnPolicy() {
               <h2 className="mb-3 text-lg font-bold text-gray-900">2. Barang yang Tidak Dapat Dikembalikan</h2>
               <ul className="list-disc space-y-2 pl-5 leading-relaxed">
                 <li>Produk yang rusak akibat kesalahan penggunaan atau kelalaian pihak pembeli.</li>
-                <li>Produk makanan/minuman yang kemasannya sudah dibuka (kecuali terbukti basi/berjamur saat kemasan masih tersegel).</li>
+                <li>Produk makanan yang kemasannya sudah dibuka (kecuali terbukti basi/berjamur saat kemasan masih tersegel).</li>
                 <li>Produk yang dibeli dalam masa promo <em>Clearance Sale</em> atau cuci gudang (kecuali dinyatakan lain).</li>
               </ul>
             </section>

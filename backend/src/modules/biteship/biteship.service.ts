@@ -215,7 +215,7 @@ export class BiteshipService {
       items: [
         {
           name: typedOrder.invoice_number ? `Pesanan ${typedOrder.invoice_number}` : 'Pesanan DapoerDjawa',
-          description: 'Pesanan makanan DapoerDjawa',
+          description: 'Pesanan kue kering DapoerDjawa',
           category: 'food_and_drink',
           value: orderValue,
           quantity: totalQty,

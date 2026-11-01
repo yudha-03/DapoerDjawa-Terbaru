@@ -18,7 +18,6 @@ export const metadata: Metadata = {
     description: `Aneka kue kering premium khas rumahan dari ${STORE_NAME} Balikpapan.`,
     url: STORE_DOMAIN,
     siteName: STORE_NAME,
-    images: [{ url: '/logo.png', width: 800, height: 600 }],
     locale: 'id_ID',
     type: 'website',
   },

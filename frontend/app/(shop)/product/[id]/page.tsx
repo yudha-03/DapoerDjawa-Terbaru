@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!data) return { title: `Produk Tidak Ditemukan | ${STORE_NAME}` };
 
   const title = `${data.nama_produk} | ${STORE_NAME}`;
-  const description = data.deskripsi ? `${data.deskripsi.slice(0, 150)}...` : `Kue kering premium dari ${STORE_NAME}`;
-  const image = data.foto_2 || '/placeholder.png';
+  const description = data.deskripsi
+    ? data.deskripsi.slice(0, data.deskripsi.lastIndexOf(' ', 150) > 80 ? data.deskripsi.lastIndexOf(' ', 150) : 150)
+    : `Kue kering premium dari ${STORE_NAME}`;
 
   return {
     title,
@@ -27,14 +28,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title,
       description,
       url: `/product/${id}`,
-      images: [{ url: image, width: 1200, height: 630, alt: data.nama_produk }],
-      type: 'article',
+      type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [image],
     },
     alternates: { canonical: `/product/${id}` },
   };
@@ -105,23 +104,35 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     });
   }
 
+  const offers = product.variants.map((v) => ({
+    '@type': 'Offer' as const,
+    sku: v.id,
+    price: v.price,
+    priceCurrency: 'IDR',
+    availability: v.stok > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    itemCondition: 'https://schema.org/NewCondition',
+  }));
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    'name': product.nama_produk,
-    'image': product.foto_2,
-    'description': product.deskripsi,
-    'brand': {
-      '@type': 'Brand',
-      'name': 'DapoerDjawa'
-    },
-    'sku': product.id,
-    'offers': {
+    name: product.nama_produk,
+    image: product.foto_2,
+    description: product.deskripsi,
+    brand: { '@type': 'Brand', name: 'DapoerDjawa' },
+    sku: product.id,
+    category: 'Kue Kering',
+    offers: {
       '@type': 'AggregateOffer',
-      'lowPrice': product.variants.length > 0 ? Math.min(...product.variants.map(v => v.price)) : 0,
-      'priceCurrency': 'IDR',
-      'availability': product.variants.some(v => v.stok > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
-    }
+      lowPrice: product.variants.length > 0 ? Math.min(...product.variants.map((v) => v.price)) : 0,
+      highPrice: product.variants.length > 0 ? Math.max(...product.variants.map((v) => v.price)) : 0,
+      priceCurrency: 'IDR',
+      offerCount: product.variants.length,
+      availability: product.variants.some((v) => v.stok > 0)
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      offers,
+    },
   };
 
   const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');

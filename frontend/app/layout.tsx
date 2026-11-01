@@ -11,6 +11,7 @@ import { ConfirmProvider } from '@/components/ui/ConfirmDialog';
 import { CartModalProvider } from '@/components/ui/AddToCartModal';
 import { Toaster } from '@/components/ui/toast';
 import { STORE_DESCRIPTION, STORE_DOMAIN, STORE_NAME } from '@/lib/store-defaults';
+import { JsonLd, buildRootGraph } from '@/components/seo/StructuredData';
 import { cn } from '@/lib/utils';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -31,13 +32,11 @@ export const metadata: Metadata = {
     siteName: STORE_NAME,
     type: 'website',
     locale: 'id_ID',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: STORE_NAME }],
   },
   twitter: {
     card: 'summary_large_image',
     title: STORE_NAME,
     description: STORE_DESCRIPTION,
-    images: ['/og-image.png'],
   },
 };
 
@@ -49,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={cn('font-sans', inter.variable)}
     >
       <body className="font-sans font-normal text-gray-800 antialiased overflow-y-scroll" suppressHydrationWarning>
+        <JsonLd data={buildRootGraph()} />
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg focus:text-black">
           Langsung ke konten utama
         </a>

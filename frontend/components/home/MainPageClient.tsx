@@ -30,22 +30,8 @@ export default function MainPageClient({ banners, products }: MainPageClientProp
     return () => observer.disconnect();
   }, []);
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Bakery',
-    name: 'DapoerDjawa',
-    image: 'https://www.dapoerdjawa.my.id/logo.png',
-    '@id': 'https://www.dapoerdjawa.my.id',
-    url: 'https://www.dapoerdjawa.my.id',
-    telephone: '+6289538327063',
-    address: { '@type': 'PostalAddress', streetAddress: 'Perum BDS 2', addressLocality: 'Balikpapan', addressRegion: 'Kalimantan Timur', addressCountry: 'ID' },
-    description: 'UMKM rumahan yang menyajikan kue kering premium di Balikpapan.',
-    priceRange: '$$',
-  };
-
   return (
     <section className="bg-gray-50 text-gray-800 pt-24 min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <HeroCarousel banners={banners} />
       <ProductGrid products={products} />
       <section

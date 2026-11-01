@@ -200,40 +200,7 @@ export class AdminService {
       );
     }
 
-    // Restore stok apabila cancel/refund dari status paid — BEFORE status update
-    if (['cancelled', 'refunded'].includes(status) && ['paid', 'cancel_requested'].includes(currentStatus)) {
-      const { data: items, error: itemsFetchError } = await supabase
-        .from('order_items')
-        .select('variant_id, qty')
-        .eq('order_id', orderId);
-      if (itemsFetchError) {
-        throw new InternalServerErrorException('Gagal mengambil item pesanan untuk pengembalian stok');
-      }
-      if (items && items.length > 0) {
-        const results = await Promise.all(
-          items.map((item) =>
-            supabase.rpc('increment_stock', {
-              p_variant_id: item.variant_id,
-              p_qty: item.qty,
-            }),
-          ),
-        );
-        const failedRpc = results.find((r) => r.error);
-        if (failedRpc) {
-          this.logger.error('Failed to restore stock:', failedRpc.error);
-          throw new InternalServerErrorException('Gagal mengembalikan stok, status tidak diubah');
-        }
-        this.logger.log(`Stock restored for cancelled order ${orderId}`);
-      }
-    }
-
-    // B-6: Restore promo usage on cancel/refund (before status update, but non-blocking)
-    if (['cancelled', 'refunded'].includes(status) && currentOrder.promo_code && Number(currentOrder.discount) > 0) {
-      await restorePromoUsage(supabase, currentOrder.promo_code);
-      this.logger.log(`Promo usage restored for code ${currentOrder.promo_code} (order ${orderId})`);
-    }
-
-    // Update status — only after pre-conditions are met
+    // 1. Update status FIRST (atomic lock)
     const { data, error } = await supabase
       .from('orders')
       .update({ status })
@@ -242,8 +209,46 @@ export class AdminService {
       .select('id, status')
       .single();
     if (error || !data) {
-      this.logger.error('Failed to update order status:', error?.message || 'No rows updated (concurrent modification)');
       throw new ConflictException('Gagal mengubah status pesanan (status sudah berubah oleh operasi lain)');
+    }
+
+    // 2. THEN restore stock (only if cancel/refund from paid)
+    if (['cancelled', 'refunded'].includes(status) && ['paid', 'cancel_requested'].includes(currentStatus)) {
+      try {
+        const { data: items } = await supabase
+          .from('order_items')
+          .select('variant_id, qty')
+          .eq('order_id', orderId);
+        if (items?.length) {
+          const results = await Promise.all(
+            items.map((item) =>
+              supabase.rpc('increment_stock', {
+                p_variant_id: item.variant_id,
+                p_qty: item.qty,
+              }),
+            ),
+          );
+          const failedRpc = results.find((r) => r.error);
+          if (failedRpc) {
+            this.logger.error('Failed to restore stock, rolling back status:', failedRpc.error);
+            // Rollback status
+            await supabase.from('orders').update({ status: currentStatus }).eq('id', orderId);
+            throw new InternalServerErrorException('Gagal mengembalikan stok, status dikembalikan');
+          }
+          this.logger.log(`Stock restored for cancelled order ${orderId}`);
+        }
+      } catch (err) {
+        if (err instanceof InternalServerErrorException) throw err;
+        this.logger.error('Failed to restore stock:', err);
+        await supabase.from('orders').update({ status: currentStatus }).eq('id', orderId);
+        throw new InternalServerErrorException('Gagal mengembalikan stok, status dikembalikan');
+      }
+    }
+
+    // 3. Restore promo usage (non-blocking)
+    if (['cancelled', 'refunded'].includes(status) && currentOrder.promo_code && Number(currentOrder.discount) > 0) {
+      await restorePromoUsage(supabase, currentOrder.promo_code);
+      this.logger.log(`Promo usage restored for code ${currentOrder.promo_code} (order ${orderId})`);
     }
 
     return { success: true, order: data };

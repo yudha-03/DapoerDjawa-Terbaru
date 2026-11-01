@@ -229,16 +229,25 @@ export class BiteshipService {
 
     const cleanPayload = Object.fromEntries(Object.entries(payload).filter(([, value]) => value != null));
 
-    const biteshipResponse = await fetch(BITESHIP_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: biteshipApiKey,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(cleanPayload),
-      signal: AbortSignal.timeout(20000),
-    });
+    let biteshipResponse: Response;
+    try {
+      biteshipResponse = await fetch(BITESHIP_API_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: biteshipApiKey,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(cleanPayload),
+        signal: AbortSignal.timeout(20000),
+      });
+    } catch (err) {
+      await supabaseAdmin.from('orders').update({ shipment_requested_at: null }).eq('id', orderId).is('biteship_order_id', null);
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new BadGatewayException('Layanan pengiriman tidak merespons, coba lagi nanti');
+      }
+      throw new BadGatewayException('Gagal menghubungi layanan pengiriman');
+    }
 
     if (!biteshipResponse.ok) {
       const errorMessage = await getBiteshipError(biteshipResponse);
@@ -316,10 +325,18 @@ export class BiteshipService {
       .split(' ')[0]
       .replace(/[^a-z0-9]/g, '');
 
-    const res = await fetch(
-      `https://api.biteship.com/v1/trackings/${safeResi}/couriers/${safeCourier}`,
-      { method: 'GET', headers: { Authorization: biteshipApiKey }, signal: AbortSignal.timeout(15000) },
-    );
+    let res: Response;
+    try {
+      res = await fetch(
+        `https://api.biteship.com/v1/trackings/${safeResi}/couriers/${safeCourier}`,
+        { method: 'GET', headers: { Authorization: biteshipApiKey }, signal: AbortSignal.timeout(15000) },
+      );
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new BadGatewayException('Layanan pengiriman tidak merespons, coba lagi nanti');
+      }
+      throw new BadGatewayException('Gagal menghubungi layanan pengiriman');
+    }
 
     const data = (await res.json()) as BiteshipTrackingResponse;
     if (!res.ok || !data.success) {

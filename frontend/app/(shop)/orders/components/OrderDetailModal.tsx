@@ -91,7 +91,7 @@ export default function OrderDetailModal({ order, open, onOpenChange, onOrderUpd
         },
       });
       const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Gagal membatalkan pesanan');
+      if (!res.ok) throw new Error(result.error || result.message || 'Gagal membatalkan pesanan');
       toast.add({ type: 'success', title: result.message || 'Pesanan dibatalkan' });
       onOrderUpdated?.();
       handleOpenChange(false);

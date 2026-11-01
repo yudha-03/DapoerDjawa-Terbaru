@@ -1,6 +1,6 @@
 import * as crypto from 'crypto';
 
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
@@ -55,22 +55,30 @@ export class PaymentService {
     const grossAmount = Math.round(Number(order.grand_total));
     if (!grossAmount || grossAmount <= 0) throw new BadRequestException('Total order tidak valid');
 
-    const response = await fetch(this.getMidtransBaseUrl(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
-      },
-      body: JSON.stringify({
-        transaction_details: { order_id: String(orderId), gross_amount: grossAmount },
-        customer_details: {
-          first_name: order.customer_name ? String(order.customer_name) : undefined,
-          phone: order.customer_phone ? String(order.customer_phone) : undefined,
+    let response: Response;
+    try {
+      response = await fetch(this.getMidtransBaseUrl(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
         },
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
+        body: JSON.stringify({
+          transaction_details: { order_id: String(orderId), gross_amount: grossAmount },
+          customer_details: {
+            first_name: order.customer_name ? String(order.customer_name) : undefined,
+            phone: order.customer_phone ? String(order.customer_phone) : undefined,
+          },
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new BadGatewayException('Layanan pembayaran tidak merespons, coba lagi nanti');
+      }
+      throw new BadGatewayException('Gagal menghubungi layanan pembayaran');
+    }
 
     const data = (await response.json()) as MidtransSnapResponse;
     if (!response.ok) {

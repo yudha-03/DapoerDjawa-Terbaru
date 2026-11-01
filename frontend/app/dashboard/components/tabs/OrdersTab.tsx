@@ -27,7 +27,7 @@ interface TrackingHistory {
 
 const ITEMS_PER_PAGE = 10;
 
-const getStatusLabel = (status: string): string => {
+const getStatusLabel = (status: string = ''): string => {
   const labels: Record<string, string> = {
     draft: 'Draft',
     pending: 'Menunggu',
@@ -209,7 +209,7 @@ export default function OrdersTab() {
         body: JSON.stringify({ status: 'cancelled' }),
       });
       const result = await res.json();
-      if (!res.ok) throw new Error(result.message || 'Gagal membatalkan pesanan');
+      if (!res.ok) throw new Error(result.error || result.message || 'Gagal membatalkan pesanan');
       toast.add({ type: 'success', title: 'Pesanan berhasil dibatalkan' });
       if (selectedOrder) {
         setSelectedOrder({ ...selectedOrder, status: 'cancelled' });

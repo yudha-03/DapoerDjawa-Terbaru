@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 interface BiteshipPricing {
@@ -39,53 +39,67 @@ export class ShippingService {
       }],
     };
 
-    const response = await fetch('https://api.biteship.com/v1/rates/couriers', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: biteshipApiKey },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) {
-      this.logger.error(`Biteship Rates Fetch Failed: Status ${response.status}`);
-      return { data: [], error: 'Gagal memuat ongkos kirim' };
-    }
+    try {
+      const response = await fetch('https://api.biteship.com/v1/rates/couriers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: biteshipApiKey },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) {
+        this.logger.error(`Biteship Rates Fetch Failed: Status ${response.status}`);
+        return { data: [], error: 'Gagal memuat ongkos kirim' };
+      }
 
-    const result = await response.json();
-    return {
-      data: (result.pricing ?? []).map(
-        ({ courier_code, courier_service_name, price, shipment_duration_range, shipment_duration_unit }: BiteshipPricing) => ({
-          id: `${courier_code}-${courier_service_name.replace(/\s+/g, '')}`,
-          code: courier_code,
-          name: `${courier_code.toUpperCase()} - ${courier_service_name}`,
-          cost: price,
-          estimation: `${shipment_duration_range} ${shipment_duration_unit}`,
-        }),
-      ),
-    };
+      const result = await response.json();
+      return {
+        data: (result.pricing ?? []).map(
+          ({ courier_code, courier_service_name, price, shipment_duration_range, shipment_duration_unit }: BiteshipPricing) => ({
+            id: `${courier_code}-${courier_service_name.replace(/\s+/g, '')}`,
+            code: courier_code,
+            name: `${courier_code.toUpperCase()} - ${courier_service_name}`,
+            cost: price,
+            estimation: `${shipment_duration_range} ${shipment_duration_unit}`,
+          }),
+        ),
+      };
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new BadGatewayException('Layanan pengiriman tidak merespons, coba lagi nanti');
+      }
+      throw new BadGatewayException('Gagal menghubungi layanan pengiriman');
+    }
   }
 
   async searchAreas(search: string) {
     if (!search || search.length < 3) return { data: [] };
 
     const biteshipApiKey = this.configService.getOrThrow<string>('BITESHIP_API_KEY');
-    const response = await fetch(
-      `https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(search)}&type=single`,
-      { method: 'GET', headers: { Authorization: biteshipApiKey }, signal: AbortSignal.timeout(10000) },
-    );
-    if (!response.ok) {
-      this.logger.error(`Biteship Area Fetch Failed: Status ${response.status}`);
-      return { data: [], error: 'Gagal memuat wilayah' };
-    }
+    try {
+      const response = await fetch(
+        `https://api.biteship.com/v1/maps/areas?countries=ID&input=${encodeURIComponent(search)}&type=single`,
+        { method: 'GET', headers: { Authorization: biteshipApiKey }, signal: AbortSignal.timeout(10000) },
+      );
+      if (!response.ok) {
+        this.logger.error(`Biteship Area Fetch Failed: Status ${response.status}`);
+        return { data: [], error: 'Gagal memuat wilayah' };
+      }
 
-    const result = await response.json();
-    return {
-      data: (result.areas ?? []).map(
-        ({ id, name, administrative_division_level_1_name, administrative_division_level_2_name }: BiteshipArea) => ({
-          id,
-          name,
-          label: `${name}, ${administrative_division_level_2_name}, ${administrative_division_level_1_name}`,
-        }),
-      ),
-    };
+      const result = await response.json();
+      return {
+        data: (result.areas ?? []).map(
+          ({ id, name, administrative_division_level_1_name, administrative_division_level_2_name }: BiteshipArea) => ({
+            id,
+            name,
+            label: `${name}, ${administrative_division_level_2_name}, ${administrative_division_level_1_name}`,
+          }),
+        ),
+      };
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new BadGatewayException('Layanan pengiriman tidak merespons, coba lagi nanti');
+      }
+      throw new BadGatewayException('Gagal menghubungi layanan pengiriman');
+    }
   }
 }

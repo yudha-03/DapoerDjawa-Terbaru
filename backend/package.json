@@ -12,10 +12,7 @@
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "loadtest": "artillery run loadtest/load-test.yml",
-    "loadtest:smoke": "artillery run loadtest/smoke-test.yml",
-    "loadtest:stress": "artillery run loadtest/stress-test.yml"
+    "test:cov": "jest --coverage"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",
@@ -39,7 +36,6 @@
     "@types/compression": "^1.8.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.0.0",
-    "artillery": "^2.0.34",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15"
   }

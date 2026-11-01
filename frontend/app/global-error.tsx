@@ -2,7 +2,7 @@
 
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="id">
       <body className="min-h-screen bg-gray-50 flex items-center justify-center p-4">

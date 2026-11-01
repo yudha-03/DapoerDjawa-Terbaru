@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, createContext, useContext, useRef } from 'react';
-import { AlertTriangle, Loader2, X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 
 type ConfirmOptions = {
   title: string;
@@ -34,6 +34,12 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const handleClose = (result: boolean) => {
+    resolveRef.current?.(result);
+    resolveRef.current = null;
+    setVisible(false);
+  };
+
   // Trigger enter transition on next frame after mount
   useEffect(() => {
     if (state?.open) {
@@ -53,12 +59,6 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [state?.open]);
-
-  const handleClose = (result: boolean) => {
-    resolveRef.current?.(result);
-    resolveRef.current = null;
-    setVisible(false);
-  };
 
   const handleTransitionEnd = () => {
     if (!visible) {

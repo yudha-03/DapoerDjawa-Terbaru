@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Link2, Loader2, Minus, Plus, ShoppingCart, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -33,16 +33,17 @@ export default function ProductInfo({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [slideDir, setSlideDir] = useState(0);
-  const hasInteracted = useRef(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting carousel index on variant change
     setActiveIndex(0);
     setSlideDir(0);
-    hasInteracted.current = false;
+    setHasInteracted(false);
   }, [selectedVariant]);
 
   const goTo = (next: number, dir: number) => {
-    hasInteracted.current = true;
+    setHasInteracted(true);
     setSlideDir(dir);
     setActiveIndex(next);
   };
@@ -68,7 +69,7 @@ export default function ProductInfo({
             <motion.div
               key={activeIndex}
               custom={slideDir}
-              initial={hasInteracted.current ? { x: slideDir > 0 ? '40%' : '-40%', opacity: 0 } : false}
+              initial={hasInteracted ? { x: slideDir > 0 ? '40%' : '-40%', opacity: 0 } : false}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: slideDir > 0 ? '-40%' : '40%', opacity: 0 }}
               transition={{ duration: 0.25, ease: 'easeInOut' }}

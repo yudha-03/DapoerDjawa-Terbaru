@@ -85,7 +85,6 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [stats, setStats] = useState(initialStats);
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -100,8 +99,6 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
         const data = await res.json();
         if (data.success) setStats(data);
       } catch {
-      } finally {
-        setIsLoadingStats(false);
       }
     };
     fetchStats();
@@ -109,7 +106,7 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
 
   const {
     totalRevenue = 0,
-    totalOrders = 0,
+    // totalOrders not directly displayed — revenue/orders come from periodStats
     totalProducts = 0,
     chartData,
     periodStats,

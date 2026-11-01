@@ -68,6 +68,7 @@ export default function AddressBook() {
     setIsLoading(false);
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch on mount
   useEffect(() => { loadAddresses(); }, [loadAddresses]);
 
   // Debounce destination keyword
@@ -78,6 +79,7 @@ export default function AddressBook() {
 
   // Search destination areas
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clearing results on short input
     if (debouncedDestKeyword.length < 3) { setDestResults([]); return; }
     const searchAreas = async () => {
       setIsSearchingDest(true);

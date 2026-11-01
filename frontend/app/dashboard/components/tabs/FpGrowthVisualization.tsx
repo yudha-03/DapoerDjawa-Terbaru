@@ -98,7 +98,7 @@ function FpGrowthVisualization({ processData }: Props) {
   const toggleStep = (step: number) => {
     setOpenSteps((prev) => {
       const next = new Set(prev);
-      next.has(step) ? next.delete(step) : next.add(step);
+      if (next.has(step)) { next.delete(step); } else { next.add(step); }
       return next;
     });
   };

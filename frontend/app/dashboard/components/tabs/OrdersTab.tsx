@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
-import type { Order, OrderItem } from '@/types/dashboard';
+import type { Order } from '@/types/dashboard';
 
 interface TrackingHistory {
   note: string;

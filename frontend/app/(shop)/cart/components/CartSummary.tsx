@@ -37,6 +37,7 @@ export default function CartSummary({ subtotal, cartCount, isCartLoading, onChec
       if (appliedPromo.maxDiscount && newDiscount > appliedPromo.maxDiscount) {
         newDiscount = appliedPromo.maxDiscount;
       }
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- recalculating discount when subtotal changes
       setAppliedPromo(prev => prev ? { ...prev, discountAmount: newDiscount } : null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- appliedPromo intentionally omitted to avoid infinite loop; setAppliedPromo callback reads latest state

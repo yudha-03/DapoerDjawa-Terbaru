@@ -428,6 +428,7 @@ export default function ProductsTab() {
     return product.name.toLowerCase().includes(normalizedSearchTerm) || product.size.toLowerCase().includes(normalizedSearchTerm);
   });
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting pagination on search term change
   useEffect(() => { setCurrentPage(1); }, [searchTerm]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));

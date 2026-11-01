@@ -131,7 +131,7 @@ export default function CartClient() {
   const cartProductNames = Array.from(new Set(cartItems.map((item) => item.name)));
 
   const checkoutMutation = useMutation({
-    mutationFn: async ({ discountAmount, promoCode }: { discountAmount: number; promoCode: string | null }) => {
+    mutationFn: async ({ promoCode }: { discountAmount: number; promoCode: string | null }) => {
       if (!userId) throw new Error('User belum login.');
       const sessionData = await supabase.auth.getSession();
       const token = sessionData.data.session?.access_token;

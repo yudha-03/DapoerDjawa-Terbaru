@@ -3,7 +3,7 @@
 import { AlertTriangle, RotateCcw, Home } from 'lucide-react';
 import Link from 'next/link';
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main id="main-content" className="min-h-screen bg-gray-50 flex items-center justify-center p-4 pt-24">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">

@@ -36,8 +36,11 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
   const [isLoading, setIsLoading] = useState(false);
   const [addingItemId, setAddingItemId] = useState<string | null>(null);
 
+  const cartProductNamesSerialized = JSON.stringify(cartProductNames);
+
   useEffect(() => {
     if (cartProductNames.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clearing suggestions when cart is empty
       setSuggestions([]);
       return;
     }
@@ -60,7 +63,8 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
     };
 
     fetchSuggestions();
-  }, [JSON.stringify(cartProductNames)]); // stable serialization avoids comma-in-name ambiguity
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stable serialized value used intentionally
+  }, [cartProductNamesSerialized]);
 
   const handleAddToCart = async (suggestion: BundlingSuggestion) => {
     if (!userId) {

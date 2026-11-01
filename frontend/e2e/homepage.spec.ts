@@ -31,7 +31,7 @@ test.describe('Homepage', () => {
   test('cookie consent bar appears', async ({ page }) => {
     await page.goto('/');
     // Check if cookie consent shows (might be localStorage-dependent)
-    const cookieBar = page.getByText(/cookie/i);
+    page.getByText(/cookie/i);
     // It may or may not show depending on localStorage
   });
 });

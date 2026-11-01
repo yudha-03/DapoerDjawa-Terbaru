@@ -30,6 +30,11 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
   const [closing, setClosing] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const triggerClose = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setClosing(true);
+  };
+
   const show = useCallback<ShowCartModalFn>((data) => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setClosing(false);
@@ -38,11 +43,6 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
     requestAnimationFrame(() => setVisible(true));
     timerRef.current = setTimeout(() => triggerClose(), 8000);
   }, []);
-
-  const triggerClose = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setClosing(true);
-  };
 
   // After exit transition ends, unmount via onTransitionEnd
   const handleTransitionEnd = () => {

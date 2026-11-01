@@ -28,10 +28,12 @@ export default function ProductGrid({ products }: { products: Product[] }) {
   const [showSearch, setShowSearch] = useState(false);
   const [sortOrder, setSortOrder] = useState('default');
   const [showSort, setShowSort] = useState(false);
-  const hasAnimated = useRef(false);
+  // Track whether initial animation has played; starts false, flipped after first render via effect
+  const [hasAnimated, setHasAnimated] = useState(false);
 
   useEffect(() => {
-    hasAnimated.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time flag after mount animation
+    setHasAnimated(true);
   }, []);
 
   // Close sort dropdown on outside click
@@ -145,7 +147,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
         {filteredProducts.length > 0 ? (
           <motion.div
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-8"
-            initial={hasAnimated.current ? false : "hidden"}
+            initial={hasAnimated ? false : "hidden"}
             animate="visible"
             variants={{
               hidden: { opacity: 0 },

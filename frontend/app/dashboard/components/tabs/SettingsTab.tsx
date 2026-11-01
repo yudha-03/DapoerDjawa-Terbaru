@@ -253,7 +253,7 @@ export default function SettingsTab() {
     try {
       const bannerToDelete = banners.find((b) => b.id === id);
       if (bannerToDelete?.image_url) {
-        const fileName = bannerToDelete.image_url.split('/').pop();
+        const fileName = bannerToDelete.image_url.split('/').pop()?.split('?')[0];
         if (fileName) {
           await supabase.storage.from('banners').remove([fileName]);
         }
@@ -295,8 +295,9 @@ export default function SettingsTab() {
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
-          const err = await res.json();
-          toast.add({ type: 'error', title: `Gagal update promo: ${err.message || res.status}` });
+          let errMsg = `Status ${res.status}`;
+          try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+          toast.add({ type: 'error', title: `Gagal update promo: ${errMsg}` });
           return;
         }
         toast.add({ type: 'success', title: 'Kode promo berhasil diperbarui!' });
@@ -307,8 +308,9 @@ export default function SettingsTab() {
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
-          const err = await res.json();
-          toast.add({ type: 'error', title: `Gagal menambahkan promo: ${err.message || res.status}` });
+          let errMsg = `Status ${res.status}`;
+          try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+          toast.add({ type: 'error', title: `Gagal menambahkan promo: ${errMsg}` });
           return;
         }
         toast.add({ type: 'success', title: 'Kode promo baru berhasil dibuat!' });
@@ -333,8 +335,9 @@ export default function SettingsTab() {
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
       });
       if (!res.ok) {
-        const err = await res.json();
-        toast.add({ type: 'error', title: `Gagal menghapus promo: ${err.message || res.status}` });
+        let errMsg = `Status ${res.status}`;
+        try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+        toast.add({ type: 'error', title: `Gagal menghapus promo: ${errMsg}` });
         return;
       }
       toast.add({ type: 'success', title: 'Kode promo berhasil dihapus!' });
@@ -367,8 +370,9 @@ export default function SettingsTab() {
           body: JSON.stringify({ nama_user: namaUser }),
         });
         if (!res.ok) {
-          const err = await res.json();
-          toast.add({ type: 'error', title: `Gagal memperbarui admin: ${err.message || res.status}` });
+          let errMsg = `Status ${res.status}`;
+          try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+          toast.add({ type: 'error', title: `Gagal memperbarui admin: ${errMsg}` });
           return;
         }
         toast.add({ type: 'success', title: 'Data admin berhasil diperbarui.' });
@@ -450,8 +454,9 @@ export default function SettingsTab() {
         body: JSON.stringify({ role: 'user' })
       });
       if (!res.ok) {
-        const err = await res.json();
-        toast.add({ type: 'error', title: `Gagal mengubah role admin: ${err.message || res.status}` });
+        let errMsg = `Status ${res.status}`;
+        try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+        toast.add({ type: 'error', title: `Gagal mengubah role admin: ${errMsg}` });
         return;
       }
       toast.add({ type: 'success', title: 'Admin berhasil dikembalikan menjadi user biasa.' });

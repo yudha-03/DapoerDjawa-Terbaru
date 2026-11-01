@@ -338,18 +338,6 @@ export default function ProductsTab() {
           .ilike('nama_produk', formName.trim())
           .maybeSingle();
         if (searchError && searchError.code !== 'PGRST116') throw new Error(`Gagal mengecek produk: ${searchError.message}`);
-        if (existingProduct?.id) {
-          productId = existingProduct.id;
-        } else {
-          const { data: newProduct, error: productError } = await supabase
-            .from('produk')
-            .insert([{ nama_produk: formName.trim(), deskripsi: formDesc.trim() }])
-            .select('id')
-            .single();
-          if (productError) throw new Error(`Gagal menyimpan produk: ${productError.message}`);
-          if (!newProduct?.id) throw new Error('ID produk tidak ditemukan setelah penyimpanan.');
-          productId = newProduct.id;
-        }
         if (!imageFile || !imageFile2 || !imageFile3) {
           if (existingProduct?.id) {
             const { data: existingVariant } = await supabase
@@ -365,6 +353,18 @@ export default function ProductsTab() {
           }
           if (!imageFile && !finalImageUrl) throw new Error('Ini adalah produk baru, kamu WAJIB mengunggah Foto Utama.');
           if (!imageFile2 && !finalImageUrl2 && !existingProduct?.id) throw new Error('Ini adalah produk baru, kamu WAJIB mengunggah Foto Detail.');
+        }
+        if (existingProduct?.id) {
+          productId = existingProduct.id;
+        } else {
+          const { data: newProduct, error: productError } = await supabase
+            .from('produk')
+            .insert([{ nama_produk: formName.trim(), deskripsi: formDesc.trim() }])
+            .select('id')
+            .single();
+          if (productError) throw new Error(`Gagal menyimpan produk: ${productError.message}`);
+          if (!newProduct?.id) throw new Error('ID produk tidak ditemukan setelah penyimpanan.');
+          productId = newProduct.id;
         }
         const { error: variantInsertError } = await supabase
           .from('produk_varian')

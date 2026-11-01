@@ -4,7 +4,7 @@ import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundEx
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
-import { MidtransSnapResponse, MidtransVaNumber, MidtransWebhookPayload, TERMINAL_STATUSES } from '../../types';
+import { MidtransSnapResponse, MidtransVaNumber, MidtransWebhookPayload, PAYMENT_TERMINAL_STATUSES } from '../../types';
 
 function resolvePaymentMethod(paymentType: string, vaNumbers: MidtransVaNumber[] | undefined): string {
   if (paymentType === 'bank_transfer' && Array.isArray(vaNumbers) && vaNumbers[0]?.bank) {
@@ -123,15 +123,24 @@ export class PaymentService {
     const paymentMethod = resolvePaymentMethod(payment_type, va_numbers);
     const orderStatus = resolveOrderStatus(transaction_status, fraud_status ?? '');
 
-    if (TERMINAL_STATUSES.includes(existingOrder.status)) {
+    // Allow refund/cancel transitions from paid/shipped states
+    const isAlreadyFinal = (PAYMENT_TERMINAL_STATUSES as readonly string[]).includes(existingOrder.status);
+    if (isAlreadyFinal) {
       return { success: true, message: 'Order sudah diproses sebelumnya', order_id, status: existingOrder.status };
+    }
+
+    // For paid/shipped orders, only allow refund/cancel transitions
+    if (['paid', 'shipped'].includes(existingOrder.status)) {
+      if (!['refunded', 'cancelled'].includes(orderStatus)) {
+        return { success: true, message: 'Order sudah diproses sebelumnya', order_id, status: existingOrder.status };
+      }
     }
 
     const { data: updatedRows, error: updateError } = await supabase
       .from('orders')
       .update({ status: orderStatus, payment_method: paymentMethod })
       .eq('id', order_id)
-      .not('status', 'in', `(${TERMINAL_STATUSES.join(',')})`)
+      .not('status', 'in', `(${PAYMENT_TERMINAL_STATUSES.join(',')})`)
       .select('id');
 
     if (updateError) throw updateError;
@@ -156,8 +165,8 @@ export class PaymentService {
           let succeeded = false;
           for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
             const { error: rpcError } = await supabase.rpc('decrement_stock', {
-              variant_id: item.variant_id,
-              qty: Number(item.qty),
+              p_variant_id: item.variant_id,
+              p_qty: Number(item.qty),
             });
             if (!rpcError) {
               succeeded = true;

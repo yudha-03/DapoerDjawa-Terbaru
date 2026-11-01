@@ -95,6 +95,8 @@ export const TERMINAL_STATUSES = ['paid', 'shipped', 'delivered', 'cancelled', '
 export const ADMIN_TERMINAL_STATUSES = ['delivered', 'cancelled', 'refunded', 'returned'] as const;
 /** Subset used by biteship webhooks to skip already-terminal orders */
 export const BITESHIP_TERMINAL_STATUSES = ['delivered', 'cancelled', 'returned'] as const;
+/** Subset used by payment webhooks — only truly final states where no further payment transitions make sense */
+export const PAYMENT_TERMINAL_STATUSES = ['delivered', 'cancelled', 'refunded', 'returned'] as const;
 
 // ── Shipping rate shape returned by ShippingService.getRates() ──
 export interface ShippingRate {

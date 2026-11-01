@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { API_URL } from '@/lib/api';
+import { getStatusLabel, getStatusColorAdmin as getStatusColor } from '@/lib/constants';
 import { ChevronLeft, ChevronRight, Clock, Eye, Loader2, MapPin, Package, Truck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,25 +27,6 @@ interface TrackingHistory {
 }
 
 const ITEMS_PER_PAGE = 10;
-
-const getStatusLabel = (status: string = ''): string => {
-  const labels: Record<string, string> = {
-    draft: 'Draft',
-    pending: 'Menunggu',
-    paid: 'Dibayar',
-    settlement: 'Dibayar',
-    lunas: 'Dibayar',
-    shipped: 'Dikirim',
-    delivered: 'Selesai',
-    cancelled: 'Dibatalkan',
-    refunded: 'Dana Dikembalikan',
-    returned: 'Diretur',
-    cancel_requested: 'Minta Pembatalan',
-    unpaid: 'Belum Bayar',
-    expire: 'Kedaluwarsa',
-  };
-  return labels[(status || '').toLowerCase()] || status.toUpperCase();
-};
 
 export default function OrdersTab() {
   const confirm = useConfirm();
@@ -78,22 +60,6 @@ export default function OrdersTab() {
     };
     fetchOrders();
   }, [refreshKey]);
-
-  const getStatusColor = (status: string) => {
-    switch ((status || '').toLowerCase()) {
-      case 'pending': return 'bg-yellow-500 hover:bg-yellow-600';
-      case 'paid':
-      case 'lunas':
-      case 'settlement': return 'bg-green-500 hover:bg-green-600';
-      case 'shipped': return 'bg-blue-500 hover:bg-blue-600';
-      case 'delivered': return 'bg-gray-800 hover:bg-gray-900';
-      case 'cancelled': return 'bg-red-500 hover:bg-red-600';
-      case 'cancel_requested': return 'bg-yellow-500 hover:bg-yellow-600';
-      case 'refunded': return 'bg-purple-500 hover:bg-purple-600';
-      case 'returned': return 'bg-amber-500 hover:bg-amber-600';
-      default: return 'bg-gray-500 hover:bg-gray-600';
-    }
-  };
 
   const openModal = (order: Order) => {
     setSelectedOrder(order);

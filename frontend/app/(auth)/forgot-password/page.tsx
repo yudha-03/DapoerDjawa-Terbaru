@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 
 import ForgotPassForm from '@/app/(auth)/forgot-password/components/ForgotPassForm';
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
   title: `Atur Ulang Kata Sandi | ${STORE_NAME}`,
   description: `Reset password akun ${STORE_NAME} dengan mudah. Masukkan alamat email Anda untuk menerima instruksi pengaturan ulang password.`,
   robots: { index: false, follow: false },
+  alternates: { canonical: '/forgot-password' },
 };
 
 export default function ForgotPasswordPage() {

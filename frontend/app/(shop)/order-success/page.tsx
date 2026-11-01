@@ -4,11 +4,13 @@ import { CheckCircle, ShoppingBag, ArrowRight } from 'lucide-react';
 
 import { createClient } from '@/lib/server';
 import { STORE_NAME } from '@/lib/store-defaults';
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
   title: `Pesanan Berhasil | ${STORE_NAME}`,
   description: 'Terima kasih! Pesanan Anda telah berhasil dibuat dan sedang diproses.',
+  robots: { index: false, follow: false },
+  alternates: { canonical: '/order-success' },
 };
 
 export default async function OrderSuccessPage({

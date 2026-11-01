@@ -11,7 +11,7 @@ import { MapPin, Truck, CheckCircle, Loader2, AlertCircle, Search, Map } from 'l
 import { supabase } from '@/lib/supabase';
 import { API_URL } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import FormField from './FormField';
 import Link from 'next/link';
 import Image from 'next/image';

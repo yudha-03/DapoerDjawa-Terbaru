@@ -1,27 +1,19 @@
-export default function CartLoading() {
+export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 pt-20 pb-12 md:py-24 sm:px-6 lg:px-8 min-h-screen bg-gray-50">
-      <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="h-9 w-48 bg-gray-200 rounded-md animate-shimmer" />
-          <div className="h-4 w-56 bg-gray-200 rounded-md animate-shimmer mt-3" />
+    <div className="min-h-screen bg-gray-50 pt-24 pb-16">
+      <div className="container mx-auto max-w-4xl px-4">
+        <div className="h-8 bg-gray-200 rounded-lg w-48 animate-pulse mb-6" />
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white rounded-2xl p-4 flex gap-4 animate-pulse">
+              <div className="w-20 h-20 bg-gray-200 rounded-xl shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-5 bg-gray-200 rounded w-1/2" />
+                <div className="h-4 bg-gray-200 rounded w-1/3" />
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="h-10 w-full bg-gray-200 rounded-2xl animate-shimmer sm:w-40" />
-      </div>
-
-      <div className="flex flex-col items-start gap-8 lg:flex-row">
-        <div className="w-full lg:w-2/3 flex flex-col gap-6">
-          <div className="h-32 w-full bg-gray-200 rounded-2xl animate-shimmer" />
-          <div className="h-32 w-full bg-gray-200 rounded-2xl animate-shimmer" />
-          <div className="hidden lg:block h-50 w-full bg-gray-200 rounded-2xl animate-shimmer mt-2" />
-        </div>
-        <div className="w-full lg:w-1/3">
-          <div className="h-72 w-full bg-gray-200 rounded-2xl animate-shimmer" />
-        </div>
-      </div>
-
-      <div className="block lg:hidden w-full mt-8">
-        <div className="h-40 w-full bg-gray-200 rounded-2xl animate-shimmer" />
       </div>
     </div>
   );

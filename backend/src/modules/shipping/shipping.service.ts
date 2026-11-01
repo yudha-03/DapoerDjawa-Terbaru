@@ -1,6 +1,8 @@
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { MemoryCache } from '../../common/utils/cache.util';
+
 interface BiteshipPricing {
   courier_code: string;
   courier_service_name: string;
@@ -19,6 +21,7 @@ interface BiteshipArea {
 @Injectable()
 export class ShippingService {
   private readonly logger = new Logger(ShippingService.name);
+  private readonly cache = new MemoryCache();
 
   constructor(private configService: ConfigService) {}
 
@@ -74,6 +77,10 @@ export class ShippingService {
   async searchAreas(search: string) {
     if (!search || search.length < 3) return { data: [] };
 
+    const cacheKey = `area:${search.toLowerCase()}`;
+    const cached = this.cache.get<{ data: unknown[] }>(cacheKey);
+    if (cached) return cached;
+
     const biteshipApiKey = this.configService.getOrThrow<string>('BITESHIP_API_KEY');
     try {
       const response = await fetch(
@@ -86,7 +93,7 @@ export class ShippingService {
       }
 
       const result = await response.json();
-      return {
+      const mapped = {
         data: (result.areas ?? []).map(
           ({ id, name, administrative_division_level_1_name, administrative_division_level_2_name }: BiteshipArea) => ({
             id,
@@ -95,6 +102,8 @@ export class ShippingService {
           }),
         ),
       };
+      this.cache.set(cacheKey, mapped, 300000);
+      return mapped;
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         throw new BadGatewayException('Layanan pengiriman tidak merespons, coba lagi nanti');

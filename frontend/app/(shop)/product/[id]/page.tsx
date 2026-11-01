@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { API_URL } from '@/lib/api';
 import { STORE_NAME } from '@/lib/store-defaults';
 import { supabaseServer as supabase } from '@/lib/supabase-server';
@@ -16,11 +16,27 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { data } = await supabase.from('produk').select('*').eq('id', id).single();
   if (!data) return { title: `Produk Tidak Ditemukan | ${STORE_NAME}` };
 
+  const title = `${data.nama_produk} | ${STORE_NAME}`;
+  const description = data.deskripsi ? `${data.deskripsi.slice(0, 150)}...` : `Kue kering premium dari ${STORE_NAME}`;
+  const image = data.foto_2 || '/placeholder.png';
+
   return {
-    title: `${data.nama_produk} | ${STORE_NAME}`,
-    description: data.deskripsi ? `${data.deskripsi.slice(0, 150)}...` : `Kue kering premium dari ${STORE_NAME}`,
-    openGraph: { images: [data.foto_2 || '/placeholder.png'] },
-    alternates: { canonical: `https://www.dapoerdjawa.my.id/product/${id}` },
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: `/product/${id}`,
+      images: [{ url: image, width: 1200, height: 630, alt: data.nama_produk }],
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+    },
+    alternates: { canonical: `/product/${id}` },
   };
 }
 

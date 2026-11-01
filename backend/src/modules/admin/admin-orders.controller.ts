@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Query, UseGuards } from '@nestjs/common';
 
 import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
@@ -12,8 +12,16 @@ export class AdminOrdersController {
   constructor(private adminService: AdminService) {}
 
   @Get()
-  async getAllOrders() {
-    return this.adminService.getAllOrders();
+  async getAllOrders(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.adminService.getAllOrders(
+      Number(page) || 1,
+      Math.min(Number(limit) || 20, 100),
+      status,
+    );
   }
 
   @Patch(':id/status')

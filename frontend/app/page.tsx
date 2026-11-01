@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: `${STORE_NAME} | ${STORE_TAGLINE}`,
   description: `Nikmati aneka kue kering premium khas rumahan dari ${STORE_NAME} Balikpapan. Tersedia Nastar, Kastengel, Putri Salju, dan varian cookies lezat lainnya.`,
   keywords: ['kue kering balikpapan', 'nastar premium', STORE_NAME.toLowerCase(), 'toko kue balikpapan', 'kue lebaran'],
+  alternates: { canonical: '/' },
   openGraph: {
     title: `${STORE_NAME} - Toko Kue Kering Premium`,
     description: `Aneka kue kering premium khas rumahan dari ${STORE_NAME} Balikpapan.`,
@@ -20,6 +21,11 @@ export const metadata: Metadata = {
     images: [{ url: '/logo.png', width: 800, height: 600 }],
     locale: 'id_ID',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${STORE_NAME} - Toko Kue Kering Premium`,
+    description: `Aneka kue kering premium khas rumahan dari ${STORE_NAME} Balikpapan.`,
   },
 };
 

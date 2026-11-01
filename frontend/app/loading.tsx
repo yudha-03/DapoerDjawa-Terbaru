@@ -1,8 +1,10 @@
-export default function HomeLoading() {
+export default function Loading() {
   return (
-    <div className="min-h-screen pt-24 bg-gray-50 animate-shimmer flex flex-col items-center px-4 md:px-6 lg:px-8">
-      <div className="w-full max-w-[1600px] aspect-[3/1] md:aspect-[10/3] lg:aspect-[7/2] bg-gray-200 rounded-2xl mb-10" />
-      <div className="w-1/2 h-8 bg-gray-200 rounded" />
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center pt-24">
+      <div className="flex flex-col items-center gap-4">
+        <div className="w-10 h-10 border-4 border-amber-200 border-t-amber-600 rounded-full animate-spin" />
+        <p className="text-sm text-gray-500">Memuat...</p>
+      </div>
     </div>
   );
 }

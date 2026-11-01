@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import SignUpForm from '@/app/(auth)/register/components/SignUpForm';
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   description: `Buat akun ${STORE_NAME} untuk menikmati kemudahan berbelanja berbagai pilihan kue dan cookies khas ${STORE_NAME}.`,
   keywords: [STORE_NAME, `Daftar ${STORE_NAME}`, `Daftar Akun ${STORE_NAME}`, 'cookies', 'kue', 'toko kue'],
   robots: { index: false, follow: false },
+  alternates: { canonical: '/register' },
 };
 
 export default function SignUpPage() {

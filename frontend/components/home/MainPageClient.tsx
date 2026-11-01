@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import { Footer } from '../layout/Navbar';
+import { Footer } from '../layout/Footer';
 import HeroCarousel, { Banner } from './HeroCarousel';
 import ProductGrid, { Product } from './ProductGrid';
 

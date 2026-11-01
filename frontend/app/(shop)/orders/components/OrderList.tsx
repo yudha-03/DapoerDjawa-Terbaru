@@ -5,50 +5,9 @@ import Link from 'next/link';
 import { CreditCard, Eye, Package } from 'lucide-react';
 
 import type { Order } from './HistoryClient';
+import { getStatusLabel, getStatusBadgeStyle } from '@/lib/constants';
 
 type OrderListProps = { orders: Order[]; onOpenDetail: (order: Order) => void; };
-
-const getStatusLabel = (status: string = ''): string => {
-  const labels: Record<string, string> = {
-    draft: 'Draft',
-    pending: 'Menunggu',
-    paid: 'Dibayar',
-    settlement: 'Dibayar',
-    lunas: 'Dibayar',
-    shipped: 'Dikirim',
-    delivered: 'Selesai',
-    cancelled: 'Dibatalkan',
-    refunded: 'Dana Dikembalikan',
-    returned: 'Diretur',
-    cancel_requested: 'Minta Pembatalan',
-    unpaid: 'Belum Bayar',
-    expire: 'Kedaluwarsa',
-  };
-  return labels[status.toLowerCase()] || status.toUpperCase();
-};
-
-const getStatusBadgeStyle = (status: string = '') => {
-  const styles: Record<string, string> = {
-    DELIVERED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    SELESAI: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    SUCCESS: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    SHIPPED: 'bg-blue-100 text-blue-800 border-blue-200',
-    DIKIRIM: 'bg-blue-100 text-blue-800 border-blue-200',
-    PAID: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-    DIPROSES: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-    PENDING: 'bg-orange-50 text-orange-700 border-orange-200',
-    UNPAID: 'bg-orange-50 text-orange-700 border-orange-200',
-    'BELUM BAYAR': 'bg-orange-50 text-orange-700 border-orange-200',
-    DRAFT: 'bg-orange-50 text-orange-700 border-orange-200',
-    CANCELLED: 'bg-red-100 text-red-800 border-red-200',
-    BATAL: 'bg-red-100 text-red-800 border-red-200',
-    FAILED: 'bg-red-100 text-red-800 border-red-200',
-    REFUNDED: 'bg-purple-100 text-purple-800 border-purple-200',
-    RETURNED: 'bg-amber-100 text-amber-800 border-amber-200',
-    CANCEL_REQUESTED: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-  };
-  return (styles[status.toUpperCase()] || 'bg-gray-100 text-gray-700 border-gray-200') + ' shadow-sm';
-};
 
 export default function OrderList({ orders, onOpenDetail }: OrderListProps) {
   return (

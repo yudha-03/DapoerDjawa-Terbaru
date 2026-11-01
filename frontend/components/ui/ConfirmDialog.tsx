@@ -25,6 +25,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<(ConfirmOptions & { open: boolean }) | null>(null);
   const [visible, setVisible] = useState(false);
   const resolveRef = useRef<((value: boolean) => void) | null>(null);
+  const cancelBtnRef = useRef<HTMLButtonElement>(null);
 
   const confirm = useCallback<ConfirmFn>((options) => {
     return new Promise<boolean>((resolve) => {
@@ -36,8 +37,21 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   // Trigger enter transition on next frame after mount
   useEffect(() => {
     if (state?.open) {
-      requestAnimationFrame(() => setVisible(true));
+      requestAnimationFrame(() => {
+        setVisible(true);
+        cancelBtnRef.current?.focus();
+      });
     }
+  }, [state?.open]);
+
+  // Close on Escape key
+  useEffect(() => {
+    if (!state?.open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [state?.open]);
 
   const handleClose = (result: boolean) => {
@@ -57,6 +71,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {children}
       {state?.open && (
         <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirm-title"
+          aria-describedby={state.description ? 'confirm-desc' : undefined}
           className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 transition-opacity duration-150 ${
             visible ? 'opacity-100' : 'opacity-0'
           }`}
@@ -76,9 +94,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 <AlertTriangle className={`h-5 w-5 ${state.variant === 'danger' ? 'text-red-600' : 'text-gray-600'}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-base font-bold text-gray-900">{state.title}</h3>
+                <h3 id="confirm-title" className="text-base font-bold text-gray-900">{state.title}</h3>
                 {state.description && (
-                  <p className="mt-1.5 text-sm text-gray-500 leading-relaxed">{state.description}</p>
+                  <p id="confirm-desc" className="mt-1.5 text-sm text-gray-500 leading-relaxed">{state.description}</p>
                 )}
               </div>
               <button onClick={() => handleClose(false)} className="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
@@ -87,6 +105,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             </div>
             <div className="mt-5 flex gap-2.5 justify-end">
               <button
+                ref={cancelBtnRef}
                 onClick={() => handleClose(false)}
                 className="rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition active:scale-[0.98]"
               >

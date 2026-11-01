@@ -3,7 +3,7 @@ import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from 'class-vali
 export class RatesDto {
   @IsNotEmpty({ message: 'Tujuan tidak valid' })
   @IsString()
-  destination: string;
+  destination!: string;
 
   @IsOptional()
   @IsNumber()

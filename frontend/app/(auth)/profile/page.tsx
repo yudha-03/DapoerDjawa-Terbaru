@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 
 import UserProfile from '@/app/(auth)/profile/components/UserProfile';
 import AddressBook from '@/app/(auth)/profile/components/AddressBook';
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
   title: `Profil Akun | ${STORE_NAME}`,
   description: `Lihat informasi profil, alamat email, dan hak akses akun ${STORE_NAME} Anda.`,
   robots: { index: false, follow: false },
+  alternates: { canonical: '/profile' },
 };
 
 export default function AfterLoginPage() {

@@ -12,7 +12,6 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import type jsPDF from 'jspdf';
 import { supabase } from '@/lib/supabase';
 import { API_URL, formatRupiah } from '@/lib/api';
 import { toast } from '@/components/ui/toast';
@@ -68,10 +67,11 @@ interface OverviewTabProps {
   };
 }
 
-interface JsPDFCustom extends jsPDF {
+interface JsPDFCustom {
   lastAutoTable: {
     finalY: number;
   };
+  [key: string]: unknown;
 }
 
 const periodLabelMap: Record<string, string> = {
@@ -403,7 +403,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           }
         },
       });
-      y = (doc as JsPDFCustom).lastAutoTable.finalY + 14;
+      y = (doc as unknown as JsPDFCustom).lastAutoTable.finalY + 14;
     }
 
     y = checkPageBreak(y, 60);
@@ -434,7 +434,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           3: { cellWidth: 45, halign: 'right', textColor: COLORS.emerald600 },
         },
       });
-      y = (doc as JsPDFCustom).lastAutoTable.finalY + 14;
+      y = (doc as unknown as JsPDFCustom).lastAutoTable.finalY + 14;
     }
 
     if (fpGrowthRules.length > 0) {
@@ -485,7 +485,7 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
           5: { cellWidth: 20, halign: 'center', textColor: COLORS.slate700 },
         },
       });
-      y = (doc as JsPDFCustom).lastAutoTable.finalY + 6;
+      y = (doc as unknown as JsPDFCustom).lastAutoTable.finalY + 6;
       y = checkPageBreak(y, 20);
       doc.setFillColor(...COLORS.bgLight);
       doc.roundedRect(margin, y, contentWidth, 16, 2, 2, 'F');

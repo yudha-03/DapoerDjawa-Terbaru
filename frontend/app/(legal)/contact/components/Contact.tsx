@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Clock, MessageCircle } from 'lucide-react';
+import Link from 'next/link';
+import { Clock, MessageCircle } from 'lucide-react';
 
 const contactChannels = [
   {
@@ -31,14 +31,6 @@ const contactChannels = [
 
 export default function Contact() {
   return (
-    <section className="min-h-screen w-full bg-gray-50 pb-16 text-base leading-normal tracking-normal text-gray-800 selection:bg-[#111111] selection:text-white">
-      <main className="container mx-auto w-full max-w-3xl px-6 pt-24">
-        <Link
-          href="/"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-black"
-        >
-          <ArrowLeft className="h-4 w-4" /> Kembali ke Beranda
-        </Link>
         <div className="rounded-3xl border border-gray-100 bg-white p-8 shadow-sm md:p-12">
           <h1 className="mb-2 text-2xl md:text-3xl font-bold text-gray-900">Hubungi Kami</h1>
           <p className="mb-8 border-b border-gray-100 pb-8 text-sm text-gray-500">
@@ -64,7 +56,7 @@ export default function Contact() {
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-black px-3 py-1.5 text-xs font-bold text-white transition group-hover:bg-gray-800">
                       <MessageCircle className="h-3.5 w-3.5" /> {channel.cta}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs text-gray-400">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
                       <Clock className="h-3 w-3" /> {channel.hours}
                     </span>
                   </div>
@@ -84,7 +76,5 @@ export default function Contact() {
             </p>
           </div>
         </div>
-      </main>
-    </section>
   );
 }

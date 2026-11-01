@@ -26,8 +26,8 @@ export class AnalyticsController {
   @Get('dashboard')
   @UseGuards(AuthGuard)
   @Roles('admin', 'owner')
-  async getDashboardStats() {
-    return this.analyticsService.getDashboardStats();
+  async getDashboardStats(@Query('timeframe') timeframe?: string) {
+    return this.analyticsService.getDashboardStats(timeframe);
   }
 
   @Post('fp-growth')

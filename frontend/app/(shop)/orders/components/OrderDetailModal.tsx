@@ -10,20 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import { supabase } from '@/lib/supabase';
 import { API_URL } from '@/lib/api';
+import { getStatusLabel } from '@/lib/constants';
 import { toast } from '@/components/ui/toast';
 import type { Order, TrackingHistory } from './HistoryClient';
-
-const getStatusLabel = (status: string = ''): string => {
-  const map: Record<string, string> = {
-    draft: 'Draft', pending: 'Menunggu', unpaid: 'Belum Bayar',
-    paid: 'Dibayar', settlement: 'Dibayar', lunas: 'Dibayar',
-    shipped: 'Dikirim', delivered: 'Selesai',
-    cancelled: 'Dibatalkan', refunded: 'Dana Dikembalikan',
-    returned: 'Diretur', cancel_requested: 'Minta Pembatalan',
-    expire: 'Kedaluwarsa',
-  };
-  return map[status.toLowerCase()] || status;
-};
 
 type OrderDetailModalProps = { order: Order | null; open: boolean; onOpenChange: (open: boolean) => void; onOrderUpdated?: () => void; };
 

@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 import LoginForm from './components/LoginForm';
@@ -8,6 +8,7 @@ import LoginForm from './components/LoginForm';
 export const metadata: Metadata = {
   title: `Masuk | ${STORE_NAME}`,
   description: `Masuk ke akun ${STORE_NAME} Anda untuk mulai berbelanja kue kering premium khas Balikpapan.`,
+  alternates: { canonical: '/login' },
 };
 
 export default function LoginPage() {

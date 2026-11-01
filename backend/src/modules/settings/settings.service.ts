@@ -21,7 +21,7 @@ export class SettingsService {
       this.logger.error('Failed to fetch banners:', error.message);
       throw new InternalServerErrorException('Gagal memuat banner');
     }
-    return data;
+    return { success: true, data: data ?? [] };
   }
 
   async createBanner(dto: CreateBannerDto) {
@@ -34,7 +34,7 @@ export class SettingsService {
       this.logger.error('Failed to create banner:', error.message);
       throw new InternalServerErrorException('Gagal membuat banner');
     }
-    return data;
+    return { success: true, data };
   }
 
   async updateBanner(id: string, dto: UpdateBannerDto) {
@@ -48,7 +48,7 @@ export class SettingsService {
       this.logger.error('Failed to update banner:', error.message);
       throw new InternalServerErrorException('Gagal memperbarui banner');
     }
-    return data;
+    return { success: true, data };
   }
 
   async deleteBanner(id: string) {
@@ -72,7 +72,7 @@ export class SettingsService {
       this.logger.error('Failed to fetch promos:', error.message);
       throw new InternalServerErrorException('Gagal memuat promo');
     }
-    return data;
+    return { success: true, data: data ?? [] };
   }
 
   async createPromo(dto: CreatePromoDto) {
@@ -92,7 +92,7 @@ export class SettingsService {
       this.logger.error('Failed to create promo:', error.message);
       throw new InternalServerErrorException('Gagal membuat promo');
     }
-    return data;
+    return { success: true, data };
   }
 
   async updatePromo(id: string, dto: UpdatePromoDto) {
@@ -113,7 +113,7 @@ export class SettingsService {
       this.logger.error('Failed to update promo:', error.message);
       throw new InternalServerErrorException('Gagal memperbarui promo');
     }
-    return data;
+    return { success: true, data };
   }
 
   async deletePromo(id: string) {

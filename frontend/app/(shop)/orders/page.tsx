@@ -1,12 +1,14 @@
 import { Metadata } from 'next';
 
-import { Footer } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 import HistoryClient from './components/HistoryClient';
 
 export const metadata: Metadata = {
   title: `Riwayat Pesanan | ${STORE_NAME}`,
   description: 'Lacak pesanan dan lihat riwayat transaksimu dengan mudah dan aman.',
+  robots: { index: false, follow: false },
+  alternates: { canonical: '/orders' },
 };
 
 export default function OrdersPage() {

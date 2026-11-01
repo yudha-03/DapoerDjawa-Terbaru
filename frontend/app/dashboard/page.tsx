@@ -1,10 +1,14 @@
+import type { Metadata } from 'next';
+
 import DashboardClient from '@/app/dashboard/components/DashboardClient';
 import type { DashboardStats } from '@/app/dashboard/components/DashboardClient';
 import { STORE_NAME } from '@/lib/store-defaults';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: `Dashboard | ${STORE_NAME}`,
   description: `Panel manajemen produk dan pesanan ${STORE_NAME}.`,
+  robots: { index: false, follow: false },
+  alternates: { canonical: '/dashboard' },
 };
 
 const DEFAULT_STATS: DashboardStats = {

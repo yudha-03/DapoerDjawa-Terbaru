@@ -66,7 +66,8 @@ export class AdminService {
     }
 
     // Fetch all auth users (paginated to handle >1000 users)
-    let allAuthUsers: any[] = [];
+    interface AuthUser { id: string; email?: string }
+    let allAuthUsers: AuthUser[] = [];
     let currentPage = 1;
     const perPage = 1000;
     let hasMore = true;
@@ -131,8 +132,10 @@ export class AdminService {
     return { success: true, data };
   }
 
-  async getAllOrders() {
-    const { data, error } = await this.supabaseService.adminClient
+  async getAllOrders(page = 1, limit = 20, status?: string) {
+    const offset = (page - 1) * limit;
+
+    let query = this.supabaseService.adminClient
       .from('orders')
       .select(`
         id, invoice_number, user_id, status, subtotal, discount,
@@ -150,10 +153,26 @@ export class AdminService {
             img
           )
         )
-      `)
-      .order('created_at', { ascending: false });
+      `, { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (status) {
+      query = query.eq('status', status);
+    }
+
+    const { data, error, count } = await query;
     if (error) throw new InternalServerErrorException(error?.message || 'Database error');
-    return { data: data ?? [] };
+    return {
+      success: true,
+      data: data ?? [],
+      pagination: {
+        page,
+        limit,
+        total: count || 0,
+        totalPages: Math.ceil((count || 0) / limit),
+      },
+    };
   }
 
   private static readonly VALID_STATUSES = ['pending', 'paid', 'shipped', 'delivered', 'cancelled', 'refunded', 'returned', 'cancel_requested'];

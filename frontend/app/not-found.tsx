@@ -1,27 +1,26 @@
+import { FileQuestion, Home } from 'lucide-react';
 import Link from 'next/link';
-
-import { Footer } from '@/components/layout/Navbar';
-import { STORE_NAME } from '@/lib/store-defaults';
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
-        <p className="text-8xl font-black text-gray-200 select-none md:text-[10rem]">404</p>
-        <h1 className="mt-2 text-xl font-bold text-gray-900 md:text-2xl">Halaman Tidak Ditemukan</h1>
-        <p className="mt-2 max-w-md text-sm text-gray-500">
-          Maaf, halaman yang kamu cari tidak tersedia di {STORE_NAME}. Mungkin sudah dipindahkan atau URL-nya salah.
-        </p>
-        <div className="mt-8">
+    <main id="main-content" className="min-h-screen bg-gray-50 flex items-center justify-center p-4 pt-24">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+        <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4">
+          <FileQuestion className="w-10 h-10 text-amber-600" />
+        </div>
+        <h1 className="text-6xl font-bold text-gray-900 mb-2">404</h1>
+        <h2 className="text-lg font-semibold text-gray-700 mb-2">Halaman Tidak Ditemukan</h2>
+        <p className="text-gray-500 mb-6">Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan.</p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/"
-            className="rounded-xl bg-black px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-amber-600 text-white rounded-xl font-semibold hover:bg-amber-700 transition-colors"
           >
-            Kembali ke Beranda
+            <Home className="w-4 h-4" />
+            Ke Beranda
           </Link>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </main>
   );
 }

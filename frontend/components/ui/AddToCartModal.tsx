@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, createContext, useContext, useRef } from 'react';
+import { useState, useCallback, useEffect, createContext, useContext, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CheckCircle, ShoppingCart, X } from 'lucide-react';
@@ -54,6 +54,24 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
   };
 
   const isOpen = state && (visible || closing);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Auto-focus close button when modal opens
+  useEffect(() => {
+    if (visible && !closing) {
+      closeBtnRef.current?.focus();
+    }
+  }, [visible, closing]);
+
+  // Close on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') triggerClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   return (
     <CartModalContext.Provider value={show}>
@@ -66,6 +84,9 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
           }}
           className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 px-4"
           onClick={triggerClose}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Produk ditambahkan ke keranjang"
         >
           <div
             style={{
@@ -85,7 +106,7 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
                 </div>
                 <span className="text-sm font-bold text-gray-900">Ditambahkan ke Keranjang</span>
               </div>
-              <button onClick={triggerClose} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
+              <button ref={closeBtnRef} onClick={triggerClose} aria-label="Tutup" className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
                 <X className="h-4 w-4" />
               </button>
             </div>

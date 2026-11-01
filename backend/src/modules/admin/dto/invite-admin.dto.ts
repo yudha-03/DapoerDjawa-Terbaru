@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 export class InviteAdminDto {
   @IsEmail({}, { message: 'Email wajib diisi dan valid.' })
   @IsNotEmpty()
-  email: string;
+  email!: string;
 
   /**
    * Legacy field — frontend sends `name` instead.

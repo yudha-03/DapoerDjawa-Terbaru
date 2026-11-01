@@ -1,49 +1,18 @@
-import { Footer } from '@/components/layout/Navbar';
-
 export default function Loading() {
   return (
-    <section className="min-h-screen bg-white">
-      <main className="mx-auto max-w-360 px-4 md:px-6 pt-24 md:pt-32 pb-10 md:pb-16">
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-16 mb-12 md:mb-20 items-start">
-          <div className="w-full lg:w-1/2">
-            <div className="w-full aspect-square rounded-2xl md:rounded-[2rem] bg-gray-200 animate-shimmer" />
-          </div>
-          <div className="w-full lg:w-1/2 flex flex-col justify-start lg:pt-4">
-            <div className="h-10 md:h-12 w-3/4 bg-gray-200 animate-shimmer rounded-xl mb-4" />
-            <div className="h-8 md:h-10 w-1/3 bg-gray-200 animate-shimmer rounded-xl mb-6 md:mb-8" />
-            <div className="h-6 w-1/4 bg-gray-200 animate-shimmer rounded-lg mb-8 md:mb-10" />
-            <div className="mb-8 md:mb-10">
-              <div className="h-4 w-24 bg-gray-200 animate-shimmer rounded-md mb-4" />
-              <div className="flex gap-2 md:gap-3">
-                {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-12 md:h-16 w-20 md:w-24 bg-gray-200 animate-shimmer rounded-xl md:rounded-2xl" />
-                ))}
-              </div>
-            </div>
-            <div className="space-y-2 md:space-y-3 mb-8 md:mb-10">
-              <div className="h-4 w-full bg-gray-200 animate-shimmer rounded-md" />
-              <div className="h-4 w-full bg-gray-200 animate-shimmer rounded-md" />
-              <div className="h-4 w-4/5 bg-gray-200 animate-shimmer rounded-md" />
-              <div className="h-4 w-2/3 bg-gray-200 animate-shimmer rounded-md" />
-            </div>
-            <div className="h-14 md:h-16 w-full bg-gray-200 animate-shimmer rounded-xl md:rounded-2xl mt-auto" />
+    <div className="min-h-screen bg-gray-50 pt-24 pb-16">
+      <div className="container mx-auto max-w-6xl px-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="aspect-square bg-gray-200 rounded-2xl animate-pulse" />
+          <div className="space-y-4">
+            <div className="h-8 bg-gray-200 rounded-lg w-3/4 animate-pulse" />
+            <div className="h-6 bg-gray-200 rounded-lg w-1/2 animate-pulse" />
+            <div className="h-4 bg-gray-200 rounded-lg w-full animate-pulse" />
+            <div className="h-4 bg-gray-200 rounded-lg w-5/6 animate-pulse" />
+            <div className="h-12 bg-gray-200 rounded-xl w-1/3 animate-pulse mt-8" />
           </div>
         </div>
-
-        <hr className="mb-10 md:mb-16 border-gray-100" />
-
-        <div className="mb-12 md:mb-20">
-          <div className="h-6 md:h-8 w-40 md:w-48 bg-gray-200 animate-shimmer rounded-xl mb-6 md:mb-8" />
-          <div className="flex flex-col lg:flex-row gap-8 md:gap-12">
-            <div className="w-full lg:w-1/3 h-64 md:h-80 bg-gray-100 animate-shimmer rounded-2xl md:rounded-[2rem]" />
-            <div className="w-full lg:w-2/3 space-y-4 md:space-y-6">
-               <div className="w-full h-24 md:h-32 bg-gray-50 animate-shimmer rounded-2xl md:rounded-[2rem]" />
-               <div className="w-full h-24 md:h-32 bg-gray-50 animate-shimmer rounded-2xl md:rounded-[2rem]" />
-            </div>
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </section>
+      </div>
+    </div>
   );
 }

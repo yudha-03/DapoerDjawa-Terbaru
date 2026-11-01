@@ -16,7 +16,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = host.switchToHttp().getResponse<Response>();
     const fallback = 'Terjadi kesalahan pada server';
 
-    if (exception instanceof SyntaxError && 'status' in exception && (exception as any).status === 400) {
+    if (exception instanceof SyntaxError && 'status' in exception && (exception as SyntaxError & { status: number }).status === 400) {
       return response.status(HttpStatus.BAD_REQUEST).json({ error: 'Format request body tidak valid' });
     }
 

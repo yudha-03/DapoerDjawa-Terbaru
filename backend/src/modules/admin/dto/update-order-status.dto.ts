@@ -16,5 +16,5 @@ export class UpdateOrderStatusDto {
   @IsIn(VALID_STATUSES, {
     message: `Status tidak valid. Status yang diizinkan: ${VALID_STATUSES.join(', ')}`,
   })
-  status: string;
+  status!: string;
 }

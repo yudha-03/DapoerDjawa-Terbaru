@@ -1,6 +1,7 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 
 import { SupabaseService } from '../../config/supabase.config';
+import { MemoryCache } from '../../common/utils/cache.util';
 
 const EMPTY_RESULT = { success: true, recommendations: [], source: 'none' };
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -45,6 +46,7 @@ function serializeTree(node: FpTreeNode): object {
 @Injectable()
 export class AnalyticsService {
   private readonly logger = new Logger(AnalyticsService.name);
+  private readonly recommendationCache = new MemoryCache();
 
   constructor(private supabaseService: SupabaseService) {}
 
@@ -52,8 +54,12 @@ export class AnalyticsService {
     try {
       if (!productName?.trim()) return EMPTY_RESULT;
 
-      const supabase = this.supabaseService.adminClient;
       const trimmedName = productName.trim();
+      const cacheKey = `rec:${trimmedName.toLowerCase()}`;
+      const cached = this.recommendationCache.get<typeof EMPTY_RESULT>(cacheKey);
+      if (cached) return cached;
+
+      const supabase = this.supabaseService.adminClient;
       const lowerName = trimmedName.toLowerCase();
       const escapedName = trimmedName.replace(/[%_\\]/g, '\\$&');
 
@@ -142,7 +148,9 @@ export class AnalyticsService {
         })
         .filter(Boolean);
 
-      return { success: true, recommendations, source: 'fp-growth' };
+      const result = { success: true, recommendations, source: 'fp-growth' };
+      this.recommendationCache.set(cacheKey, result, 120000);
+      return result;
     } catch (err: unknown) {
       this.logger.error('Recommendation Exception:', err instanceof Error ? err.message : 'Internal Server Error');
       return EMPTY_RESULT;
@@ -228,9 +236,24 @@ export class AnalyticsService {
     }
   }
 
-  async getDashboardStats() {
+  async getDashboardStats(timeframe?: string) {
     try {
       const supabase = this.supabaseService.adminClient;
+
+      const now = new Date();
+      const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const firstDayOfYear = new Date(now.getFullYear(), 0, 1);
+
+      let ordersQuery = supabase
+        .from('orders')
+        .select('id, grand_total, created_at, order_items(product_name, price, qty)')
+        .eq('status', 'delivered');
+
+      if (timeframe === 'thisMonth') {
+        ordersQuery = ordersQuery.gte('created_at', firstDayOfMonth.toISOString());
+      } else if (timeframe === 'thisYear') {
+        ordersQuery = ordersQuery.gte('created_at', firstDayOfYear.toISOString());
+      }
 
       const [
         { count: totalProductsCount },
@@ -241,10 +264,7 @@ export class AnalyticsService {
         supabase
           .from('produk')
           .select('*', { count: 'exact', head: true }),
-        supabase
-          .from('orders')
-          .select('id, grand_total, created_at, order_items(product_name, price, qty)')
-          .eq('status', 'delivered'),
+        ordersQuery,
         supabase
           .from('fp_growth_rules')
           .select('product_a, product_b, product_c, support, confidence, lift')
@@ -289,7 +309,6 @@ export class AnalyticsService {
       let totalRevenue = 0;
       const productCounts: Record<string, { nama: string; terjual: number; harga: string }> = {};
 
-      const now = new Date();
       const nowMs = now.getTime();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const cutoff7d = new Date(nowMs - 7 * MS_PER_DAY); cutoff7d.setHours(0, 0, 0, 0);
@@ -650,9 +669,9 @@ export class AnalyticsService {
         }
       }
 
+      this.recommendationCache.clear();
+
       return {
-        success: true,
-        totalRules: finalRules.length,
         processData: {
           parameters: { minSupport, minConfidence, minSupportCount, totalTransactions: numTransactions },
           step1_allItems: processStep1_allItems,

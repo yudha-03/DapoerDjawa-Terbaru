@@ -470,7 +470,7 @@ export class AnalyticsService {
 
       this.recommendationCache.clear();
 
-      return { processData };
+      return { success: true, totalRules: finalRules.length, processData };
     } catch (error: unknown) {
       this.logger.error('FP-Growth Error:', error instanceof Error ? error.message : 'Terjadi kesalahan');
       throw new HttpException('Gagal generate rule FP-Growth', HttpStatus.INTERNAL_SERVER_ERROR);

@@ -229,7 +229,7 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
         const statsData = await statsRes.json();
         if (statsData.success) setStats(statsData);
       } else {
-        toast.add({ type: 'error', title: `Gagal memproses rekomendasi: ${res.error}` });
+        toast.add({ type: 'error', title: `Gagal memproses rekomendasi: ${res.error || 'Tidak ada data'}` });
       }
     } catch {
       toast.add({ type: 'error', title: 'Terjadi kesalahan saat memproses data.' });

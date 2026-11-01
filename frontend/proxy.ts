@@ -24,27 +24,17 @@ export async function proxy(request: NextRequest) {
   );
 
   const { data: { user } } = await supabase.auth.getUser();
-  const path = request.nextUrl.pathname;
 
-  // Query users table once for both OAuth-verify gate and dashboard role check
-  let profile: { id_user: string; role?: string } | null = null;
-  if (user) {
-    const { data } = await supabase
-      .from('users')
-      .select('id_user, role')
-      .eq('id_user', user.id)
-      .maybeSingle();
-    profile = data;
-  }
-
-  // Force unverified OAuth users to /auth/verify
-  // User has Supabase session but no row in public.users = not OTP-verified
-  if (user && !profile && !path.startsWith('/auth/')) {
-    return NextResponse.redirect(new URL('/auth/verify', request.url));
-  }
-
-  if (path.startsWith('/dashboard')) {
+  if (request.nextUrl.pathname.startsWith('/dashboard')) {
     if (!user) return NextResponse.redirect(new URL('/login', request.url));
+
+    // SECURITY: RLS policy on 'users' table MUST prevent users from updating their own 'role' column.
+    // If RLS allows self-update of role, users could escalate to admin. Verify in Supabase dashboard.
+    const { data: profile } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id_user', user.id)
+      .single();
 
     const role = profile?.role?.toLowerCase();
     if (role !== 'admin' && role !== 'owner') {

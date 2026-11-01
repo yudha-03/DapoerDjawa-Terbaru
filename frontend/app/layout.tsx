@@ -6,7 +6,6 @@ import BackToTop from '@/components/layout/BackToTop';
 import CookieConsent from '@/components/layout/CookieConsent';
 import Navbar from '@/components/layout/Navbar';
 import QueryProvider from '@/components/providers/QueryProvider';
-import OAuthGate from '@/components/providers/OAuthGate';
 import { AuthProvider } from '@/lib/auth-context';
 import { ConfirmProvider } from '@/components/ui/ConfirmDialog';
 import { CartModalProvider } from '@/components/ui/AddToCartModal';
@@ -55,17 +54,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <QueryProvider>
           <AuthProvider>
-            <OAuthGate>
-              <ConfirmProvider>
-                <CartModalProvider>
-                  <Navbar />
-                  <div id="main-content">{children}</div>
-                  <BackToTop />
-                  <CookieConsent />
-                  <Toaster />
-                </CartModalProvider>
-              </ConfirmProvider>
-            </OAuthGate>
+            <ConfirmProvider>
+              <CartModalProvider>
+                <Navbar />
+                <div id="main-content">{children}</div>
+                <BackToTop />
+                <CookieConsent />
+                <Toaster />
+              </CartModalProvider>
+            </ConfirmProvider>
           </AuthProvider>
         </QueryProvider>
       </body>

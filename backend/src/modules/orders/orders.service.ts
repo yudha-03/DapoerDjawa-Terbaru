@@ -326,8 +326,8 @@ export class OrdersService {
       .single();
 
     if (updateError) {
-      this.logger.error('Failed to update order finalization', updateError);
-      throw new BadRequestException('Gagal menyimpan detail pengiriman');
+      this.logger.error(`Failed to update order finalization: ${updateError.message}`, updateError);
+      throw new BadRequestException(`Gagal menyimpan detail pengiriman: ${updateError.message}`);
     }
 
     await supabase

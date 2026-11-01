@@ -10,7 +10,7 @@ Skripsi oleh **Rahmat RohmatDoni**
 
 ## 📖 Deskripsi
 
-Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual 12 jenis kue kering khas hari raya: **Nastar**, **Lidah Kucing**, **Kastengel**, **Putri Salju**, **Kue Semprit**, **Sagu Keju**, **Choco Chip Cookies**, **Peanut Cookies**, **Nastar Choconut**, **Kukis Coklat Kacang**, **Putri Salju Greentea**, dan **Semprit Pandan** - yang biasa hadir di momen spesial seperti Lebaran, Imlek, Natal, dan acara perayaan lainnya. Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules.
+Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual 12 jenis kue kering khas hari raya: **Nastar Classic**, **Putri Salju**, **Cookies Cokelat**, **Kastengel Keju**, **Cookies Cokelat & Vanila**, **Nastar Daun**, **Nastar Keranjang**, **Kue Kacang**, **Sagu Keju**, **Lidah Kucing**, **Semprit Bunga**, dan **Semprit Panjang** - yang biasa hadir di momen spesial seperti Lebaran, Imlek, Natal, dan acara perayaan lainnya. Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules.
 
 ## 🧠 Implementasi Algoritma FP-Growth
 

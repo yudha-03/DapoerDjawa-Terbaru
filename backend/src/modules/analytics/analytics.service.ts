@@ -435,12 +435,17 @@ export class AnalyticsService {
         .eq('status', 'delivered');
 
       if (error) throw new Error(`Supabase error: ${error.message}`);
-      if (!orders?.length) return { success: true, totalRules: 0, processData: null };
+      if (!orders?.length) {
+        this.logger.warn('FP-Growth: No delivered orders found');
+        return { success: true, totalRules: 0, processData: null, message: 'Tidak ada pesanan dengan status delivered' };
+      }
+
+      this.logger.log(`FP-Growth: Processing ${orders.length} delivered orders`);
 
       const allBaskets: string[][] = orders.map((order) => {
         const items = order.order_items as unknown as Array<{ product_name: string }>;
         return Array.from(new Set(items.map((item) => item.product_name)));
-      });
+      }).filter((basket) => basket.length > 0);
 
       if (allBaskets.length > 10_000) {
         throw new BadRequestException(

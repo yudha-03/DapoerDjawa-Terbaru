@@ -213,13 +213,21 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
         },
         body: JSON.stringify({ minSupport, minConfidence }),
       });
-      if (!response.ok) throw new Error('Request failed');
+      if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        throw new Error(errBody.error || `Server error ${response.status}`);
+      }
       const res = await response.json();
-      if (res.success && typeof res.totalRules === 'number') {
-        setCurrentRulesCount(res.totalRules);
+      if (res.success) {
+        const rulesCount = res.totalRules || 0;
+        setCurrentRulesCount(rulesCount);
         setShowFpGrowthResults(true);
         if (res.processData) setFpGrowthProcessData(res.processData);
-        toast.add({ type: 'success', title: `Berhasil! Ditemukan ${res.totalRules} rekomendasi bundling terbaru.` });
+        if (rulesCount > 0) {
+          toast.add({ type: 'success', title: `Berhasil! Ditemukan ${rulesCount} rekomendasi bundling terbaru.` });
+        } else {
+          toast.add({ type: 'info', title: res.message || 'Tidak ditemukan pola bundling dari data transaksi saat ini.' });
+        }
         const statsRes = await fetch(`${API_URL}/analytics/dashboard`, {
           headers: {
             ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
@@ -229,7 +237,7 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
         const statsData = await statsRes.json();
         if (statsData.success) setStats(statsData);
       } else {
-        toast.add({ type: 'error', title: `Gagal memproses rekomendasi: ${res.error || 'Tidak ada data'}` });
+        toast.add({ type: 'error', title: `Gagal memproses rekomendasi: ${res.error || 'Terjadi kesalahan'}` });
       }
     } catch {
       toast.add({ type: 'error', title: 'Terjadi kesalahan saat memproses data.' });

@@ -355,7 +355,7 @@ describe('AnalyticsService', () => {
       // chain 0 = orders query
       chains[0]._resolve({ data: [], error: null });
       const result = await p;
-      expect(result).toEqual({ success: true, totalRules: 0, processData: null });
+      expect(result).toMatchObject({ success: true, totalRules: 0, processData: null });
     });
 
     it('throws when orders query errors', async () => {
@@ -405,7 +405,7 @@ describe('AnalyticsService', () => {
       await tick();
       chains[0]._resolve({ data: orders, error: null });
       const result = await p;
-      expect(result).toEqual({ success: true, totalRules: 0, processData: null });
+      expect(result).toMatchObject({ success: true, totalRules: 0, processData: null });
     });
 
     it('handles insert error by throwing HttpException', async () => {

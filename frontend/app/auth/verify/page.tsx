@@ -39,6 +39,14 @@ function VerifyContent() {
         return;
       }
 
+      // Enforce gmail.com only - reject workspace/custom domains
+      if (!user.email.endsWith('@gmail.com')) {
+        toast.add({ type: 'error', title: 'Email Tidak Diizinkan', description: 'Hanya akun @gmail.com yang dapat mendaftar.' });
+        await supabase.auth.signOut();
+        router.replace('/register');
+        return;
+      }
+
       // Cek apakah user sudah pernah verifikasi OTP Google sebelumnya
       const { data: profile } = await supabase
         .from('users')

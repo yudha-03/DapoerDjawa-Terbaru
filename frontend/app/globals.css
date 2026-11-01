@@ -172,14 +172,9 @@
   100% { transform: scale(1); }
 }
 
-/* Focus-visible styles for keyboard accessibility */
+/* Suppress all focus outlines — clean production look */
+:focus,
 :focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.35);
-  border-radius: 4px;
-}
-
-:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
 }

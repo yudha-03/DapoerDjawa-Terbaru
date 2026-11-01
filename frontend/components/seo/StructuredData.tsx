@@ -22,6 +22,7 @@ export function buildRootGraph() {
     name: STORE_NAME,
     url: STORE_DOMAIN,
     logo: { '@type': 'ImageObject', url: `${STORE_DOMAIN}/logo.png` },
+    mainEntityOfPage: `${STORE_DOMAIN}/tentang`,
     sameAs: [
       'https://instagram.com/_dapoer_djawa',
       'https://tiktok.com/@dapoer_djawa',

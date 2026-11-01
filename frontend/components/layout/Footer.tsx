@@ -8,11 +8,16 @@ const socialLinks = [
 ];
 
 const footerLinks = [
+  { href: '/kue-kering', label: 'Kue Kering' },
+  { href: '/hampers', label: 'Hampers' },
+  { href: '/tentang', label: 'Tentang Kami' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Hubungi Kami' },
+  { href: '/delivery-balikpapan', label: 'Pengiriman' },
+  { href: '/panduan/cara-menyimpan-kue-kering', label: 'Panduan Penyimpanan' },
   { href: '/terms-conditions', label: 'Syarat & Ketentuan' },
   { href: '/return-policy', label: 'Kebijakan Pengembalian' },
   { href: '/privacy-policy', label: 'Kebijakan Privasi' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/contact', label: 'Hubungi Kami' },
 ];
 
 export const Footer = () => (

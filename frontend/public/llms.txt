@@ -31,6 +31,17 @@ Tersedia 12 jenis kue kering, masing-masing memiliki 2 varian ukuran: 300gr dan 
 ## Halaman
 
 - [Beranda](https://www.dapoerdjawa.my.id/): Halaman utama dengan katalog produk dan rekomendasi bundling
+- [Kue Kering](https://www.dapoerdjawa.my.id/kue-kering): Koleksi lengkap kue kering dengan deskripsi per kategori
+- [Hampers](https://www.dapoerdjawa.my.id/hampers): Panduan paket hampers dan hadiah kue kering
+- [Hampers Lebaran](https://www.dapoerdjawa.my.id/hampers-lebaran): Hampers khusus Lebaran
+- [Hampers Natal](https://www.dapoerdjawa.my.id/hampers-natal): Hampers khusus Natal
+- [Hampers Imlek](https://www.dapoerdjawa.my.id/hampers-imlek): Hampers khusus Imlek
+- [Tentang Kami](https://www.dapoerdjawa.my.id/tentang): Profil lengkap DapoerDjawa
+- [Pengiriman Balikpapan](https://www.dapoerdjawa.my.id/delivery-balikpapan): Cakupan pengiriman dan estimasi waktu
+- [Cara Menyimpan Kue Kering](https://www.dapoerdjawa.my.id/panduan/cara-menyimpan-kue-kering): Panduan penyimpanan
+- [Kue Kering Tahan Berapa Lama](https://www.dapoerdjawa.my.id/panduan/kue-kering-tahan-berapa-lama): Panduan masa simpan
+- [Kue Kering untuk Hajatan](https://www.dapoerdjawa.my.id/panduan/kue-kering-untuk-hajatan): Panduan pemesanan untuk acara
+- [Kue Kering Khas Kalimantan Timur](https://www.dapoerdjawa.my.id/panduan/kue-kering-khas-kalimantan-timur): Budaya kue kering Kaltim
 - [FAQ](https://www.dapoerdjawa.my.id/faq): Pertanyaan yang sering diajukan
 - [Kontak](https://www.dapoerdjawa.my.id/contact): Informasi kontak dan lokasi toko
 - [Syarat & Ketentuan](https://www.dapoerdjawa.my.id/terms-conditions): Syarat dan ketentuan pembelian

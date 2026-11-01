@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Controller, Get, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -11,6 +11,14 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { ShippingModule } from './modules/shipping/shipping.module';
+
+@Controller()
+class HealthController {
+  @Get()
+  health() {
+    return { status: 'ok', service: 'DapoerDjawa API' };
+  }
+}
 
 @Module({
   imports: [
@@ -25,6 +33,7 @@ import { ShippingModule } from './modules/shipping/shipping.module';
     SettingsModule,
     ShippingModule,
   ],
+  controllers: [HealthController],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],

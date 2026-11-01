@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
   },
+  experimental: {
+    useOffline: true,
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [

@@ -31,6 +31,7 @@ export class AnalyticsController {
   }
 
   @Post('fp-growth')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UseGuards(AuthGuard)
   @Roles('admin', 'owner')
   async generateFpGrowthRules(@Body() dto: GenerateFpGrowthDto) {

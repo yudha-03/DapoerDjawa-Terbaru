@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   title: { default: STORE_NAME, template: '%s | ' + STORE_NAME },
   description: STORE_DESCRIPTION,
   keywords: [STORE_NAME, 'toko kue', 'kue kering', 'cookies'],
+  manifest: '/manifest.webmanifest',
   robots: { index: true, follow: true },
   openGraph: {
     title: STORE_NAME,

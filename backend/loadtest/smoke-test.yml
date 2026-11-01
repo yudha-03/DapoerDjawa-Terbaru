@@ -1,0 +1,47 @@
+# Quick smoke test - verifies all endpoints respond correctly
+# Run: npx artillery run loadtest/smoke-test.yml
+
+config:
+  target: "https://dapoerdjawa.onrender.com"
+  phases:
+    - duration: 10
+      arrivalRate: 1
+      name: "Smoke test"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+
+scenarios:
+  - name: "API Smoke Test"
+    flow:
+      # Public endpoints
+      - get:
+          url: "/products"
+          expect:
+            - statusCode: 200
+      - think: 1
+      # Recommendations
+      - get:
+          url: "/analytics/recommendations?productName=Nastar%20Classic"
+      - think: 1
+      # Protected endpoint (should return 401)
+      - get:
+          url: "/orders"
+          expect:
+            - statusCode:
+                - 401
+                - 403
+      - think: 1
+      # Admin endpoint (should return 401)
+      - get:
+          url: "/admin/orders"
+          expect:
+            - statusCode:
+                - 401
+                - 403
+      - think: 1
+      # Swagger docs
+      - get:
+          url: "/api/docs-json"
+          expect:
+            - statusCode: 200

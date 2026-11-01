@@ -1,0 +1,33 @@
+# Stress test - finds the breaking point
+# WARNING: Only run against your own infrastructure
+# Run: npx artillery run loadtest/stress-test.yml
+
+config:
+  target: "https://dapoerdjawa.onrender.com"
+  phases:
+    - duration: 20
+      arrivalRate: 10
+      name: "Normal load"
+    - duration: 30
+      arrivalRate: 10
+      rampTo: 50
+      name: "Ramp to stress"
+    - duration: 30
+      arrivalRate: 50
+      name: "Stress level"
+    - duration: 20
+      arrivalRate: 50
+      rampTo: 100
+      name: "Breaking point"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+
+scenarios:
+  - name: "Product Browsing Under Stress"
+    flow:
+      - get:
+          url: "/products"
+      - think: 1
+      - get:
+          url: "/analytics/recommendations?productName=Kastengel%20Keju"

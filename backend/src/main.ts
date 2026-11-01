@@ -37,14 +37,16 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  const config = new DocumentBuilder()
-    .setTitle('DapoerDjawa API')
-    .setDescription('REST API untuk sistem e-commerce single-merchant DapoerDjawa')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  if (cfg.get<string>('ENABLE_SWAGGER') !== 'false') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('DapoerDjawa API')
+      .setDescription('REST API untuk sistem e-commerce single-merchant DapoerDjawa')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document);
+  }
 
   app.enableShutdownHooks();
   const port = cfg.get<number>('PORT') ?? 3001;

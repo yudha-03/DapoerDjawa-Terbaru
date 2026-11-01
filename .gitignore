@@ -10,3 +10,11 @@ SECURITY_AUDIT_REPORT*.md
 pentest_*.md
 backend/supabase_migration_*.sql
 
+# Load test reports
+loadtest/report.json
+loadtest/*.html
+
+# Compiled scripts
+backend/scripts/*.js
+backend/scripts/*.d.ts
+

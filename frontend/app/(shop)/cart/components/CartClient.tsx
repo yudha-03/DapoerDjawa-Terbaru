@@ -156,7 +156,7 @@ export default function CartClient() {
       toast.add({ type: 'success', title: 'Pesanan Disiapkan', description: 'Mengarahkan ke pembayaran...' });
       router.push(`/checkout?order_id=${newOrderId}`);
     },
-    onError: () => toast.add({ type: 'error', title: 'Gagal Memproses Checkout' }),
+    onError: (error: Error) => toast.add({ type: 'error', title: 'Gagal Memproses Checkout', description: error.message }),
   });
 
   return (

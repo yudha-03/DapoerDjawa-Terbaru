@@ -1,7 +1,6 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
@@ -15,8 +14,6 @@ const AuthContext = createContext<AuthState>({ user: null, role: null, loading: 
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AuthState>({ user: null, role: null, loading: true });
-  const router = useRouter();
-  const pathname = usePathname();
 
   const resolveUser = useCallback(async (user: User | undefined | null) => {
     if (!user) {
@@ -31,17 +28,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .maybeSingle();
 
     if (!profile) {
-      // User exists in auth.users but NOT in public.users table
-      // = Google OAuth user who hasn't completed OTP verification yet
+      // Unverified OAuth user - don't treat as authenticated
       setState({ user: null, role: null, loading: false });
-      if (!pathname.startsWith('/auth/verify')) {
-        router.replace('/auth/verify');
-      }
       return;
     }
 
     setState({ user, role: profile.role || 'user', loading: false });
-  }, [pathname, router]);
+  }, []);
 
   useEffect(() => {
     const init = async () => {

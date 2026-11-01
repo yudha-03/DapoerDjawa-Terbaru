@@ -134,7 +134,7 @@ export class OrdersService {
         price,
         ukuran: variant.ukuran || 'Reguler',
         product_name: variant.produk?.nama_produk || 'Produk',
-        product_image: variant.img || '/placeholder.jpg',
+        product_image: variant.img || '/placeholder.png',
       };
     });
 

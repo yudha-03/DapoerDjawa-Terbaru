@@ -69,7 +69,9 @@ export default function Navbar() {
           </button>
           <ul className="hidden md:flex flex-row items-center gap-8 text-sm font-semibold text-gray-600">
             <li><Link href="/#shop" className="transition-colors duration-200 hover:text-black">Toko</Link></li>
-            <li><Link href="/#about" className="transition-colors duration-200 hover:text-black">Tentang</Link></li>
+            <li><Link href="/kue-kering" className="transition-colors duration-200 hover:text-black">Kue Kering</Link></li>
+            <li><Link href="/hampers" className="transition-colors duration-200 hover:text-black">Hampers</Link></li>
+            <li><Link href="/tentang" className="transition-colors duration-200 hover:text-black">Tentang</Link></li>
           </ul>
         </div>
 
@@ -85,8 +87,23 @@ export default function Navbar() {
               </Link>
             </li>
             <li className="w-full">
-              <Link href="/#about" onClick={() => setIsMenuOpen(false)} className="block w-full rounded-xl bg-gray-50 py-3 text-center transition hover:bg-gray-100 hover:text-black">
+              <Link href="/kue-kering" onClick={() => setIsMenuOpen(false)} className="block w-full rounded-xl bg-gray-50 py-3 text-center transition hover:bg-gray-100 hover:text-black">
+                Kue Kering
+              </Link>
+            </li>
+            <li className="w-full">
+              <Link href="/hampers" onClick={() => setIsMenuOpen(false)} className="block w-full rounded-xl bg-gray-50 py-3 text-center transition hover:bg-gray-100 hover:text-black">
+                Hampers
+              </Link>
+            </li>
+            <li className="w-full">
+              <Link href="/tentang" onClick={() => setIsMenuOpen(false)} className="block w-full rounded-xl bg-gray-50 py-3 text-center transition hover:bg-gray-100 hover:text-black">
                 Tentang
+              </Link>
+            </li>
+            <li className="w-full">
+              <Link href="/contact" onClick={() => setIsMenuOpen(false)} className="block w-full rounded-xl bg-gray-50 py-3 text-center transition hover:bg-gray-100 hover:text-black">
+                Kontak
               </Link>
             </li>
           </ul>

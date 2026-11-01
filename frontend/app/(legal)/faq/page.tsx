@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { STORE_NAME } from '@/lib/store-defaults';
+import { getFaqSchemaQuestions } from '@/lib/questions';
 import FAQ from './components/FAQ';
 
 export const metadata: Metadata = {
@@ -10,5 +11,28 @@ export const metadata: Metadata = {
 };
 
 export default function FAQPage() {
-  return <FAQ />;
+  const faqQuestions = getFaqSchemaQuestions();
+
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqQuestions.map((q) => ({
+      '@type': 'Question',
+      name: q.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: q.answer,
+      },
+    })),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
+      />
+      <FAQ />
+    </>
+  );
 }

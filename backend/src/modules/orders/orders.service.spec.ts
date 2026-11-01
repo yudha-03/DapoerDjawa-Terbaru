@@ -118,7 +118,7 @@ describe('OrdersService', () => {
     it('throws on insufficient stock', async () => {
       const cartItems = [{
         id: 'ci1', qty: 5, variant_id: 'v1',
-        produk_varian: { price: 10000, ukuran: 'Besar', img: '/img.jpg', stok: 2, produk: { nama_produk: 'Nasi Goreng' } },
+        produk_varian: { price: 65000, ukuran: '500gr', img: '/img.jpg', stok: 2, produk: { nama_produk: 'Nastar' } },
       }];
       const p = service.checkout('user1');
       await tick();
@@ -129,7 +129,7 @@ describe('OrdersService', () => {
     it('creates order successfully without promo', async () => {
       const cartItems = [{
         id: 'ci1', qty: 2, variant_id: 'v1',
-        produk_varian: { price: 15000, ukuran: 'Reguler', img: '/img.jpg', stok: 10, produk: { nama_produk: 'Kerupuk' } },
+        produk_varian: { price: 55000, ukuran: '300gr', img: '/img.jpg', stok: 10, produk: { nama_produk: 'Kastengel' } },
       }];
 
       const p = service.checkout('user1');
@@ -154,7 +154,7 @@ describe('OrdersService', () => {
     it('creates order with promo code', async () => {
       const cartItems = [{
         id: 'ci1', qty: 1, variant_id: 'v1',
-        produk_varian: { price: 50000, ukuran: null, img: null, stok: 5, produk: { nama_produk: 'Sate Ayam' } },
+        produk_varian: { price: 75000, ukuran: '500gr', img: null, stok: 5, produk: { nama_produk: 'Lidah Kucing' } },
       }];
 
       rpcMock.mockResolvedValue({ data: [{ discount_amount: 10000 }], error: null });
@@ -177,7 +177,7 @@ describe('OrdersService', () => {
     it('throws when promo claim RPC fails', async () => {
       const cartItems = [{
         id: 'ci1', qty: 1, variant_id: 'v1',
-        produk_varian: { price: 50000, ukuran: null, img: null, stok: 5, produk: { nama_produk: 'Sate' } },
+        produk_varian: { price: 75000, ukuran: '500gr', img: null, stok: 5, produk: { nama_produk: 'Lidah Kucing' } },
       }];
 
       rpcMock.mockResolvedValue({ data: null, error: { message: 'rpc fail' } });
@@ -191,7 +191,7 @@ describe('OrdersService', () => {
     it('rolls back order when order_items insert fails', async () => {
       const cartItems = [{
         id: 'ci1', qty: 1, variant_id: 'v1',
-        produk_varian: { price: 20000, ukuran: 'M', img: '/img.jpg', stok: 3, produk: { nama_produk: 'Bakso' } },
+        produk_varian: { price: 48000, ukuran: '300gr', img: '/img.jpg', stok: 3, produk: { nama_produk: 'Putri Salju' } },
       }];
 
       const p = service.checkout('user1');

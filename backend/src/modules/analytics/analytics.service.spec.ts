@@ -89,7 +89,7 @@ describe('AnalyticsService', () => {
 
     it('returns EMPTY_RESULT when no rules found', async () => {
       // getRecommendations fires 2 parallel from() calls (rules2, rules3)
-      const p = service.getRecommendations('Nasi Goreng');
+      const p = service.getRecommendations('Nastar');
       await tick();
       // chain 0 = fp_growth_rules (rules2)
       // chain 1 = fp_growth_rules (rules3)
@@ -101,11 +101,11 @@ describe('AnalyticsService', () => {
 
     it('returns recommendations for valid product with rules', async () => {
       const rules2 = [
-        { product_b: 'Kerupuk', product_c: null, support: 0.3, confidence: 0.8, lift: 1.5 },
-        { product_b: 'Es Teh', product_c: null, support: 0.2, confidence: 0.6, lift: 1.2 },
+        { product_b: 'Kastengel', product_c: null, support: 0.3, confidence: 0.8, lift: 1.5 },
+        { product_b: 'Lidah Kucing', product_c: null, support: 0.2, confidence: 0.6, lift: 1.2 },
       ];
 
-      const p = service.getRecommendations('Nasi Goreng');
+      const p = service.getRecommendations('Nastar');
       await tick();
       // chain 0 = rules2, chain 1 = rules3
       chains[0]._resolve({ data: rules2, error: null });
@@ -113,15 +113,15 @@ describe('AnalyticsService', () => {
       await tick();
       // chain 2 = produk lookup (.in)
       const produkData = [
-        { id: 'p1', nama_produk: 'Kerupuk' },
-        { id: 'p2', nama_produk: 'Es Teh' },
+        { id: 'p1', nama_produk: 'Kastengel' },
+        { id: 'p2', nama_produk: 'Lidah Kucing' },
       ];
       chains[2]._resolve({ data: produkData, error: null });
       await tick();
       // chain 3 = produk_varian lookup (.in)
       const varianData = [
-        { produk_id: 'p1', price: 5000, img: '/kerupuk.jpg', stok: 10 },
-        { produk_id: 'p2', price: 3000, img: '/esteh.jpg', stok: 5 },
+        { produk_id: 'p1', price: 5000, img: '/kastengel.jpg', stok: 10 },
+        { produk_id: 'p2', price: 3000, img: '/lidah-kucing.jpg', stok: 5 },
       ];
       chains[3]._resolve({ data: varianData, error: null });
 
@@ -132,7 +132,7 @@ describe('AnalyticsService', () => {
     });
 
     it('returns EMPTY_RESULT on Supabase error', async () => {
-      const p = service.getRecommendations('Sate Ayam');
+      const p = service.getRecommendations('Lidah Kucing');
       await tick();
       chains[0]._resolve({ data: null, error: { message: 'DB down' } });
       chains[1]._resolve({ data: [], error: null });
@@ -142,13 +142,13 @@ describe('AnalyticsService', () => {
 
     it('serves cached result on second call', async () => {
       // First call — returns recommendations
-      const rules2 = [{ product_b: 'Kerupuk', product_c: null, support: 0.3, confidence: 0.8, lift: 1.5 }];
-      const p1 = service.getRecommendations('Bakso');
+      const rules2 = [{ product_b: 'Kastengel', product_c: null, support: 0.3, confidence: 0.8, lift: 1.5 }];
+      const p1 = service.getRecommendations('Putri Salju');
       await tick();
       chains[0]._resolve({ data: rules2, error: null });
       chains[1]._resolve({ data: [], error: null });
       await tick();
-      chains[2]._resolve({ data: [{ id: 'p1', nama_produk: 'Kerupuk' }], error: null });
+      chains[2]._resolve({ data: [{ id: 'p1', nama_produk: 'Kastengel' }], error: null });
       await tick();
       chains[3]._resolve({ data: [{ produk_id: 'p1', price: 5000, img: '/k.jpg', stok: 5 }], error: null });
       const result1 = await p1;
@@ -158,30 +158,30 @@ describe('AnalyticsService', () => {
       const chainCountBefore = chains.length;
 
       // Second call — should hit cache, no new Supabase calls
-      const result2 = await service.getRecommendations('Bakso');
+      const result2 = await service.getRecommendations('Putri Salju');
       expect(result2).toEqual(result1);
       expect(chains.length).toBe(chainCountBefore); // no new chains created
     });
 
     it('excludes self-recommendation', async () => {
       const rules2 = [
-        { product_b: 'Nasi Goreng', product_c: null, support: 0.5, confidence: 0.9, lift: 2.0 },
-        { product_b: 'Kerupuk', product_c: null, support: 0.3, confidence: 0.7, lift: 1.5 },
+        { product_b: 'Nastar', product_c: null, support: 0.5, confidence: 0.9, lift: 2.0 },
+        { product_b: 'Kastengel', product_c: null, support: 0.3, confidence: 0.7, lift: 1.5 },
       ];
 
-      const p = service.getRecommendations('Nasi Goreng');
+      const p = service.getRecommendations('Nastar');
       await tick();
       chains[0]._resolve({ data: rules2, error: null });
       chains[1]._resolve({ data: [], error: null });
       await tick();
-      chains[2]._resolve({ data: [{ id: 'p1', nama_produk: 'Kerupuk' }], error: null });
+      chains[2]._resolve({ data: [{ id: 'p1', nama_produk: 'Kastengel' }], error: null });
       await tick();
       chains[3]._resolve({ data: [{ produk_id: 'p1', price: 5000, img: '/k.jpg', stok: 5 }], error: null });
 
       const result = await p;
       const names = (result.recommendations as Array<{ name: string }>).map((r) => r.name);
-      expect(names).not.toContain('Nasi Goreng');
-      expect(names).toContain('Kerupuk');
+      expect(names).not.toContain('Nastar');
+      expect(names).toContain('Kastengel');
     });
   });
 
@@ -194,7 +194,7 @@ describe('AnalyticsService', () => {
     });
 
     it('returns EMPTY_RESULT when Supabase errors', async () => {
-      const p = service.getBatchRecommendations(['Nasi Goreng']);
+      const p = service.getBatchRecommendations(['Nastar']);
       await tick();
       chains[0]._resolve({ data: null, error: { message: 'timeout' } });
       const result = await p;
@@ -203,27 +203,27 @@ describe('AnalyticsService', () => {
 
     it('filters out cart items from recommendations', async () => {
       const rules = [
-        { product_a: 'Nasi Goreng', product_b: 'Kerupuk', product_c: null, support: 0.3, confidence: 0.8, lift: 1.5 },
-        { product_a: 'Nasi Goreng', product_b: 'Nasi Goreng', product_c: null, support: 0.3, confidence: 0.9, lift: 2.0 },
+        { product_a: 'Nastar', product_b: 'Kastengel', product_c: null, support: 0.3, confidence: 0.8, lift: 1.5 },
+        { product_a: 'Nastar', product_b: 'Nastar', product_c: null, support: 0.3, confidence: 0.9, lift: 2.0 },
       ];
 
-      const p = service.getBatchRecommendations(['Nasi Goreng']);
+      const p = service.getBatchRecommendations(['Nastar']);
       await tick();
       chains[0]._resolve({ data: rules, error: null });
       await tick();
-      chains[1]._resolve({ data: [{ id: 'p1', nama_produk: 'Kerupuk' }], error: null });
+      chains[1]._resolve({ data: [{ id: 'p1', nama_produk: 'Kastengel' }], error: null });
       await tick();
-      chains[2]._resolve({ data: [{ id: 'v1', produk_id: 'p1', price: 5000, img: '/k.jpg', ukuran: 'Reguler', stok: 10 }], error: null });
+      chains[2]._resolve({ data: [{ id: 'v1', produk_id: 'p1', price: 5000, img: '/k.jpg', ukuran: '300gr', stok: 10 }], error: null });
 
       const result = await p;
       expect(result.success).toBe(true);
       const names = (result.recommendations as Array<{ name: string }>).map((r) => r.name);
-      expect(names).not.toContain('Nasi Goreng');
-      expect(names).toContain('Kerupuk');
+      expect(names).not.toContain('Nastar');
+      expect(names).toContain('Kastengel');
     });
 
     it('returns EMPTY_RESULT when no rules exist', async () => {
-      const p = service.getBatchRecommendations(['Soto Ayam']);
+      const p = service.getBatchRecommendations(['Sagu Keju']);
       await tick();
       chains[0]._resolve({ data: [], error: null });
       const result = await p;
@@ -233,11 +233,11 @@ describe('AnalyticsService', () => {
     it('limits to 6 recommendations', async () => {
       // 7 rules with unique product_b — should cap at 6
       const rules = Array.from({ length: 7 }, (_, i) => ({
-        product_a: 'Nasi Goreng', product_b: `Produk${i}`, product_c: null,
+        product_a: 'Nastar', product_b: `Produk${i}`, product_c: null,
         support: 0.3, confidence: 0.8 - i * 0.05, lift: 1.5,
       }));
 
-      const p = service.getBatchRecommendations(['Nasi Goreng']);
+      const p = service.getBatchRecommendations(['Nastar']);
       await tick();
       chains[0]._resolve({ data: rules, error: null });
       await tick();
@@ -245,7 +245,7 @@ describe('AnalyticsService', () => {
       chains[1]._resolve({ data: produkData, error: null });
       await tick();
       const varianData = rules.map((r, i) => ({
-        id: `v${i}`, produk_id: `p${i}`, price: 5000, img: '/img.jpg', ukuran: 'Reguler', stok: 10,
+        id: `v${i}`, produk_id: `p${i}`, price: 5000, img: '/img.jpg', ukuran: '300gr', stok: 10,
       }));
       chains[2]._resolve({ data: varianData, error: null });
 
@@ -295,11 +295,11 @@ describe('AnalyticsService', () => {
       const orders = [
         {
           id: 'o1', grand_total: 50000, created_at: now.toISOString(),
-          order_items: [{ product_name: 'Nasi Goreng', price: 25000, qty: 2 }],
+          order_items: [{ product_name: 'Nastar', price: 25000, qty: 2 }],
         },
         {
           id: 'o2', grand_total: 30000, created_at: now.toISOString(),
-          order_items: [{ product_name: 'Soto Ayam', price: 30000, qty: 1 }],
+          order_items: [{ product_name: 'Sagu Keju', price: 30000, qty: 1 }],
         },
       ];
 
@@ -369,9 +369,9 @@ describe('AnalyticsService', () => {
       const orders = Array.from({ length: 10 }, (_, i) => ({
         id: `o${i}`,
         order_items: [
-          { product_name: 'Nasi Goreng' },
-          { product_name: 'Kerupuk' },
-          ...(i < 6 ? [{ product_name: 'Es Teh' }] : []),
+          { product_name: 'Nastar' },
+          { product_name: 'Kastengel' },
+          ...(i < 6 ? [{ product_name: 'Lidah Kucing' }] : []),
         ],
       }));
 
@@ -412,8 +412,8 @@ describe('AnalyticsService', () => {
       const orders = Array.from({ length: 10 }, (_, i) => ({
         id: `o${i}`,
         order_items: [
-          { product_name: 'Nasi Goreng' },
-          { product_name: 'Kerupuk' },
+          { product_name: 'Nastar' },
+          { product_name: 'Kastengel' },
         ],
       }));
 

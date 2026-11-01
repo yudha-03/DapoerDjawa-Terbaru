@@ -2,7 +2,7 @@ import { BadGatewayException, BadRequestException, ConflictException, Injectable
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
-import { BiteshipTrackingResponse, BiteshipWebhookPayload, OrderRow, OrderRowWithItems, BITESHIP_TERMINAL_STATUSES } from '../../types';
+import { BiteshipTrackingResponse, BiteshipWebhookPayload, OrderRow, BITESHIP_TERMINAL_STATUSES } from '../../types';
 import { getCourierCompany, getCourierType } from './courier.config';
 
 interface BiteshipResponse {
@@ -80,8 +80,7 @@ export class BiteshipService {
         shipping_cost, grand_total, shipping_courier, shipping_address,
         customer_name, customer_phone, shipping_city, shipping_postal_code,
         biteship_order_id, shipment_requested_at, total_weight,
-        total_length, total_width, total_height, shipping_area_id,
-        order_items(qty)
+        total_length, total_width, total_height, shipping_area_id
       `)
       .eq('id', orderId)
       .maybeSingle();
@@ -89,7 +88,7 @@ export class BiteshipService {
     if (orderError) throw new BadRequestException(`Database error: ${orderError.message}`);
     if (!order) throw new NotFoundException('Pesanan tidak ditemukan');
 
-    const typedOrder = order as OrderRowWithItems;
+    const typedOrder = order as OrderRow;
 
     if (typedOrder.status !== 'paid') {
       throw new BadRequestException('Pengiriman hanya bisa dibuat untuk pesanan berstatus "paid"');
@@ -135,10 +134,6 @@ export class BiteshipService {
       throw new BadRequestException('Kode pos tujuan tidak valid');
     }
 
-    const totalQty = (typedOrder.order_items || []).reduce(
-      (sum: number, item: { qty: number }) => sum + (Number(item.qty) || 1), 0,
-    ) || 1;
-
     const payload = {
       shipper_contact_name: 'DapoerDjawa',
       shipper_contact_phone: this.configService.get('BITESHIP_ORIGIN_PHONE', '08123456789'),
@@ -166,7 +161,7 @@ export class BiteshipService {
           description: 'Pesanan kue kering DapoerDjawa',
           category: 'food_and_drink',
           value: orderValue,
-          quantity: totalQty,
+          quantity: 1,
           weight: typedOrder.total_weight || 300,
           length: typedOrder.total_length || 10,
           width: typedOrder.total_width || 10,

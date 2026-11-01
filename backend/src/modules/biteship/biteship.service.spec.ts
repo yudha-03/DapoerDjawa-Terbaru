@@ -84,7 +84,6 @@ describe('BiteshipService', () => {
       total_width: 15,
       total_height: 10,
       shipping_area_id: 'area-1',
-      order_items: [{ qty: 2 }, { qty: 1 }],
     };
 
     function mockOrderFetch(order: Record<string, unknown> | null, error: unknown = null) {

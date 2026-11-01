@@ -151,10 +151,6 @@ export interface BiteshipWebhookPayload {
 }
 
 /** Shape of order row with joined order_items(qty) from Supabase */
-export interface OrderRowWithItems extends OrderRow {
-  order_items?: Array<{ qty: number }>;
-}
-
 export interface OrderRow {
   id: string;
   invoice_number: string | null;

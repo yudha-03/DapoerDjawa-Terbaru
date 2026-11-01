@@ -17,10 +17,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const { data: produk } = await supabase
     .from('produk')
-    .select('id, created_at, updated_at, produk_varian(img)');
+    .select('id, slug, created_at, updated_at, produk_varian(img)');
 
   const productEntries: MetadataRoute.Sitemap = (produk ?? []).map((p) => ({
-    url: `${base}/product/${p.id}`,
+    url: `${base}/product/${(p as typeof p & { slug?: string }).slug || p.id}`,
     lastModified: new Date(p.updated_at ?? p.created_at),
     images: ((p.produk_varian as Array<{ img: string | null }>) ?? [])
       .map((v) => v.img)

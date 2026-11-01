@@ -211,7 +211,10 @@ export default function HeroCarousel({ banners, compact = false }: { banners: Ba
                     alt={c.alt}
                     fill
                     priority={index === 0}
+                    fetchPriority={index === 0 ? 'high' : 'auto'}
+                    loading={index === 0 ? 'eager' : 'lazy'}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1600px"
+                    quality={index === 0 ? 85 : 75}
                     className="object-cover"
                   />
 

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Sparkles, TrendingUp } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-export interface RelatedProduct { id: string; name: string; price: number; image: string; }
+export interface RelatedProduct { id: string; slug?: string; name: string; price: number; image: string; }
 export interface FpGrowthProduct extends RelatedProduct { confidence: number; support: number; }
 
 interface RelatedProductsProps {
@@ -28,7 +28,7 @@ function ProductCard({ product, showConfidence }: { product: RelatedProduct | Fp
 
   return (
     <motion.div variants={cardVariants}>
-      <Link href={`/product/${product.id}`} className="group relative flex flex-col overflow-hidden rounded-xl md:rounded-2xl bg-white transition-[box-shadow] duration-300 hover:shadow-xl md:hover:-translate-y-1 md:transition-[box-shadow,transform] md:duration-300 border border-gray-100 h-full">
+      <Link href={`/product/${product.slug || product.id}`} className="group relative flex flex-col overflow-hidden rounded-xl md:rounded-2xl bg-white transition-[box-shadow] duration-300 hover:shadow-xl md:hover:-translate-y-1 md:transition-[box-shadow,transform] md:duration-300 border border-gray-100 h-full">
         {showConfidence && confidence > 0 && (
           <div className="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 shadow-sm">
             <TrendingUp className="h-2.5 w-2.5 text-white" />

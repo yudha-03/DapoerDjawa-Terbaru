@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 
 import { Footer } from '@/components/layout/Footer';
 import { API_URL } from '@/lib/api';
@@ -9,13 +9,39 @@ import DetailClient from './components/DetailClient';
 
 export const revalidate = 300; // Revalidate every 5 minutes
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Lookup product by slug or UUID. If UUID, redirect to slug. */
+async function resolveProduct(idOrSlug: string) {
+  const isUuid = UUID_RE.test(idOrSlug);
+
+  if (isUuid) {
+    // UUID access - lookup and redirect to slug
+    const { data } = await supabase.from('produk').select('slug').eq('id', idOrSlug).single();
+    if (data?.slug) {
+      permanentRedirect(`/product/${data.slug}`);
+    }
+    // No slug yet (migration not run) - fall through to UUID lookup
+    return supabase.from('produk').select('*').eq('id', idOrSlug).single();
+  }
+
+  // Slug access - canonical
+  return supabase.from('produk').select('*').eq('slug', idOrSlug).single();
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   if (!id) return { title: `URL Tidak Valid | ${STORE_NAME}` };
 
-  const { data } = await supabase.from('produk').select('*').eq('id', id).single();
+  const isUuid = UUID_RE.test(id);
+  const query = isUuid
+    ? supabase.from('produk').select('nama_produk, deskripsi, slug').eq('id', id).single()
+    : supabase.from('produk').select('nama_produk, deskripsi, slug').eq('slug', id).single();
+
+  const { data } = await query;
   if (!data) return { title: `Produk Tidak Ditemukan | ${STORE_NAME}` };
 
+  const slug = data.slug || id;
   const title = `${data.nama_produk} | ${STORE_NAME}`;
   const description = data.deskripsi
     ? data.deskripsi.slice(0, data.deskripsi.lastIndexOf(' ', 150) > 80 ? data.deskripsi.lastIndexOf(' ', 150) : 150)
@@ -27,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     openGraph: {
       title,
       description,
-      url: `/product/${id}`,
+      url: `/product/${slug}`,
       type: 'website',
     },
     twitter: {
@@ -35,22 +61,25 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title,
       description,
     },
-    alternates: { canonical: `/product/${id}` },
+    alternates: { canonical: `/product/${slug}` },
   };
 }
 
 export default async function DetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id: productId } = await params;
+  const { id: idOrSlug } = await params;
 
-  const [produkRes, varianRes, reviewsRes] = await Promise.all([
-    supabase.from('produk').select('*').eq('id', productId).single(),
-    supabase.from('produk_varian').select('*').eq('produk_id', productId),
-    supabase.from('reviews').select('*').eq('produk_id', productId).order('created_at', { ascending: false }),
-  ]);
+  const produkRes = await resolveProduct(idOrSlug);
 
   if (!produkRes.data) {
     notFound();
   }
+
+  const productId = produkRes.data.id;
+
+  const [varianRes, reviewsRes] = await Promise.all([
+    supabase.from('produk_varian').select('*').eq('produk_id', productId),
+    supabase.from('reviews').select('*').eq('produk_id', productId).order('created_at', { ascending: false }),
+  ]);
 
   const product = {
     id: produkRes.data.id,
@@ -77,14 +106,14 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     }
   } catch {}
 
-  let fallbackProducts: Array<{ id: string; name: string; price: number; image: string }> = [];
+  let fallbackProducts: Array<{ id: string; slug: string; name: string; price: number; image: string }> = [];
 
   {
     const excludeIds = [productId, ...fpGrowthProducts.map(p => p.id)];
 
     const { data: randomRes } = await supabase
       .from('produk')
-      .select('id, nama_produk')
+      .select('id, nama_produk, slug')
       .not('id', 'in', `(${excludeIds.join(',')})`)
       .limit(5);
 
@@ -97,6 +126,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
       const variant = fallbackVariants?.find(v => v.produk_id === rp.id);
       return {
         id: rp.id,
+        slug: (rp as typeof rp & { slug?: string }).slug || rp.id,
         name: rp.nama_produk,
         price: variant?.price || 0,
         image: variant?.img || '/placeholder.png'

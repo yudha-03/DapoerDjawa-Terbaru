@@ -6,20 +6,28 @@ export const alt = 'Produk DapoerDjawa';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default async function Image({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const isUuid = UUID_RE.test(id);
 
-  const { data } = await supabase.from('produk').select('nama_produk').eq('id', id).single();
+  const query = isUuid
+    ? supabase.from('produk').select('id, nama_produk').eq('id', id).single()
+    : supabase.from('produk').select('id, nama_produk').eq('slug', id).single();
+
+  const { data } = await query;
   const name = data?.nama_produk ?? 'Produk';
+  const productId = data?.id ?? id;
 
   const { data: variants } = await supabase
     .from('produk_varian')
     .select('price')
-    .eq('produk_id', id)
+    .eq('produk_id', productId)
     .order('price', { ascending: true });
 
   const minPrice = variants?.[0]?.price ?? 0;

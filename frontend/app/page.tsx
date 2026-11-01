@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
 };
 
-type Produk = { id: string; nama_produk: string; created_at?: string };
+type Produk = { id: string; nama_produk: string; slug?: string; created_at?: string };
 type ProdukVarian = { id: string; produk_id: string; price: number; img: string | null };
 
 export default async function MainPage() {
@@ -61,7 +61,7 @@ export default async function MainPage() {
         name: p.nama_produk,
         price: minPrice,
         img: variants[0]?.img ?? '/placeholder.png',
-        link: `/product/${p.id}`,
+        link: `/product/${p.slug || p.id}`,
       };
     });
   } catch (error) {

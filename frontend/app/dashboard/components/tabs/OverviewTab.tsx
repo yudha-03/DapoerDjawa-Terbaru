@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { TrendingUp, ShoppingBag, Package, Box, Download, Sparkles, RefreshCw, ArrowUpRight, ChevronDown, SlidersHorizontal, Info } from 'lucide-react';
 import {
@@ -80,7 +80,7 @@ const periodLabelMap: Record<string, string> = {
   allTime: 'Semua Waktu',
 };
 
-export default function OverviewTab({ initialStats }: OverviewTabProps) {
+function OverviewTab({ initialStats }: OverviewTabProps) {
   const [timeFrame, setTimeFrame] = useState<TimeFrame>('allTime');
   const [showExportMenu, setShowExportMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -797,4 +797,6 @@ export default function OverviewTab({ initialStats }: OverviewTabProps) {
     </div>
   );
 }
+
+export default React.memo(OverviewTab);
 

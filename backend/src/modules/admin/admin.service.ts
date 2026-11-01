@@ -186,6 +186,12 @@ export class AdminService {
     shipped: ['delivered'],
   };
 
+  /**
+   * Update an order's status with transition validation, stock restoration on cancel/refund, and promo rollback.
+   * @param orderId - Order UUID to update
+   * @param newStatus - Target status (must be a valid transition from current status)
+   * @returns Object with success flag and updated order data
+   */
   async updateOrderStatus(orderId: string, newStatus: string) {
     const status = newStatus.toLowerCase();
     if (!AdminService.VALID_STATUSES.includes(status)) {

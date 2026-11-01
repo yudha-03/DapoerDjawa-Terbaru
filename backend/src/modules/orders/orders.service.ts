@@ -90,6 +90,12 @@ export class OrdersService {
     };
   }
 
+  /**
+   * Create a draft order from the user's cart, validate stock, apply promo, and clear cart.
+   * @param userId - Authenticated user ID
+   * @param promoCode - Optional promo code to apply for discount
+   * @returns Object with success flag and new order_id
+   */
   async checkout(userId: string, promoCode?: string) {
     const supabase = this.supabaseService.adminClient;
 

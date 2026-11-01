@@ -228,7 +228,7 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
   return (
     <>
       <Breadcrumbs items={[
-        { label: 'Toko', href: '/#shop' },
+        { label: 'Produk', href: '/#shop' },
         { label: product.nama_produk },
       ]} />
       <ProductInfo

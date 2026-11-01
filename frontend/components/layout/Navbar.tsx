@@ -4,23 +4,20 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { type Session } from '@supabase/supabase-js';
 import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
-
-type UserRole = 'owner' | 'admin' | 'user';
-
-type DatabaseUser = {
-  role: UserRole | null;
-};
+import { useAuth } from '@/lib/auth-context';
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [auth, setAuth] = useState({ isLoggedIn: false, canAccessDashboard: false });
+  const { user, role, loading: authLoading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [userId, setUserId] = useState<string | null>(null);
+
+  const isLoggedIn = !authLoading && !!user;
+  const canAccessDashboard = isLoggedIn && (role === 'owner' || role === 'admin');
+  const userId = user?.id ?? null;
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -35,49 +32,6 @@ export default function Navbar() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const updateAuth = async (session: Session | null) => {
-      if (!session?.user) {
-        if (isMounted) {
-          setAuth({ isLoggedIn: false, canAccessDashboard: false });
-          setUserId(null);
-        }
-        return;
-      }
-      if (isMounted) setUserId(session.user.id);
-      try {
-        const { data, error } = await supabase
-          .from('users')
-          .select('role')
-          .eq('id_user', session.user.id)
-          .maybeSingle<DatabaseUser>();
-        if (error) throw error;
-        const role = data?.role?.toLowerCase() ?? 'user';
-        if (isMounted) {
-          setAuth({
-            isLoggedIn: true,
-            canAccessDashboard: role === 'owner' || role === 'admin',
-          });
-        }
-      } catch {
-        if (isMounted) setAuth({ isLoggedIn: true, canAccessDashboard: false });
-      }
-    };
-
-    supabase.auth.getSession().then(({ data: { session } }) => updateAuth(session));
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      updateAuth(session);
-    });
-
-    return () => {
-      isMounted = false;
-      subscription.unsubscribe();
-    };
   }, []);
 
   const { data: cartCount = 0 } = useQuery({
@@ -145,14 +99,14 @@ export default function Navbar() {
         </div>
 
         <div className="z-20 flex flex-1 items-center justify-end gap-1 md:gap-3">
-          {auth.canAccessDashboard && (
+          {canAccessDashboard && (
             <Link href="/dashboard" className="rounded-full p-2.5 text-gray-600 transition-[background-color,color,transform] hover:bg-gray-100 hover:text-black active:scale-95" title="Dashboard Analytics" aria-label="Dashboard Analytics">
               <svg className="fill-current" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
               </svg>
             </Link>
           )}
-          <Link href={auth.isLoggedIn ? '/profile' : '/login'} className="rounded-full p-2.5 text-gray-600 transition-[background-color,color,transform] hover:bg-gray-100 hover:text-black active:scale-95" title={auth.isLoggedIn ? 'Profil Akun' : 'Masuk / Daftar'} aria-label={auth.isLoggedIn ? 'Profil Akun' : 'Masuk atau Daftar'}>
+          <Link href={isLoggedIn ? '/profile' : '/login'} className="rounded-full p-2.5 text-gray-600 transition-[background-color,color,transform] hover:bg-gray-100 hover:text-black active:scale-95" title={isLoggedIn ? 'Profil Akun' : 'Masuk / Daftar'} aria-label={isLoggedIn ? 'Profil Akun' : 'Masuk atau Daftar'}>
             <svg className="fill-current" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="7" r="3" fill="none" />
               <path d="M12 2C9.243 2 7 4.243 7 7s2.243 5 5 5 5-2.243 5-5S14.757 2 12 2zM12 10c-1.654 0-3-1.346-3-3s1.346-3 3-3 3 1.346 3 3S13.654 10 12 10zM21 21v-1c0-3.859-3.141-7-7-7h-4c-3.86 0-7 3.141-7 7v1h2v-1c0-2.757 2.243-5 5-5h4c2.757 0 5 2.243 5 5v1H21z" />
@@ -164,10 +118,14 @@ export default function Navbar() {
               <circle cx="10.5" cy="18.5" r="1.5" />
               <circle cx="17.5" cy="18.5" r="1.5" />
             </svg>
+            <span aria-live="polite" aria-label={`${cartCount} item di keranjang`} className="sr-only">
+              {cartCount} item di keranjang
+            </span>
             {cartCount > 0 && (
                 <span
                   key={cartCount}
                   className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm animate-[badgePop_0.2s_ease-out]"
+                  aria-hidden="true"
                 >
                   {cartCount > 99 ? '99+' : cartCount}
                 </span>

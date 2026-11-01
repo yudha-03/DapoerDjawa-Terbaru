@@ -59,6 +59,7 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
   const [role, setRole] = useState<Role | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('orders');
   const [isLoading, setIsLoading] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -117,10 +118,24 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
 
   return (
     <div className="container mx-auto max-w-7xl px-3 sm:px-4 md:px-6 pt-20 sm:pt-24 md:pt-32 pb-16 flex flex-col md:flex-row gap-4 md:gap-8">
+      {/* Mobile hamburger */}
+      <button
+        onClick={() => setSidebarOpen(true)}
+        className="md:hidden flex items-center gap-2 self-start px-3 py-2 rounded-lg border border-gray-200 bg-white shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        aria-label="Buka menu"
+      >
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        Menu
+      </button>
+
       <Sidebar
         role={role}
         activeTab={activeTab}
         setActiveTab={handleSetActiveTab}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
       />
       <div className="flex-1 flex flex-col min-h-0 min-w-0 w-full">
         {activeTab === 'overview' && role === 'owner' && <OverviewTab initialStats={initialStats} />}

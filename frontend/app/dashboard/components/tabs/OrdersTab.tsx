@@ -201,7 +201,54 @@ export default function OrdersTab() {
       </div>
 
       <div className="border rounded-md overflow-hidden -mx-3 sm:mx-0">
-        <div className="overflow-x-auto">
+        {/* Mobile card view */}
+        <div className="md:hidden divide-y">
+          {isLoading ? (
+            <div className="flex flex-col items-center justify-center h-32">
+              <Loader2 className="w-6 h-6 animate-spin text-gray-400 mb-2" />
+              <p className="text-sm text-gray-500">Memuat data pesanan...</p>
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="flex items-center justify-center h-32 text-gray-500 text-sm">
+              Belum ada pesanan masuk.
+            </div>
+          ) : (
+            paginatedOrders.map((order) => (
+              <div key={order.id} className="p-4 space-y-3 hover:bg-gray-50/50">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-gray-900 truncate">{order.customer_name}</p>
+                    <p className="text-xs text-gray-500">{order.customer_phone}</p>
+                  </div>
+                  <Badge className={`${getStatusColor(order.status)} text-white shrink-0`}>
+                    {getStatusLabel(order.status)}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-500">
+                    {new Date(order.created_at).toLocaleDateString('id-ID', {
+                      day: 'numeric', month: 'short', year: 'numeric'
+                    })}
+                  </span>
+                  <span className="font-medium text-gray-900">
+                    Rp {(order.grand_total || 0).toLocaleString('id-ID')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase font-medium text-gray-500">
+                    {order.shipping_courier || '-'}
+                  </span>
+                  <Button variant="outline" size="sm" onClick={() => openModal(order)} className="gap-1.5 text-xs">
+                    <Eye className="w-3.5 h-3.5" /> Detail
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop table view */}
+        <div className="hidden md:block overflow-x-auto">
         <Table>
           <TableHeader className="bg-gray-50">
             <TableRow>

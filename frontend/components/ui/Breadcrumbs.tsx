@@ -43,18 +43,21 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
             <span className="hidden sm:inline">Beranda</span>
           </Link>
         </li>
-        {items.map((item, idx) => (
-          <li key={idx} className="flex items-center gap-1.5">
-            <ChevronRight className="h-3 w-3 text-gray-300" />
-            {item.href && idx < items.length - 1 ? (
-              <Link href={item.href} className="font-medium transition hover:text-black">
-                {item.label}
-              </Link>
-            ) : (
-              <span className="font-semibold text-gray-900 truncate max-w-[200px]">{item.label}</span>
-            )}
-          </li>
-        ))}
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <li key={idx} className="flex items-center gap-1.5" {...(isLast ? { 'aria-current': 'page' as const } : {})}>
+              <ChevronRight className="h-3 w-3 text-gray-300" aria-hidden="true" />
+              {item.href && !isLast ? (
+                <Link href={item.href} className="font-medium transition hover:text-black">
+                  {item.label}
+                </Link>
+              ) : (
+                <span className="font-semibold text-gray-900 truncate max-w-[200px]">{item.label}</span>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </nav>
   );

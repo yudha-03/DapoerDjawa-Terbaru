@@ -89,6 +89,11 @@ export class PaymentService {
     return { token: data.token };
   }
 
+  /**
+   * Process Midtrans payment webhook: verify signature, update order status, and decrement stock on payment.
+   * @param body - Raw Midtrans webhook payload with order_id, signature_key, transaction_status, etc.
+   * @returns Processing result with order_id, final status, and payment_method
+   */
   async handleWebhook(body: Record<string, unknown>) {
     const serverKey = this.configService.getOrThrow<string>('MIDTRANS_SERVER_KEY');
     const supabase = this.supabaseService.adminClient;

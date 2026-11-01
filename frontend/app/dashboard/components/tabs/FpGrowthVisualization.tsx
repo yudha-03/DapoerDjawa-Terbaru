@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, BarChart3, CheckCircle2, ChevronDown, ChevronRight, Database, GitBranch, Layers, Zap } from 'lucide-react';
 
 export interface FpTreeNode {
@@ -92,7 +92,7 @@ function TreeNode({ node, depth = 0 }: { node: FpTreeNode; depth?: number }) {
   );
 }
 
-export default function FpGrowthVisualization({ processData }: Props) {
+function FpGrowthVisualization({ processData }: Props) {
   const [openSteps, setOpenSteps] = useState<Set<number>>(new Set([1]));
 
   const toggleStep = (step: number) => {
@@ -393,3 +393,5 @@ export default function FpGrowthVisualization({ processData }: Props) {
     </div>
   );
 }
+
+export default React.memo(FpGrowthVisualization);

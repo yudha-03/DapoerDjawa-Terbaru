@@ -172,11 +172,15 @@
   100% { transform: scale(1); }
 }
 
-/* Focus-visible styles for accessibility */
+/* Focus-visible styles for keyboard accessibility */
 :focus-visible {
   outline: 2px solid #d97706;
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* Layer base untuk menerapkan styling default ke tag HTML dasar */

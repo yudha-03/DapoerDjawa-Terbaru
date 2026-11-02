@@ -7,6 +7,37 @@ export const contentType = 'image/png';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+async function fetchProduct(id: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+
+  const isUuid = UUID_RE.test(id);
+  const filter = isUuid ? `id=eq.${id}` : `slug=eq.${id}`;
+
+  const res = await fetch(
+    `${url}/rest/v1/produk?select=id,nama_produk&${filter}&limit=1`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+  );
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return rows[0] ?? null;
+}
+
+async function fetchMinPrice(productId: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return 0;
+
+  const res = await fetch(
+    `${url}/rest/v1/produk_varian?select=price&produk_id=eq.${productId}&order=price.asc&limit=1`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+  );
+  if (!res.ok) return 0;
+  const rows = await res.json();
+  return rows[0]?.price ?? 0;
+}
+
 export default async function Image({
   params,
 }: {
@@ -18,32 +49,16 @@ export default async function Image({
   let priceStr = '';
 
   try {
-    const { createClient } = await import('@supabase/supabase-js');
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const product = await fetchProduct(id);
+    if (product?.nama_produk) name = product.nama_produk;
 
-    if (url && key) {
-      const supabase = createClient(url, key);
-      const isUuid = UUID_RE.test(id);
-
-      const query = isUuid
-        ? supabase.from('produk').select('id, nama_produk').eq('id', id).single()
-        : supabase.from('produk').select('id, nama_produk').eq('slug', id).single();
-
-      const { data } = await query;
-      if (data?.nama_produk) name = data.nama_produk;
-      const productId = data?.id ?? id;
-
-      const { data: variants } = await supabase
-        .from('produk_varian')
-        .select('price')
-        .eq('produk_id', productId)
-        .order('price', { ascending: true });
-
-      const minPrice = variants?.[0]?.price ?? 0;
-      if (minPrice) {
-        priceStr = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(minPrice);
-      }
+    const minPrice = await fetchMinPrice(product?.id ?? id);
+    if (minPrice) {
+      priceStr = new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+      }).format(minPrice);
     }
   } catch {
     // Gracefully degrade - render with defaults

@@ -8,41 +8,52 @@ on:
 
 jobs:
   backend:
-    name: Backend - Type Check & Test
+    name: Backend (lint + test)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: backend/package-lock.json
+
       - run: npm ci
-      - run: npx tsc -p tsconfig.build.json --noEmit
-      - run: npm test
+
+      - run: npm run lint
+
+      - run: npm test -- --ci --coverage
 
   frontend:
-    name: Frontend - Lint & Build
+    name: Frontend (lint + build + seo)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: frontend
+
+    env:
+      NEXT_PUBLIC_API_URL: https://dapoerdjawa.onrender.com
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+
       - run: npm ci
+
       - run: npm run lint
-      - run: npx next build
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-key
-      NEXT_PUBLIC_API_URL: http://localhost:3001
-      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: placeholder-key
-      NEXT_PUBLIC_MIDTRANS_ENV: sandbox
+
+      - run: npm run build
+
+      - run: npm run seo:check

@@ -1,5 +1,4 @@
 import { ImageResponse } from 'next/og';
-import { STORE_NAME } from '@/lib/store-defaults';
 
 export const alt = 'Produk DapoerDjawa';
 export const size = { width: 1200, height: 630 };
@@ -7,36 +6,8 @@ export const contentType = 'image/png';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function fetchProduct(id: string) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-
-  const isUuid = UUID_RE.test(id);
-  const filter = isUuid ? `id=eq.${id}` : `slug=eq.${id}`;
-
-  const res = await fetch(
-    `${url}/rest/v1/produk?select=id,nama_produk&${filter}&limit=1`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
-  );
-  if (!res.ok) return null;
-  const rows = await res.json();
-  return rows[0] ?? null;
-}
-
-async function fetchMinPrice(productId: string) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return 0;
-
-  const res = await fetch(
-    `${url}/rest/v1/produk_varian?select=price&produk_id=eq.${productId}&order=price.asc&limit=1`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
-  );
-  if (!res.ok) return 0;
-  const rows = await res.json();
-  return rows[0]?.price ?? 0;
-}
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
 export default async function Image({
   params,
@@ -49,19 +20,35 @@ export default async function Image({
   let priceStr = '';
 
   try {
-    const product = await fetchProduct(id);
-    if (product?.nama_produk) name = product.nama_produk;
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      const isUuid = UUID_RE.test(id);
+      const filter = isUuid ? `id=eq.${id}` : `slug=eq.${id}`;
+      const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
 
-    const minPrice = await fetchMinPrice(product?.id ?? id);
-    if (minPrice) {
-      priceStr = new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        minimumFractionDigits: 0,
-      }).format(minPrice);
+      const prodRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/produk?select=id,nama_produk&${filter}&limit=1`,
+        { headers },
+      );
+      if (prodRes.ok) {
+        const rows = await prodRes.json();
+        const product = rows[0];
+        if (product?.nama_produk) name = product.nama_produk;
+
+        const priceRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/produk_varian?select=price&produk_id=eq.${product?.id ?? id}&order=price.asc&limit=1`,
+          { headers },
+        );
+        if (priceRes.ok) {
+          const priceRows = await priceRes.json();
+          const minPrice = priceRows[0]?.price ?? 0;
+          if (minPrice) {
+            priceStr = `Rp${minPrice.toLocaleString('id-ID')}`;
+          }
+        }
+      }
     }
   } catch {
-    // Gracefully degrade - render with defaults
+    // fallback to defaults
   }
 
   return new ImageResponse(
@@ -79,12 +66,12 @@ export default async function Image({
         }}
       >
         <div style={{ fontSize: 28, color: '#d97706', fontWeight: 600 }}>
-          {STORE_NAME}
+          DapoerDjawa
         </div>
         <div style={{ fontSize: 64, fontWeight: 800, color: '#111111' }}>
           {name}
         </div>
-        {priceStr && (
+        {priceStr !== '' && (
           <div style={{ fontSize: 36, color: '#374151' }}>
             Mulai {priceStr}
           </div>

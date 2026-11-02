@@ -6,7 +6,7 @@ import { STORE_NAME } from '@/lib/store-defaults';
 import LoginForm from './components/LoginForm';
 
 export const metadata: Metadata = {
-  title: `Masuk | ${STORE_NAME}`,
+  title: 'Masuk',
   description: `Masuk ke akun ${STORE_NAME} Anda untuk mulai berbelanja kue kering premium khas Balikpapan.`,
   alternates: { canonical: '/login' },
 };

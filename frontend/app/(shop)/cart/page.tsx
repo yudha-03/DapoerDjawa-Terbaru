@@ -5,7 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
-  title: `Keranjang Belanja | ${STORE_NAME}`,
+  title: 'Keranjang Belanja',
   description: `Kelola pesanan kue favorit Anda di keranjang belanja ${STORE_NAME} sebelum melanjutkan ke halaman pembayaran yang aman.`,
   robots: { index: false, follow: false },
   alternates: { canonical: '/cart' },

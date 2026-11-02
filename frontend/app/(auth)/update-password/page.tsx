@@ -5,7 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
-  title: `Perbarui Kata Sandi | ${STORE_NAME}`,
+  title: 'Perbarui Kata Sandi',
   description: `Perbarui kata sandi akun ${STORE_NAME} Anda dengan aman dan mudah.`,
   robots: { index: false, follow: false },
 };

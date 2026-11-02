@@ -37,7 +37,7 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  if (cfg.get<string>('ENABLE_SWAGGER') !== 'false') {
+  if (cfg.get<string>('ENABLE_SWAGGER') === 'true') {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('DapoerDjawa API')
       .setDescription('REST API untuk sistem e-commerce single-merchant DapoerDjawa')

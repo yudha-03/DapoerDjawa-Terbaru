@@ -7,7 +7,7 @@ import { STORE_NAME } from '@/lib/store-defaults';
 import { Footer } from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
-  title: `Pesanan Berhasil | ${STORE_NAME}`,
+  title: 'Pesanan Berhasil',
   description: 'Terima kasih! Pesanan Anda telah berhasil dibuat dan sedang diproses.',
   robots: { index: false, follow: false },
   alternates: { canonical: '/order-success' },

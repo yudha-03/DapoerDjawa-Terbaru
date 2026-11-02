@@ -4,7 +4,7 @@ import { STORE_NAME } from '@/lib/store-defaults';
 import PrivacyPolicy from './components/PrivacyPolicy';
 
 export const metadata: Metadata = {
-  title: `Kebijakan Privasi | ${STORE_NAME}`,
+  title: 'Kebijakan Privasi',
   description: `Kebijakan privasi dan perlindungan data pengguna di ${STORE_NAME}.`,
   alternates: { canonical: '/privacy-policy' },
 };

@@ -33,9 +33,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productEntries: MetadataRoute.Sitemap = (produk ?? []).map((p) => ({
     url: `${base}/product/${(p as typeof p & { slug?: string }).slug || p.id}`,
     lastModified: new Date(p.created_at),
-    images: ((p.produk_varian as Array<{ img: string | null }>) ?? [])
-      .map((v) => v.img)
-      .filter((url): url is string => Boolean(url)),
+    images: [...new Set(
+      ((p.produk_varian as Array<{ img: string | null }>) ?? [])
+        .map((v) => v.img)
+        .filter((url): url is string => Boolean(url)),
+    )],
   }));
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PAGES.map((p) => ({

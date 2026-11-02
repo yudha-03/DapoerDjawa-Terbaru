@@ -58,11 +58,22 @@ export default function HistoryClient() {
   });
 
   useEffect(() => {
-    const channel = supabase.channel('realtime-orders')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => {
-        queryClient.invalidateQueries({ queryKey: ['orderHistory'] });
-      }).subscribe();
-    return () => { supabase.removeChannel(channel); };
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    const setup = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      channel = supabase.channel(`realtime-orders-${user.id}`)
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'orders',
+          filter: `user_id=eq.${user.id}`,
+        }, () => {
+          queryClient.invalidateQueries({ queryKey: ['orderHistory'] });
+        }).subscribe();
+    };
+    void setup();
+    return () => { if (channel) supabase.removeChannel(channel); };
   }, [queryClient]);
 
   const tabCounts = useMemo(() => {

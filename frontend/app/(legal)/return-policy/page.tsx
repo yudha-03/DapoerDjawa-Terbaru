@@ -4,7 +4,7 @@ import { STORE_NAME } from '@/lib/store-defaults';
 import ReturnPolicy from './components/ReturnPolicy';
 
 export const metadata: Metadata = {
-  title: `Kebijakan Pengembalian | ${STORE_NAME}`,
+  title: 'Kebijakan Pengembalian',
   description: `Syarat dan prosedur pengembalian barang atau dana di ${STORE_NAME}.`,
   alternates: { canonical: '/return-policy' },
 };

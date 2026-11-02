@@ -5,7 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
-  title: `Atur Ulang Kata Sandi | ${STORE_NAME}`,
+  title: 'Atur Ulang Kata Sandi',
   description: `Reset password akun ${STORE_NAME} dengan mudah. Masukkan alamat email Anda untuk menerima instruksi pengaturan ulang password.`,
   robots: { index: false, follow: false },
   alternates: { canonical: '/forgot-password' },

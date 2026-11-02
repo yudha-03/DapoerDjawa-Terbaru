@@ -176,7 +176,11 @@ describe('SettingsService', () => {
 
   describe('updatePromo', () => {
     it('updates promo successfully', async () => {
+      const existing = { discount_type: 'nominal', start_date: null };
       const updated = { id: '1', code: 'SAVE20' };
+      // First call: fetch existing promo
+      chain.single.mockResolvedValueOnce({ data: existing, error: null });
+      // Second call: update promo
       chain.single.mockResolvedValueOnce({ data: updated, error: null });
 
       const result = await service.updatePromo('1', { discount_value: 20 } as any);
@@ -185,22 +189,39 @@ describe('SettingsService', () => {
     });
 
     it('rejects percentage discount > 100 on update', async () => {
+      const existing = { discount_type: 'percentage', start_date: null };
+      chain.single.mockResolvedValueOnce({ data: existing, error: null });
+
       await expect(
         service.updatePromo('1', { discount_type: 'percentage', discount_value: 200 } as any),
       ).rejects.toThrow(BadRequestException);
     });
 
     it('rejects end_date before start_date on update', async () => {
+      const existing = { discount_type: 'nominal', start_date: '2026-12-01' };
+      chain.single.mockResolvedValueOnce({ data: existing, error: null });
+
       await expect(
         service.updatePromo('1', {
-          start_date: '2026-12-01',
           end_date: '2026-01-01',
         } as any),
       ).rejects.toThrow(BadRequestException);
     });
 
-    it('throws InternalServerErrorException on DB error', async () => {
-      chain.single.mockResolvedValueOnce({ data: null, error: { message: 'not found' } });
+    it('throws BadRequestException when promo not found', async () => {
+      chain.single.mockResolvedValueOnce({ data: null, error: null });
+
+      await expect(
+        service.updatePromo('nonexistent', { discount_value: 10 } as any),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('throws InternalServerErrorException on DB update error', async () => {
+      const existing = { discount_type: 'nominal', start_date: null };
+      // Fetch succeeds
+      chain.single.mockResolvedValueOnce({ data: existing, error: null });
+      // Update fails
+      chain.single.mockResolvedValueOnce({ data: null, error: { message: 'db error' } });
 
       await expect(service.updatePromo('999', {} as any)).rejects.toThrow(InternalServerErrorException);
     });

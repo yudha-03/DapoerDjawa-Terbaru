@@ -96,14 +96,27 @@ export class SettingsService {
   }
 
   async updatePromo(id: string, dto: UpdatePromoDto) {
-    if (dto.discount_type === 'percentage' && dto.discount_value !== undefined && dto.discount_value > 100) {
+    const supabase = this.supabaseService.adminClient;
+
+    // Fetch existing promo to validate partial updates correctly
+    const { data: existing, error: fetchErr } = await supabase
+      .from('promo_codes')
+      .select('discount_type, start_date')
+      .eq('id', id)
+      .single();
+    if (fetchErr || !existing) throw new BadRequestException('Promo tidak ditemukan');
+
+    const effectiveType = dto.discount_type ?? existing.discount_type;
+    if (effectiveType === 'percentage' && dto.discount_value !== undefined && dto.discount_value > 100) {
       throw new BadRequestException('Diskon persentase tidak boleh lebih dari 100%');
     }
-    if (dto.start_date && dto.end_date && new Date(dto.end_date) < new Date(dto.start_date)) {
+
+    const effectiveStart = dto.start_date ?? existing.start_date;
+    if (effectiveStart && dto.end_date && new Date(dto.end_date) < new Date(effectiveStart)) {
       throw new BadRequestException('Tanggal selesai tidak boleh lebih awal dari tanggal mulai');
     }
 
-    const { data, error } = await this.supabaseService.adminClient
+    const { data, error } = await supabase
       .from('promo_codes')
       .update(dto)
       .eq('id', id)

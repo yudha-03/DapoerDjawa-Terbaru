@@ -253,7 +253,12 @@ export default function SettingsTab() {
     try {
       const bannerToDelete = banners.find((b) => b.id === id);
       if (bannerToDelete?.image_url) {
-        const fileName = bannerToDelete.image_url.split('/').pop()?.split('?')[0];
+        // Extract storage path from Supabase URL: .../object/public/banners/{path}
+        const storagePrefix = '/object/public/banners/';
+        const idx = bannerToDelete.image_url.indexOf(storagePrefix);
+        const fileName = idx >= 0
+          ? decodeURIComponent(bannerToDelete.image_url.slice(idx + storagePrefix.length).split('?')[0])
+          : bannerToDelete.image_url.split('/').pop()?.split('?')[0];
         if (fileName) {
           await supabase.storage.from('banners').remove([fileName]);
         }

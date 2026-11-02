@@ -1,6 +1,9 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+const AUTH_REQUIRED = ['/dashboard', '/checkout', '/orders', '/profile', '/update-password'];
+const ADMIN_REQUIRED = ['/dashboard'];
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: request.headers } });
 
@@ -23,23 +26,37 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const { pathname } = request.nextUrl;
+  const needsAuth = AUTH_REQUIRED.some((p) => pathname === p || pathname.startsWith(p + '/'));
 
-  if (request.nextUrl.pathname.startsWith('/dashboard')) {
-    if (!user) return NextResponse.redirect(new URL('/login', request.url));
+  if (needsAuth) {
+    const { data: { user } } = await supabase.auth.getUser();
 
-    // SECURITY: RLS policy on 'users' table MUST prevent users from updating their own 'role' column.
-    // If RLS allows self-update of role, users could escalate to admin. Verify in Supabase dashboard.
-    const { data: profile } = await supabase
-      .from('users')
-      .select('role')
-      .eq('id_user', user.id)
-      .single();
-
-    const role = profile?.role?.toLowerCase();
-    if (role !== 'admin' && role !== 'owner') {
-      return NextResponse.redirect(new URL('/', request.url));
+    if (!user) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
     }
+
+    // Admin/owner check for dashboard
+    const needsAdmin = ADMIN_REQUIRED.some((p) => pathname === p || pathname.startsWith(p + '/'));
+    if (needsAdmin) {
+      // SECURITY: RLS policy on 'users' table MUST prevent users from updating their own 'role' column.
+      // If RLS allows self-update of role, users could escalate to admin. Verify in Supabase dashboard.
+      const { data: profile } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id_user', user.id)
+        .single();
+
+      const role = profile?.role?.toLowerCase();
+      if (role !== 'admin' && role !== 'owner') {
+        return NextResponse.redirect(new URL('/', request.url));
+      }
+    }
+  } else {
+    // Refresh session for non-protected routes
+    await supabase.auth.getUser();
   }
 
   return response;

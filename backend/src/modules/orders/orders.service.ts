@@ -68,7 +68,7 @@ export class OrdersService {
     if (promo.usage_limit !== null && (promo.used_count || 0) >= promo.usage_limit)
       throw new BadRequestException('Kuota promo sudah habis.');
     if (promo.min_order_value && subtotal < promo.min_order_value)
-      throw new BadRequestException(`Minimal belanja untuk promo ini adalah Rp${promo.min_order_value.toLocaleString('id-ID')}`);
+      throw new BadRequestException(`Minimal belanja untuk promo ini adalah Rp${new Intl.NumberFormat('id-ID').format(promo.min_order_value)}`);
 
     let discountAmount: number;
     if (promo.discount_type === 'nominal') {
@@ -107,7 +107,7 @@ export class OrdersService {
     if (cartError) throw new BadRequestException('Gagal memuat keranjang.');
     if (!cartItems?.length) throw new BadRequestException('Keranjang Anda kosong.');
 
-    // B-1: Validate stock before creating order
+    // B-1: Validate stock (preliminary check - final atomic reservation below)
     for (const item of cartItems) {
       const variant = item.produk_varian as unknown as CartVariantJoin;
       if (!variant) throw new BadRequestException('Varian produk tidak ditemukan');
@@ -117,6 +117,30 @@ export class OrdersService {
       if (availableStock < requestedQty) {
         throw new BadRequestException(
           `Stok "${productName}" (${variant.ukuran || 'Reguler'}) tidak mencukupi. Tersedia: ${availableStock}, diminta: ${requestedQty}.`,
+        );
+      }
+    }
+
+    // Atomic stock reservation: decrement stock at DB level to prevent TOCTOU race
+    for (const item of cartItems) {
+      const variant = item.produk_varian as unknown as CartVariantJoin;
+      const qty = Number(item.qty || 1);
+      const productName = variant?.produk?.nama_produk || 'Produk';
+      const { data: reserved, error: reserveErr } = await supabase.rpc(
+        'reserve_stock',
+        { p_variant_id: item.variant_id, p_qty: qty },
+      );
+      if (reserveErr || !reserved) {
+        // Rollback previously reserved items
+        for (const prev of cartItems) {
+          if (prev === item) break;
+          await supabase.rpc('restore_stock', {
+            p_variant_id: prev.variant_id,
+            p_qty: Number(prev.qty || 1),
+          });
+        }
+        throw new BadRequestException(
+          `Stok "${productName}" (${variant?.ukuran || 'Reguler'}) habis saat proses checkout. Silakan coba lagi.`,
         );
       }
     }
@@ -296,7 +320,7 @@ export class OrdersService {
     if (Math.abs(clientCost - verifiedCost) > 1) {
       this.logger.warn(`SHIPPING COST MISMATCH: client sent ${clientCost}, Biteship says ${verifiedCost} for courier ${clientCourier} (order ${orderId})`);
       throw new BadRequestException(
-        `Harga ongkir tidak sesuai. Harga terbaru: Rp${verifiedCost.toLocaleString('id-ID')}. Silakan refresh halaman checkout.`,
+        `Harga ongkir tidak sesuai. Harga terbaru: Rp${new Intl.NumberFormat('id-ID').format(verifiedCost)}. Silakan refresh halaman checkout.`,
       );
     }
 

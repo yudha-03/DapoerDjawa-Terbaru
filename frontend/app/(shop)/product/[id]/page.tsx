@@ -1,4 +1,4 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { Footer } from '@/components/layout/Footer';
@@ -31,7 +31,7 @@ async function resolveProduct(idOrSlug: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  if (!id) return { title: `URL Tidak Valid | ${STORE_NAME}` };
+  if (!id) return { title: 'URL Tidak Valid' };
 
   const isUuid = UUID_RE.test(id);
   const query = isUuid
@@ -39,10 +39,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     : supabase.from('produk').select('nama_produk, deskripsi, slug').eq('slug', id).single();
 
   const { data } = await query;
-  if (!data) return { title: `Produk Tidak Ditemukan | ${STORE_NAME}` };
+  if (!data) notFound();
 
   const slug = data.slug || id;
-  const title = `${data.nama_produk} | ${STORE_NAME}`;
+  const title = data.nama_produk;
   const description = data.deskripsi
     ? data.deskripsi.slice(0, data.deskripsi.lastIndexOf(' ', 150) > 80 ? data.deskripsi.lastIndexOf(' ', 150) : 150)
     : `Kue kering premium dari ${STORE_NAME}`;
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title,
       description,
       url: `/product/${slug}`,
-      type: 'website',
+      type: 'article',
     },
     twitter: {
       card: 'summary_large_image',
@@ -62,6 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       description,
     },
     alternates: { canonical: `/product/${slug}` },
+    other: { 'product:price:amount': '', 'product:price:currency': 'IDR' },
   };
 }
 
@@ -104,7 +105,9 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
       fpGrowthProducts = recData.recommendations;
       recommendationSource = recData.source;
     }
-  } catch {}
+  } catch (err) {
+    console.error('[FP-Growth] Gagal fetch rekomendasi:', err instanceof Error ? err.message : err);
+  }
 
   let fallbackProducts: Array<{ id: string; slug: string; name: string; price: number; image: string }> = [];
 
@@ -165,7 +168,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     },
   };
 
-  const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+  const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\u003c');
 
   return (
     <section className="min-h-screen bg-white selection:bg-[#111111] selection:text-white">

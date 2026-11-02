@@ -439,23 +439,42 @@ describe('AdminService', () => {
     });
 
     it('should invite new user by email when no profile and no auth user exists', async () => {
-      mockFrom.mockImplementation(() => ({
-        select: jest.fn().mockReturnValue({
-          ilike: jest.fn().mockReturnValue({
-            maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
-          }),
-        }),
-        upsert: jest.fn().mockReturnValue({
-          select: jest.fn().mockReturnValue({
-            single: jest.fn().mockResolvedValue({
-              data: { id_user: 'new-id', nama_user: 'New', role: 'admin', email: 'new@x.com' },
-              error: null,
+      let fromCallCount = 0;
+      mockFrom.mockImplementation(() => {
+        fromCallCount++;
+        if (fromCallCount === 1) {
+          // First call: profile lookup by email (ilike)
+          return {
+            select: jest.fn().mockReturnValue({
+              ilike: jest.fn().mockReturnValue({
+                maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+              }),
+            }),
+          };
+        }
+        if (fromCallCount === 2) {
+          // Second call: user lookup by email (eq)
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockReturnValue({
+                maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+              }),
+            }),
+          };
+        }
+        // Third call: upsert user profile
+        return {
+          upsert: jest.fn().mockReturnValue({
+            select: jest.fn().mockReturnValue({
+              single: jest.fn().mockResolvedValue({
+                data: { id_user: 'new-id', nama_user: 'New', role: 'admin', email: 'new@x.com' },
+                error: null,
+              }),
             }),
           }),
-        }),
-      }));
+        };
+      });
 
-      mockListUsers.mockResolvedValue({ data: { users: [] }, error: null });
       mockInviteUserByEmail.mockResolvedValue({
         data: { user: { id: 'new-id' } },
         error: null,

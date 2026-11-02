@@ -3,10 +3,9 @@ import { Suspense } from 'react';
 
 import CheckoutClient from './components/CheckoutClient';
 import Loading from './loading';
-import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
-  title: `Pembayaran | ${STORE_NAME}`,
+  title: 'Pembayaran',
   description: 'Selesaikan pesanan dan pembayaran Anda.',
   robots: { index: false, follow: false },
   alternates: { canonical: '/checkout' },

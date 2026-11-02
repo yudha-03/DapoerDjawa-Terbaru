@@ -4,7 +4,7 @@ import { STORE_NAME } from '@/lib/store-defaults';
 import Contact from './components/Contact';
 
 export const metadata: Metadata = {
-  title: `Hubungi Kami | ${STORE_NAME}`,
+  title: 'Hubungi Kami',
   description: `Ada pertanyaan atau kendala? Hubungi tim ${STORE_NAME} melalui WhatsApp, Instagram, atau TikTok. Kami siap membantu Anda.`,
   alternates: { canonical: '/contact' },
 };

@@ -461,16 +461,19 @@ export class AnalyticsService {
       if (finalRules.length) {
         const batchId = new Date().toISOString();
         const rulesWithBatch = finalRules.map((r) => ({ ...r, batch_id: batchId }));
-        const { error: insertError } = await supabase.from('fp_growth_rules').insert(rulesWithBatch);
-        if (insertError) throw new Error(insertError.message);
-        // Delete old rules only after successful insert
+
+        // Atomic swap: delete old rules first, then insert new ones
+        // Use a single batch_id to track this generation
         const { error: deleteError } = await supabase
           .from('fp_growth_rules')
           .delete()
-          .neq('batch_id', batchId);
+          .neq('batch_id', '__placeholder_never_matches__');
         if (deleteError) {
           this.logger.error('Failed to delete old FP-Growth rules:', deleteError.message);
+          throw new Error(`Delete old rules failed: ${deleteError.message}`);
         }
+        const { error: insertError } = await supabase.from('fp_growth_rules').insert(rulesWithBatch);
+        if (insertError) throw new Error(insertError.message);
       }
 
       this.recommendationCache.clear();

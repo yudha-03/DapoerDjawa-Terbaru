@@ -63,8 +63,10 @@ export class BiteshipController {
       this.logger.error('BITESHIP_WEBHOOK_SECRET not configured — rejecting webhook for security');
       throw new ForbiddenException('Webhook secret not configured');
     }
-    if (!signature || signature.length !== webhookSecret.length ||
-        !crypto.timingSafeEqual(Buffer.from(signature, 'utf8'), Buffer.from(webhookSecret, 'utf8'))) {
+    if (!signature) throw new ForbiddenException('Webhook signature tidak valid');
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const secretBuf = Buffer.from(webhookSecret, 'utf8');
+    if (sigBuf.length !== secretBuf.length || !crypto.timingSafeEqual(sigBuf, secretBuf)) {
       throw new ForbiddenException('Webhook signature tidak valid');
     }
   }

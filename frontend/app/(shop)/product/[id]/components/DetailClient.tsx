@@ -205,7 +205,12 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
     if (!confirmed) return;
 
     try {
-      const { error } = await supabase.from('reviews').delete().eq('id', reviewId);
+      // Ownership check: admin/owner can delete any, customer can only delete own
+      let query = supabase.from('reviews').delete().eq('id', reviewId);
+      if (currentUser?.role !== 'admin' && currentUser?.role !== 'owner') {
+        query = query.eq('user_id', currentUser?.id ?? '');
+      }
+      const { error } = await query;
       if (error) throw error;
 
       setReviews((current) => current.filter((review) => review.id !== reviewId));

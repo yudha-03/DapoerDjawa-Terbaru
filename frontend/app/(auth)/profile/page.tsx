@@ -6,7 +6,7 @@ import { Footer } from '@/components/layout/Footer';
 import { STORE_NAME } from '@/lib/store-defaults';
 
 export const metadata: Metadata = {
-  title: `Profil Akun | ${STORE_NAME}`,
+  title: 'Profil Akun',
   description: `Lihat informasi profil, alamat email, dan hak akses akun ${STORE_NAME} Anda.`,
   robots: { index: false, follow: false },
   alternates: { canonical: '/profile' },

@@ -481,7 +481,7 @@ export default function ProductsTab() {
                       <div className="flex items-center gap-3">
                         <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-gray-100">
                           {product.image_url ? (
-                            <Image src={product.image_url} alt={product.name} fill sizes="48px" unoptimized className="object-cover" />
+                            <Image src={product.image_url} alt={product.name} fill sizes="48px" className="object-cover" />
                           ) : (
                             <ImageIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
                           )}

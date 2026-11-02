@@ -65,23 +65,19 @@ export class AdminService {
       };
     }
 
-    // Fetch all auth users (paginated to handle >1000 users)
-    interface AuthUser { id: string; email?: string }
-    let allAuthUsers: AuthUser[] = [];
-    let currentPage = 1;
-    const perPage = 1000;
-    let hasMore = true;
-    while (hasMore) {
-      const { data: pageData, error: listError } = await supabaseAdmin.auth.admin.listUsers({
-        page: currentPage,
-        perPage,
-      });
-      if (listError) throw new ConflictException('Gagal mengambil data pengguna');
-      allAuthUsers = allAuthUsers.concat(pageData.users || []);
-      hasMore = (pageData.users || []).length === perPage;
-      currentPage++;
+    // Look up auth user by email directly (no need to load ALL users)
+    let authUserId: string | null = null;
+    {
+      const { data: lookupData, error: lookupError } = await supabaseAdmin
+        .from('users')
+        .select('id_user')
+        .eq('email', email)
+        .maybeSingle();
+      if (lookupError) {
+        this.logger.warn(`User lookup by email failed: ${lookupError.message}`);
+      }
+      authUserId = lookupData?.id_user ?? null;
     }
-    let authUserId = allAuthUsers.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
 
     const invitationMetadata = { nama_user: finalNama, role: 'admin', invitation_type: 'admin_invitation' };
 

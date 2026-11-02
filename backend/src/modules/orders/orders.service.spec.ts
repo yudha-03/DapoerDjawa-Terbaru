@@ -59,7 +59,12 @@ describe('OrdersService', () => {
 
   beforeEach(async () => {
     chains = [];
-    rpcMock = jest.fn();
+    rpcMock = jest.fn().mockImplementation((name: string) => {
+      if (name === 'reserve_stock') return { data: true, error: null };
+      if (name === 'restore_stock') return { data: null, error: null };
+      // Default for claim_promo_if_available and others
+      return { data: null, error: null };
+    });
 
     const mockSupabase = {
       adminClient: new Proxy({} as Record<string, unknown>, {
@@ -157,7 +162,11 @@ describe('OrdersService', () => {
         produk_varian: { price: 85000, ukuran: '500gr', img: null, stok: 5, produk: { nama_produk: 'Lidah Kucing' } },
       }];
 
-      rpcMock.mockResolvedValue({ data: [{ discount_amount: 10000 }], error: null });
+      rpcMock.mockImplementation((name: string) => {
+        if (name === 'reserve_stock') return { data: true, error: null };
+        if (name === 'claim_promo_if_available') return { data: [{ discount_amount: 10000 }], error: null };
+        return { data: null, error: null };
+      });
 
       const p = service.checkout('user1', 'DISKON10');
       await tick();
@@ -180,7 +189,11 @@ describe('OrdersService', () => {
         produk_varian: { price: 85000, ukuran: '500gr', img: null, stok: 5, produk: { nama_produk: 'Lidah Kucing' } },
       }];
 
-      rpcMock.mockResolvedValue({ data: null, error: { message: 'rpc fail' } });
+      rpcMock.mockImplementation((name: string) => {
+        if (name === 'reserve_stock') return { data: true, error: null };
+        if (name === 'claim_promo_if_available') return { data: null, error: { message: 'rpc fail' } };
+        return { data: null, error: null };
+      });
 
       const p = service.checkout('user1', 'BADCODE');
       await tick();

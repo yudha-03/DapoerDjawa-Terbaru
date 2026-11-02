@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Logger, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, HttpCode, HttpStatus, Logger, Post, UseGuards } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -26,6 +26,8 @@ export class PaymentController {
     try {
       return await this.paymentService.handleWebhook(body);
     } catch (error) {
+      // Re-throw auth failures so attacker gets 403, not 200
+      if (error instanceof ForbiddenException) throw error;
       const orderId = body?.order_id ?? 'unknown';
       const txStatus = body?.transaction_status ?? 'unknown';
       this.logger.error(

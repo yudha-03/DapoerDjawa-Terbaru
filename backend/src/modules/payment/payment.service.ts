@@ -190,6 +190,11 @@ export class PaymentService {
           }
           if (!succeeded) {
             this.logger.error(`CRITICAL: Stock decrement FAILED after ${MAX_RETRIES} retries for variant ${item.variant_id}, order ${order_id}. Manual review required.`);
+            // Flag order so admin can see stock issues in dashboard
+            await supabase
+              .from('orders')
+              .update({ notes: `[STOCK_ERROR] Gagal decrement stok variant ${item.variant_id}. Review manual diperlukan.` })
+              .eq('id', order_id);
           }
         }
       }

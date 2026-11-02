@@ -1,6 +1,5 @@
 import { ImageResponse } from 'next/og';
 import { STORE_NAME } from '@/lib/store-defaults';
-import { supabaseServer as supabase } from '@/lib/supabase-server';
 
 export const alt = 'Produk DapoerDjawa';
 export const size = { width: 1200, height: 630 };
@@ -14,26 +13,41 @@ export default async function Image({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const isUuid = UUID_RE.test(id);
 
-  const query = isUuid
-    ? supabase.from('produk').select('id, nama_produk').eq('id', id).single()
-    : supabase.from('produk').select('id, nama_produk').eq('slug', id).single();
+  let name = 'Produk';
+  let priceStr = '';
 
-  const { data } = await query;
-  const name = data?.nama_produk ?? 'Produk';
-  const productId = data?.id ?? id;
+  try {
+    const { createClient } = await import('@supabase/supabase-js');
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  const { data: variants } = await supabase
-    .from('produk_varian')
-    .select('price')
-    .eq('produk_id', productId)
-    .order('price', { ascending: true });
+    if (url && key) {
+      const supabase = createClient(url, key);
+      const isUuid = UUID_RE.test(id);
 
-  const minPrice = variants?.[0]?.price ?? 0;
-  const priceStr = minPrice
-    ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(minPrice)
-    : '';
+      const query = isUuid
+        ? supabase.from('produk').select('id, nama_produk').eq('id', id).single()
+        : supabase.from('produk').select('id, nama_produk').eq('slug', id).single();
+
+      const { data } = await query;
+      if (data?.nama_produk) name = data.nama_produk;
+      const productId = data?.id ?? id;
+
+      const { data: variants } = await supabase
+        .from('produk_varian')
+        .select('price')
+        .eq('produk_id', productId)
+        .order('price', { ascending: true });
+
+      const minPrice = variants?.[0]?.price ?? 0;
+      if (minPrice) {
+        priceStr = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(minPrice);
+      }
+    }
+  } catch {
+    // Gracefully degrade - render with defaults
+  }
 
   return new ImageResponse(
     (

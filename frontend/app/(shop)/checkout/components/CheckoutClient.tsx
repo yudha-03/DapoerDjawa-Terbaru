@@ -458,7 +458,7 @@ export default function CheckoutClient() {
                 <div className="flex justify-between items-center text-gray-900 border-t border-gray-200 pt-5 mt-4">
                   <span className="text-base md:text-lg font-bold">Total Bayar</span>
                   <span className="text-xl md:text-2xl font-bold text-gray-900">
-                    Rp{((orderData?.subtotal || 0) - (orderData?.discount || 0) + watchCourierPrice).toLocaleString('id-ID')}
+                    Rp{Math.max(0, (orderData?.subtotal || 0) - (orderData?.discount || 0) + watchCourierPrice).toLocaleString('id-ID')}
                   </span>
                 </div>
               </div>

@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
 import { Metadata } from 'next';
 
 import MainPageClient from '@/components/home/MainPageClient';
+import HomepageSkeleton from '@/components/home/HomepageSkeleton';
 import { STORE_DOMAIN, STORE_NAME, STORE_TAGLINE } from '@/lib/store-defaults';
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import type { Banner } from '@/components/home/HeroCarousel';
@@ -31,7 +33,8 @@ export const metadata: Metadata = {
 type Produk = { id: string; nama_produk: string; slug?: string; created_at?: string };
 type ProdukVarian = { id: string; produk_id: string; price: number; img: string | null };
 
-export default async function MainPage() {
+/** Server component - fetches data, streams when ready */
+async function HomepageContent() {
   let banners: Banner[] = [];
   let products: Product[] = [];
 
@@ -69,5 +72,13 @@ export default async function MainPage() {
   }
 
   return <MainPageClient banners={banners} products={products} />;
+}
+
+export default function MainPage() {
+  return (
+    <Suspense fallback={<HomepageSkeleton />}>
+      <HomepageContent />
+    </Suspense>
+  );
 }
 

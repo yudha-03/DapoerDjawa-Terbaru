@@ -1,39 +1,47 @@
 # 🍪 DapoerDjawa
 
-**Implementasi Algoritma FP-Growth Untuk Rekomendasi Bundling Produk Kue Kering Pada Sistem Single-Merchant UMKM DapoerDjawa**
+**Implementasi Algoritma FP-Growth untuk Rekomendasi Bundling Produk pada Sistem Single-Merchant E-Commerce UMKM DapoerDjawa**
 
-Skripsi oleh **Rahmat RohmatDoni**
+Skripsi oleh **Rahmat RohmatDoni** (NIM: 2413006) - Sistem Informasi Bisnis 5A, Fakultas Ilmu Komputer
 
 **Website:** [www.dapoerdjawa.my.id](https://www.dapoerdjawa.my.id)
+
+![CI](https://github.com/RahmatRohmatDoni/DapoerDjawa/actions/workflows/ci.yml/badge.svg)
 
 ---
 
 ## 📖 Deskripsi
 
-Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual 12 jenis kue kering khas hari raya: **Nastar Classic**, **Putri Salju**, **Cookies Cokelat**, **Kastengel Keju**, **Cookies Cokelat & Vanila**, **Nastar Daun**, **Nastar Keranjang**, **Kue Kacang**, **Sagu Keju**, **Lidah Kucing**, **Semprit Bunga**, dan **Semprit Panjang** - yang biasa hadir di momen spesial seperti Lebaran, Imlek, Natal, dan acara perayaan lainnya. Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules.
+Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual **12 jenis kue kering** khas hari raya: Nastar Classic, Putri Salju, Cookies Cokelat, Kastengel Keju, Cookies Cokelat & Vanila, Nastar Daun, Nastar Keranjang, Kue Kacang, Sagu Keju, Lidah Kucing, Semprit Bunga, dan Semprit Panjang - masing-masing tersedia dalam **2 varian** (300gr dan 500gr).
+
+Sistem ini mengimplementasikan **algoritma FP-Growth** untuk menganalisis pola pembelian pelanggan dan menghasilkan **rekomendasi bundling produk** secara otomatis berdasarkan association rules dengan metrik **support**, **confidence**, dan **lift**.
+
+---
 
 ## 🧠 Implementasi Algoritma FP-Growth
 
-### Alur Kerja Algoritma
+### Alur Kerja Algoritma (8 Langkah)
 
-1. **Scan 1 — Hitung Frekuensi Item:** Menghitung kemunculan setiap produk dari seluruh transaksi yang berstatus `delivered`
+1. **Scan 1 - Hitung Frekuensi Item:** Menghitung kemunculan setiap produk dari seluruh transaksi yang berstatus `delivered`
 2. **Filter Item Frequent:** Menyaring item yang memenuhi threshold `minSupport`
-3. **Scan 2 — Urutkan Transaksi:** Setiap transaksi difilter dan diurutkan berdasarkan frekuensi (descending)
+3. **Scan 2 - Urutkan Transaksi:** Setiap transaksi difilter dan diurutkan berdasarkan frekuensi (descending)
 4. **Bangun FP-Tree:** Menyisipkan setiap transaksi sebagai path dari root, prefix yang sama digabung (count bertambah)
 5. **Header Table:** Memetakan setiap item frequent ke linked list node-nya di FP-Tree
-6. **Mining — Conditional Pattern Base:** Untuk setiap item, kumpulkan prefix path dan hitung frekuensi conditional untuk membentuk frequent 2-itemset
-7. **Deduplikasi Frequent 2-Itemset:** Pasangan item diurutkan dan deduplikasi
+6. **Mining - Conditional Pattern Base:** Untuk setiap item, kumpulkan prefix path dan hitung frekuensi conditional
+7. **Generate Frequent Itemset:** Membentuk frequent 2-itemset dan 3-itemset dari conditional pattern base
 8. **Generate Association Rules:** Untuk setiap pasangan `(A, B)`:
    - `support = jumlah_pasangan / total_transaksi`
-   - `confidence(A→B) = jumlah_pasangan / frekuensi(A)`
-   - Rule disimpan jika confidence ≥ threshold `minConfidence`
+   - `confidence(A->B) = jumlah_pasangan / frekuensi(A)`
+   - `lift(A->B) = confidence(A->B) / support(B)`
+   - Rule disimpan apabila confidence >= threshold `minConfidence`
 
 ### Parameter
 
 | Parameter | Default | Range | Keterangan |
 |---|---|---|---|
 | `minSupport` | 0.05 (5%) | 1% - 50% | Minimum frekuensi kemunculan item |
-| `minConfidence` | 0.3 (30%) | 10% - 100% | Minimum tingkat kepercayaan rule |
+| `minConfidence` | 0.4 (40%) | 10% - 100% | Minimum tingkat kepercayaan rule |
+| `maxRules` | 10 | - | Maksimal jumlah rule yang dihasilkan |
 
 ### Penerapan Rekomendasi
 
@@ -43,53 +51,69 @@ Sistem penjualan online single-merchant untuk UMKM DapoerDjawa yang menjual 12 j
 | **Halaman Keranjang** | Menampilkan saran bundling dari seluruh produk di keranjang, filter stok, deduplikasi, top 6 rekomendasi |
 | **Dashboard Owner** | Visualisasi interaktif 8 langkah FP-Growth, kartu bundling rules, dan ekspor PDF laporan |
 
-### Visualisasi FP-Growth (Dashboard)
+### Lokasi Kode FP-Growth
 
-Dashboard owner menyediakan visualisasi interaktif 8 tahap proses FP-Growth:
-- 📊 Tabel frekuensi item & item frequent
-- 📋 Ordered transactions
-- 🌳 Struktur FP-Tree (tree viewer)
-- 📑 Header table
-- 🔍 Conditional pattern base
-- 🔗 Frequent 2-itemset
-- 📐 Association rules dengan nilai support & confidence
+FP-Growth hanya berjalan di **backend** - frontend hanya menampilkan hasil:
+
+```
+backend/src/modules/analytics/
+├── fp-growth.engine.ts          # Algoritma FP-Growth (331 baris)
+├── fp-growth.engine.spec.ts     # 25 unit tests
+├── analytics.service.ts         # Service layer (484 baris)
+├── analytics.service.spec.ts    # 21 unit tests
+└── analytics.controller.ts      # REST API endpoints
+```
 
 ---
 
 ## ✨ Fitur Sistem
 
 ### 🛍️ Customer
-- 🏪 Katalog produk kue kering dengan pencarian & filter
-- 🛒 Keranjang belanja dengan saran bundling otomatis (FP-Growth)
-- 🎟️ Sistem kode promo
-- 💳 Pembayaran online via Midtrans Snap
-- 🚚 Pilih kurir & ongkir real-time via Biteship (JNE, SiCepat, J&T, dll.)
-- 📦 Tracking resi pengiriman
-- ⭐ Review & rating produk
-- 📋 Riwayat pesanan
-- 👤 Profil akun
+- Katalog produk kue kering dengan pencarian & filter
+- Keranjang belanja dengan saran bundling otomatis (FP-Growth)
+- Sistem kode promo
+- Pembayaran online via Midtrans Snap
+- Pilih kurir & ongkir real-time via Biteship (JNE, SiCepat, J&T, dll.)
+- Tracking resi pengiriman
+- Review & rating produk
+- Riwayat pesanan
+- Profil akun
 
 ### 🛠️ Admin
-- 📝 Dashboard manajemen pesanan (lihat, update status)
-- 📦 Manajemen katalog produk (CRUD)
-- 🚛 Buat order pengiriman via Biteship
-- 🛡️ Moderasi review (balas & hapus)
+- Dashboard manajemen pesanan (lihat, update status)
+- Manajemen katalog produk (CRUD)
+- Buat order pengiriman via Biteship
+- Moderasi review (balas & hapus)
 
 ### 👑 Owner
-- 🔄 Semua fitur admin, ditambah:
-- 📊 Dashboard analitik bisnis (pendapatan, grafik, top produk)
-- 🧠 Panel FP-Growth dengan parameter yang dapat disesuaikan (minSupport & minConfidence)
-- 📈 Visualisasi interaktif proses FP-Growth (8 langkah)
-- 🎯 Kartu rekomendasi bundling produk
-- 📄 Ekspor laporan PDF (termasuk section bundling FP-Growth)
-- ⚙️ Pengaturan toko (banner, promo)
-- 👥 Manajemen akun admin (invite, edit, demote)
+- Semua fitur admin, ditambah:
+- Dashboard analitik bisnis (pendapatan, grafik, top produk)
+- Panel FP-Growth dengan parameter yang dapat disesuaikan (minSupport & minConfidence)
+- Visualisasi interaktif proses FP-Growth (8 langkah)
+- Kartu rekomendasi bundling produk (2-itemset dan 3-itemset)
+- Ekspor laporan PDF (termasuk section bundling FP-Growth)
+- Pengaturan toko (banner, promo)
+- Manajemen akun admin (invite, edit, demote)
 
 ### 🔐 Autentikasi
-- 🔑 Login & register (email/password + Google OAuth via Supabase)
-- 🔄 Reset & update password
-- ✉️ Sistem invite admin (owner-only)
-- 🏷️ 3 role: `user` (customer), `admin`, `owner`
+- Login & register (email/password + Google OAuth via Supabase)
+- Reset & update password
+- Sistem invite admin (owner-only)
+- 3 role: `customer`, `admin`, `owner`
+- Domain enforcement: hanya akun `@gmail.com` yang diperbolehkan
+
+### 🔍 SEO / AIO / AEO / GEO
+- Slug URL deskriptif (`/product/nastar-classic` bukan UUID)
+- Single `@graph` JSON-LD (Organization + Bakery + WebSite + Product + FAQPage)
+- OG image generated per halaman (1200x630 PNG)
+- 22 FAQ terstruktur (UI + schema + Google Business Profile)
+- 11 halaman konten SEO (kue-kering, hampers, panduan, tentang, dll.)
+- `robots.txt` dengan rules untuk 7 AI crawler (ChatGPT, Perplexity, Claude, dll.)
+- Sitemap 29 URL dengan image entries
+- `llms.txt` untuk AI retrieval
+- RSS feed untuk konten panduan
+- IndexNow endpoint untuk percepatan indexing Bing
+- Cloudflare Web Analytics (cookieless, tanpa consent banner)
 
 ---
 
@@ -98,7 +122,7 @@ Dashboard owner menyediakan visualisasi interaktif 8 tahap proses FP-Growth:
 ### Frontend
 | Teknologi | Keterangan |
 |---|---|
-| Next.js 16 | App Router, React Server Components |
+| Next.js 16 | App Router, React Server Components, Turbopack |
 | React 19 | UI library |
 | TypeScript 5 | Type safety |
 | Tailwind CSS 4 | Styling |
@@ -110,8 +134,7 @@ Dashboard owner menyediakan visualisasi interaktif 8 tahap proses FP-Growth:
 | Recharts 3 | Grafik dashboard |
 | jsPDF + jspdf-autotable | Generate laporan PDF |
 | Supabase Auth | Autentikasi (email/password + Google OAuth) |
-| browser-image-compression | Kompresi gambar upload |
-| Sonner & React Hot Toast | Notifikasi |
+| Playwright | E2E testing |
 
 ### Backend
 | Teknologi | Keterangan |
@@ -119,18 +142,21 @@ Dashboard owner menyediakan visualisasi interaktif 8 tahap proses FP-Growth:
 | NestJS 11 | Framework REST API (Express) |
 | TypeScript 5 | Type safety |
 | Supabase JS | Database (PostgreSQL) & auth server-side |
-| Midtrans | Payment gateway |
-| Biteship | Shipping & logistics API |
+| Midtrans | Payment gateway (sandbox) |
+| Biteship | Shipping & logistics API (sandbox) |
 | Helmet | HTTP security headers |
 | @nestjs/throttler | Rate limiting |
 | class-validator | Request validation |
+| Jest 30 | Unit testing |
 
 ### Deployment
 | Layer | Platform |
 |---|---|
-| Frontend | Vercel |
-| Backend | Render |
-| Database | Supabase (PostgreSQL) |
+| Frontend | Vercel (free tier) |
+| Backend | Render (free tier) |
+| Database | Supabase (PostgreSQL, free tier) |
+| DNS | Cloudflare |
+| Domain | `dapoerdjawa.my.id` |
 
 ---
 
@@ -138,6 +164,9 @@ Dashboard owner menyediakan visualisasi interaktif 8 tahap proses FP-Growth:
 
 ```
 DapoerDjawa/
+├── .github/workflows/
+│   └── ci.yml                         # GitHub Actions CI pipeline
+│
 ├── frontend/                          # Next.js 16 (App Router)
 │   ├── app/
 │   │   ├── (auth)/                    # Login, register, profile, reset password
@@ -145,35 +174,113 @@ DapoerDjawa/
 │   │   │   ├── cart/                  # Keranjang + saran bundling FP-Growth
 │   │   │   ├── checkout/              # Checkout + pilih kurir + pembayaran
 │   │   │   ├── product/[id]/          # Detail produk + rekomendasi FP-Growth
-│   │   │   └── orders/               # Riwayat pesanan + tracking
-│   │   ├── (legal)/                   # Syarat ketentuan, kebijakan retur
+│   │   │   ├── orders/                # Riwayat pesanan + tracking
+│   │   │   └── order-success/         # Halaman konfirmasi order
+│   │   ├── (content)/                 # 11 halaman konten SEO
+│   │   │   ├── kue-kering/
+│   │   │   ├── hampers/
+│   │   │   ├── hampers-lebaran/
+│   │   │   ├── hampers-natal/
+│   │   │   ├── hampers-imlek/
+│   │   │   ├── delivery-balikpapan/
+│   │   │   ├── tentang/
+│   │   │   └── panduan/               # 4 artikel panduan
+│   │   │       ├── cara-menyimpan-kue-kering/
+│   │   │       ├── kue-kering-tahan-berapa-lama/
+│   │   │       ├── kue-kering-untuk-hajatan/
+│   │   │       └── kue-kering-khas-kalimantan-timur/
+│   │   ├── (legal)/                   # FAQ, kontak, syarat, kebijakan
+│   │   ├── api/indexnow/              # IndexNow submission endpoint
 │   │   ├── dashboard/                 # Dashboard owner/admin
-│   │   │   └── components/
-│   │   │       ├── fp-growth.ts       # Algoritma FP-Growth
-│   │   │       ├── tabs/
-│   │   │       │   ├── OverviewTab.tsx              # Analitik + panel FP-Growth
-│   │   │       │   ├── FpGrowthVisualization.tsx     # Visualisasi 8 langkah
-│   │   │       │   ├── OrdersTab.tsx                # Manajemen pesanan
-│   │   │       │   ├── ProductsTab.tsx              # Manajemen produk
-│   │   │       │   └── SettingsTab.tsx              # Pengaturan toko
-│   │   │       └── ...
 │   │   └── invite/                    # Halaman invite admin
-│   ├── components/                    # Komponen reusable (Navbar, UI, dll.)
-│   └── lib/                           # Supabase client, utils
+│   ├── components/
+│   │   ├── layout/                    # Navbar, Footer
+│   │   └── seo/                       # StructuredData, JSON-LD
+│   ├── lib/
+│   │   ├── questions.ts               # 22 FAQ (single source of truth)
+│   │   └── store-defaults.ts          # Konstanta toko
+│   ├── public/
+│   │   ├── llms.txt                   # AI retrieval summary
+│   │   └── ...                        # Icons, logo, verifikasi GSC
+│   └── scripts/
+│       └── seo-check.mjs             # SEO regression harness
 │
 ├── backend/                           # NestJS 11 (REST API)
 │   └── src/
-│       └── modules/
-│           ├── analytics/             # FP-Growth algorithm & rekomendasi
-│           ├── biteship/              # Shipping & webhook handler
-│           ├── payment/               # Midtrans payment & webhook
-│           ├── shipping/              # Ongkir & area lookup
-│           └── ...
+│       ├── modules/
+│       │   ├── analytics/             # FP-Growth engine & rekomendasi
+│       │   ├── auth/                  # OAuth domain enforcement
+│       │   ├── admin/                 # Manajemen pesanan & user
+│       │   ├── orders/                # Checkout & order lifecycle
+│       │   ├── payment/               # Midtrans payment & webhook
+│       │   ├── biteship/              # Shipping order & webhook
+│       │   ├── shipping/              # Ongkir & area lookup
+│       │   └── settings/              # Banner & promo CRUD
+│       └── common/
+│           ├── guards/                # Auth guard (JWT + role-based)
+│           ├── filters/               # HTTP exception filter
+│           └── utils/                 # Cache, promo utilities
 │
 └── README.md
 ```
 
 ---
+
+## 🧪 Testing
+
+### Backend - 13 Test Suites, 197 Unit Tests
+
+```bash
+cd backend
+npm test              # Jalankan semua test
+npm run test:cov      # Dengan coverage report
+```
+
+| Modul | Tests | Coverage |
+|---|---|---|
+| FP-Growth Engine | 25 | Frekuensi, FP-Tree, mining, 3-itemset, determinism |
+| Analytics Service | 21 | Recommendations, batch, dashboard, rule generation |
+| Orders Service | 21 | Checkout, finalize, cancel, promo, stock |
+| Payment Service | 20 | Snap token, webhook, signature, retry |
+| Biteship Service | 22 | Create order, webhook, tracking, rollback |
+| Admin Service | 22 | Pesanan, status transition, role management |
+| Settings Service | 21 | Banner CRUD, promo CRUD, validasi |
+| Shipping Service | 13 | Rates, area search, caching |
+| Auth Service | 5 | Gmail guard, delete, edge cases |
+| Auth Guard | 9 | Token, role, permission |
+| HTTP Exception Filter | 8 | Status codes, sanitization |
+| Cache Utility | 7 | Store, expire, TTL |
+| Promo Utility | 3 | Restore usage, error handling |
+
+Coverage threshold: 50% branches, 70% functions/lines/statements.
+
+### Frontend - 6 E2E Test Suites (Playwright)
+
+```bash
+cd frontend
+npm run test:e2e      # Jalankan semua E2E test
+npm run test:e2e:ui   # Dengan Playwright UI
+```
+
+### SEO Regression
+
+```bash
+cd frontend
+npm run seo:check     # Cek robots, sitemap, schema, assets
+```
+
+---
+
+## 🔄 CI/CD Pipeline
+
+GitHub Actions otomatis berjalan pada setiap push/PR ke `main`:
+
+| Job | Steps |
+|---|---|
+| **Backend** | `npm ci` -> `npm run lint` -> `npm test --ci --coverage` |
+| **Frontend** | `npm ci` -> `npm run lint` -> `npm run build` -> `npm run seo:check` |
+
+Runtime: Node.js 22, Ubuntu latest.
 
 ---
 
@@ -181,7 +288,7 @@ DapoerDjawa/
 
 Implementasi sistem ini mengadaptasi metode dari:
 
-**Tjandra, E., & Liliana. (2025).** _Product bundling and substitution recommendation system: Facilitating marketing improvement strategy of retail business_. AITI: Jurnal Teknologi Informasi, **22**(1), 29–45.
+**Tjandra, E., & Liliana. (2025).** _Product bundling and substitution recommendation system: Facilitating marketing improvement strategy of retail business_. AITI: Jurnal Teknologi Informasi, **22**(1), 29-45.
 
 **Link:** [https://ejournal.uksw.edu/aiti/article/view/12908](https://ejournal.uksw.edu/aiti/article/view/12908)
 
@@ -192,12 +299,12 @@ Penelitian tersebut mengimplementasikan algoritma **Apriori** untuk menentukan p
 ## 🚀 Setup & Instalasi
 
 ### Prasyarat
-- Node.js v20+
-- npm atau pnpm
+- Node.js v22+
+- npm
 
 ### 1. Clone repo
 ```bash
-git clone https://github.com/user/DapoerDjawa.git
+git clone https://github.com/RahmatRohmatDoni/DapoerDjawa.git
 cd DapoerDjawa
 ```
 
@@ -214,7 +321,7 @@ npm install
 
 ### 3. Environment Variables
 
-**Backend** — buat `backend/.env` dari template:
+**Backend** - buat `backend/.env` dari template:
 ```bash
 cp backend/.env.example backend/.env
 ```
@@ -225,48 +332,45 @@ cp backend/.env.example backend/.env
 | `SUPABASE_ANON_KEY` | Supabase anonymous key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key |
 | `MIDTRANS_SERVER_KEY` | Server key Midtrans |
-| `MIDTRANS_IS_PRODUCTION` | Set `true` untuk production Midtrans (opsional, default: sandbox) |
+| `MIDTRANS_IS_PRODUCTION` | `true` untuk production (default: sandbox) |
 | `BITESHIP_API_KEY` | API key Biteship |
 | `BITESHIP_WEBHOOK_SECRET` | Webhook signature secret (opsional) |
 | `BITESHIP_ORIGIN_AREA_ID` | Area ID origin pengiriman |
-| `BITESHIP_ORIGIN_ADDRESS` | Alamat origin pengiriman (opsional, default: `DapoerDjawa`) |
+| `BITESHIP_ORIGIN_ADDRESS` | Alamat origin pengiriman (opsional) |
 | `BITESHIP_ORIGIN_PHONE` | Nomor telepon origin (opsional) |
 | `BITESHIP_ORIGIN_EMAIL` | Email origin (opsional) |
-| `FRONTEND_URL` | URL frontend (opsional, default: `http://localhost:3000`) |
-| `PORT` | Port backend (opsional, default: `3001`) |
+| `FRONTEND_URL` | URL frontend (default: `http://localhost:3000`) |
+| `PORT` | Port backend (default: `3001`) |
 
-**Frontend** — buat `frontend/.env.local`:
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-NEXT_PUBLIC_API_URL=http://localhost:3001
-NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=your-midtrans-client-key
-NEXT_PUBLIC_MIDTRANS_ENV=sandbox
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+**Frontend** - buat `frontend/.env.local`:
+```bash
+cp frontend/.env.example frontend/.env.local
 ```
 
 | Variable | Keterangan |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key untuk server-side (opsional) |
 | `NEXT_PUBLIC_API_URL` | URL backend API (default: `http://localhost:3001`) |
 | `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY` | Client key Midtrans untuk Snap |
 | `NEXT_PUBLIC_MIDTRANS_ENV` | `sandbox` atau `production` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key untuk server-side dashboard (opsional, fallback ke anon key) |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics token (opsional) |
+| `INDEXNOW_KEY` | IndexNow API key (opsional) |
+| `INDEXNOW_SECRET` | Secret untuk proteksi endpoint IndexNow (opsional) |
 
 ### 4. Jalankan
 ```bash
-# Terminal 1 — Backend (port 3001)
+# Terminal 1 - Backend (port 3001)
 cd backend
 npm run start:dev
 
-# Terminal 2 — Frontend (port 3000)
+# Terminal 2 - Frontend (port 3000)
 cd frontend
 npm run dev
 ```
 
-## 📦 Build Production
-
+### 5. Build Production
 ```bash
 # Frontend
 cd frontend
@@ -278,3 +382,11 @@ cd backend
 npm run build
 npm run start:prod
 ```
+
+---
+
+## 📄 Lisensi
+
+Proyek ini dibuat untuk keperluan skripsi dan tidak tersedia untuk distribusi komersial.
+
+© 2026 Rahmat RohmatDoni - Fakultas Ilmu Komputer, Prodi Sistem Informasi Bisnis

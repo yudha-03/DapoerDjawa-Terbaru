@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
   const secret = process.env.INDEXNOW_SECRET;
   const provided = req.headers.get('x-indexnow-secret');
   if (!secret || provided !== secret) {
-    return NextResponse.json({ ok: false }, { status: 401 });
+    return NextResponse.json({ ok: false, hasSecret: !!secret, hasProvided: !!provided }, { status: 401 });
   }
 
   const body = await req.json().catch(() => null);

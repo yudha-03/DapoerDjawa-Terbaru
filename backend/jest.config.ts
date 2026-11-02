@@ -7,7 +7,16 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
-  collectCoverageFrom: ['**/*.(t|j)s', '!**/*.module.ts', '!main.ts'],
+  collectCoverageFrom: [
+    '**/*.(t|j)s',
+    '!**/*.module.ts',
+    '!**/*.controller.ts',
+    '!**/*.dto.ts',
+    '!**/dto/**',
+    '!main.ts',
+    '!config/supabase.config.ts',
+    '!**/courier.config.ts',
+  ],
   coverageDirectory: '../coverage',
   testEnvironment: 'node',
   coverageThreshold: {

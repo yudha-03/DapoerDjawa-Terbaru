@@ -4,6 +4,7 @@ import { ConflictException, InternalServerErrorException } from '@nestjs/common'
 
 import { AdminService } from './admin.service';
 import { SupabaseService } from '../../config/supabase.config';
+import { AuditService } from '../audit/audit.service';
 import * as promoUtil from '../../common/utils/promo.util';
 
 jest.mock('../../common/utils/promo.util', () => ({
@@ -47,6 +48,10 @@ describe('AdminService', () => {
             get: jest.fn(),
             getOrThrow: jest.fn(),
           },
+        },
+        {
+          provide: AuditService,
+          useValue: { log: jest.fn() },
         },
       ],
     }).compile();
@@ -313,6 +318,8 @@ describe('AdminService', () => {
   // ───── changeUserRole ─────
 
   describe('changeUserRole', () => {
+    const caller = { id: 'u1', email: 'owner@test.com', role: 'owner' };
+
     it('should change role for valid request', async () => {
       mockFrom.mockReturnValue({
         update: jest.fn().mockReturnValue({
@@ -329,18 +336,18 @@ describe('AdminService', () => {
         }),
       });
 
-      const result = await service.changeUserRole('u2', 'user', 'u1');
+      const result = await service.changeUserRole('u2', 'user', caller);
 
       expect(result.success).toBe(true);
       expect(result.user.role).toBe('user');
     });
 
     it('should throw ConflictException when changing own role', async () => {
-      await expect(service.changeUserRole('u1', 'user', 'u1')).rejects.toThrow(ConflictException);
+      await expect(service.changeUserRole('u1', 'user', caller)).rejects.toThrow(ConflictException);
     });
 
     it('should throw ConflictException for invalid role', async () => {
-      await expect(service.changeUserRole('u2', 'superadmin', 'u1')).rejects.toThrow(ConflictException);
+      await expect(service.changeUserRole('u2', 'superadmin', caller)).rejects.toThrow(ConflictException);
     });
 
     it('should throw ConflictException on DB error (e.g. owner cant be changed)', async () => {
@@ -359,7 +366,7 @@ describe('AdminService', () => {
         }),
       });
 
-      await expect(service.changeUserRole('u2', 'user', 'u1')).rejects.toThrow(ConflictException);
+      await expect(service.changeUserRole('u2', 'user', caller)).rejects.toThrow(ConflictException);
     });
   });
 

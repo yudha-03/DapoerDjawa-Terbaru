@@ -70,6 +70,9 @@ export class PaymentService {
             first_name: order.customer_name ? String(order.customer_name) : undefined,
             phone: order.customer_phone ? String(order.customer_phone) : undefined,
           },
+          callbacks: {
+            finish: `${this.configService.get<string>('FRONTEND_URL', 'https://www.dapoerdjawa.my.id')}/order-success?order_id=${orderId}`,
+          },
         }),
         signal: AbortSignal.timeout(15000),
       });

@@ -2,8 +2,9 @@ import { ConflictException, Injectable, InternalServerErrorException, Logger } f
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
-import { ADMIN_TERMINAL_STATUSES } from '../../types';
+import { ADMIN_TERMINAL_STATUSES, CurrentUserPayload } from '../../types';
 import { restorePromoUsage } from '../../common/utils/promo.util';
+import { AuditService } from '../audit/audit.service';
 
 const ADMIN_FIELDS = 'id_user, nama_user, no_hp, alamat, created_at, role, email';
 
@@ -14,6 +15,7 @@ export class AdminService {
   constructor(
     private supabaseService: SupabaseService,
     private configService: ConfigService,
+    private auditService: AuditService,
   ) {}
 
   async getAdminUsers() {
@@ -32,6 +34,7 @@ export class AdminService {
     noHp: string | null,
     alamat: string | null,
     frontendUrl: string,
+    caller?: CurrentUserPayload,
   ) {
     const supabaseAdmin = this.supabaseService.adminClient;
     const finalNama = namaUser || email.split('@')[0];
@@ -56,6 +59,13 @@ export class AdminService {
         .select(ADMIN_FIELDS)
         .single();
       if (userError) throw new InternalServerErrorException(userError?.message || 'Database error');
+      if (caller) {
+        this.auditService.log({
+          user_id: caller.id, user_email: caller.email, user_role: caller.role,
+          action: 'create_admin', entity_type: 'admin', entity_id: existingProfile.id_user,
+          details: { email, promoted: true },
+        });
+      }
       return {
         success: true,
         message: `Akun "${userData.nama_user}" berhasil di-upgrade menjadi Admin.`,
@@ -104,6 +114,14 @@ export class AdminService {
       .select(ADMIN_FIELDS)
       .single();
     if (userError) throw new InternalServerErrorException(userError?.message || 'Database error');
+
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id, user_email: caller.email, user_role: caller.role,
+        action: 'create_admin', entity_type: 'admin', entity_id: authUserId!,
+        details: { email, invited: true },
+      });
+    }
 
     return {
       success: true,
@@ -188,7 +206,7 @@ export class AdminService {
    * @param newStatus - Target status (must be a valid transition from current status)
    * @returns Object with success flag and updated order data
    */
-  async updateOrderStatus(orderId: string, newStatus: string) {
+  async updateOrderStatus(orderId: string, newStatus: string, caller?: CurrentUserPayload) {
     const status = newStatus.toLowerCase();
     if (!AdminService.VALID_STATUSES.includes(status)) {
       throw new ConflictException(`Status "${newStatus}" tidak valid. Status yang diizinkan: ${AdminService.VALID_STATUSES.join(', ')}`);
@@ -272,11 +290,24 @@ export class AdminService {
       this.logger.log(`Promo usage restored for code ${currentOrder.promo_code} (order ${orderId})`);
     }
 
+    // 4. Audit log
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id,
+        user_email: caller.email,
+        user_role: caller.role,
+        action: 'update_order_status',
+        entity_type: 'order',
+        entity_id: orderId,
+        details: { from: currentStatus, to: status },
+      });
+    }
+
     return { success: true, order: data };
   }
 
-  async changeUserRole(userId: string, newRole: string, callingUserId: string) {
-    if (userId === callingUserId) {
+  async changeUserRole(userId: string, newRole: string, caller: CurrentUserPayload) {
+    if (userId === caller.id) {
       throw new ConflictException('Tidak dapat mengubah role sendiri.');
     }
     if (!['admin', 'user'].includes(newRole)) {
@@ -293,6 +324,14 @@ export class AdminService {
       this.logger.error('Failed to change user role:', error.message);
       throw new ConflictException('Gagal mengubah role');
     }
+
+    this.auditService.log({
+      user_id: caller.id, user_email: caller.email, user_role: caller.role,
+      action: newRole === 'user' ? 'delete_admin' : 'create_admin',
+      entity_type: 'admin', entity_id: userId,
+      details: { newRole },
+    });
+
     return { success: true, user: data };
   }
 }

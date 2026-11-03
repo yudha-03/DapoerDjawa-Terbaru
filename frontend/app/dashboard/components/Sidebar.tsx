@@ -17,6 +17,7 @@ const NAV_ITEMS: { id: Tab; label: string; roles: Role[] }[] = [
   { id: 'orders', label: 'Pesanan', roles: ['owner', 'admin'] },
   { id: 'products', label: 'Katalog Produk', roles: ['owner', 'admin'] },
   { id: 'settings', label: 'Pengaturan Toko', roles: ['owner'] },
+  { id: 'audit', label: 'Log Aktivitas', roles: ['owner'] },
 ];
 
 export default function Sidebar({ role, activeTab, setActiveTab, open, onClose }: SidebarProps) {

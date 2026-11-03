@@ -1,6 +1,8 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 
 import { SupabaseService } from '../../config/supabase.config';
+import { CurrentUserPayload } from '../../types';
+import { AuditService } from '../audit/audit.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { CreatePromoDto } from './dto/create-promo.dto';
 import { UpdateBannerDto } from './dto/update-banner.dto';
@@ -10,7 +12,10 @@ import { UpdatePromoDto } from './dto/update-promo.dto';
 export class SettingsService {
   private readonly logger = new Logger(SettingsService.name);
 
-  constructor(private supabaseService: SupabaseService) {}
+  constructor(
+    private supabaseService: SupabaseService,
+    private auditService: AuditService,
+  ) {}
 
   async getBanners() {
     const { data, error } = await this.supabaseService.adminClient
@@ -24,7 +29,7 @@ export class SettingsService {
     return { success: true, data: data ?? [] };
   }
 
-  async createBanner(dto: CreateBannerDto) {
+  async createBanner(dto: CreateBannerDto, caller?: CurrentUserPayload) {
     const { data, error } = await this.supabaseService.adminClient
       .from('hero_banners')
       .insert([dto])
@@ -34,10 +39,17 @@ export class SettingsService {
       this.logger.error('Failed to create banner:', error.message);
       throw new InternalServerErrorException('Gagal membuat banner');
     }
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id, user_email: caller.email, user_role: caller.role,
+        action: 'create_banner', entity_type: 'banner', entity_id: data.id,
+        details: { title: dto.title },
+      });
+    }
     return { success: true, data };
   }
 
-  async updateBanner(id: string, dto: UpdateBannerDto) {
+  async updateBanner(id: string, dto: UpdateBannerDto, caller?: CurrentUserPayload) {
     const { data, error } = await this.supabaseService.adminClient
       .from('hero_banners')
       .update(dto)
@@ -48,10 +60,17 @@ export class SettingsService {
       this.logger.error('Failed to update banner:', error.message);
       throw new InternalServerErrorException('Gagal memperbarui banner');
     }
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id, user_email: caller.email, user_role: caller.role,
+        action: 'update_banner', entity_type: 'banner', entity_id: id,
+        details: { title: dto.title },
+      });
+    }
     return { success: true, data };
   }
 
-  async deleteBanner(id: string) {
+  async deleteBanner(id: string, caller?: CurrentUserPayload) {
     const { error } = await this.supabaseService.adminClient
       .from('hero_banners')
       .delete()
@@ -59,6 +78,12 @@ export class SettingsService {
     if (error) {
       this.logger.error('Failed to delete banner:', error.message);
       throw new InternalServerErrorException('Gagal menghapus banner');
+    }
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id, user_email: caller.email, user_role: caller.role,
+        action: 'delete_banner', entity_type: 'banner', entity_id: id,
+      });
     }
     return { success: true };
   }
@@ -75,7 +100,7 @@ export class SettingsService {
     return { success: true, data: data ?? [] };
   }
 
-  async createPromo(dto: CreatePromoDto) {
+  async createPromo(dto: CreatePromoDto, caller?: CurrentUserPayload) {
     if (dto.discount_type === 'percentage' && dto.discount_value > 100) {
       throw new BadRequestException('Diskon persentase tidak boleh lebih dari 100%');
     }
@@ -92,10 +117,17 @@ export class SettingsService {
       this.logger.error('Failed to create promo:', error.message);
       throw new InternalServerErrorException('Gagal membuat promo');
     }
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id, user_email: caller.email, user_role: caller.role,
+        action: 'create_promo', entity_type: 'promo', entity_id: data.id,
+        details: { code: dto.code },
+      });
+    }
     return { success: true, data };
   }
 
-  async updatePromo(id: string, dto: UpdatePromoDto) {
+  async updatePromo(id: string, dto: UpdatePromoDto, caller?: CurrentUserPayload) {
     const supabase = this.supabaseService.adminClient;
 
     // Fetch existing promo to validate partial updates correctly
@@ -126,10 +158,17 @@ export class SettingsService {
       this.logger.error('Failed to update promo:', error.message);
       throw new InternalServerErrorException('Gagal memperbarui promo');
     }
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id, user_email: caller.email, user_role: caller.role,
+        action: 'update_promo', entity_type: 'promo', entity_id: id,
+        details: { code: data.code },
+      });
+    }
     return { success: true, data };
   }
 
-  async deletePromo(id: string) {
+  async deletePromo(id: string, caller?: CurrentUserPayload) {
     const { error } = await this.supabaseService.adminClient
       .from('promo_codes')
       .delete()
@@ -137,6 +176,12 @@ export class SettingsService {
     if (error) {
       this.logger.error('Failed to delete promo:', error.message);
       throw new InternalServerErrorException('Gagal menghapus promo');
+    }
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id, user_email: caller.email, user_role: caller.role,
+        action: 'delete_promo', entity_type: 'promo', entity_id: id,
+      });
     }
     return { success: true };
   }

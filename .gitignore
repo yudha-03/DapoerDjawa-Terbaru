@@ -19,3 +19,13 @@ Penting/
 # OS
 .DS_Store
 Thumbs.db
+
+# QA & Pentest artifacts
+REMEDIATION_PROMPT.md
+PENTEST_FINDINGS.md
+Result Local Pentration.md
+Result Production Pentration.md
+QA_TEST_SCRIPT.md
+QA_TEST_RESULTS.md
+pentest_local.md
+pentest_production.md

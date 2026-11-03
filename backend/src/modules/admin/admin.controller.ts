@@ -26,13 +26,14 @@ export class AdminController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async inviteAdmin(@Body() dto: InviteAdminDto) {
+  async inviteAdmin(@Body() dto: InviteAdminDto, @CurrentUser() user: CurrentUserPayload) {
     return this.adminService.inviteAdmin(
       dto.email.trim().toLowerCase(),
       (dto.name || '').trim(),
       dto.no_hp?.trim() ?? null,
       dto.alamat?.trim() ?? null,
       this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
+      user,
     );
   }
 
@@ -43,6 +44,6 @@ export class AdminController {
 
   @Patch(':id/role')
   async changeRole(@Param('id', ParseUUIDPipe) userId: string, @Body() dto: ChangeRoleDto, @CurrentUser() user: CurrentUserPayload) {
-    return this.adminService.changeUserRole(userId, dto.role, user.id);
+    return this.adminService.changeUserRole(userId, dto.role, user);
   }
 }

@@ -33,7 +33,7 @@ describe('SettingsService', () => {
   beforeEach(() => {
     chain = mockChain({ data: null, error: null });
     supabase = buildSupabase(chain);
-    service = new SettingsService(supabase as any);
+    service = new SettingsService(supabase as any, { log: jest.fn() } as any);
   });
 
   /* ======================== BANNERS ======================== */

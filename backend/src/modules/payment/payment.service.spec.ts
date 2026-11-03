@@ -41,8 +41,9 @@ describe('PaymentService', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string) => {
+            get: jest.fn((key: string, defaultValue?: string) => {
               if (key === 'MIDTRANS_IS_PRODUCTION') return 'false';
+              if (key === 'FRONTEND_URL') return defaultValue ?? 'https://www.dapoerdjawa.my.id';
               return undefined;
             }),
             getOrThrow: jest.fn((key: string) => {
@@ -98,6 +99,12 @@ describe('PaymentService', () => {
       const result = await service.createSnapToken(orderId, userId);
       expect(result).toEqual({ token: 'snap-token-xyz' });
       expect(global.fetch).toHaveBeenCalledTimes(1);
+
+      // Verify callbacks.finish is included in request body
+      const fetchCall = (global.fetch as jest.Mock).mock.calls[0];
+      const body = JSON.parse(fetchCall[1].body);
+      expect(body.callbacks).toBeDefined();
+      expect(body.callbacks.finish).toContain('/order-success?order_id=order-123');
     });
 
     it('should throw NotFoundException when order not found', async () => {

@@ -11,6 +11,7 @@ const OverviewTab = dynamic(() => import('./tabs/OverviewTab'), { ssr: false, lo
 const ProductsTab = dynamic(() => import('./tabs/ProductsTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
 const OrdersTab = dynamic(() => import('./tabs/OrdersTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
 const SettingsTab = dynamic(() => import('./tabs/SettingsTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
+const AuditTab = dynamic(() => import('./tabs/AuditTab'), { ssr: false, loading: () => <div className="animate-shimmer h-96 rounded-2xl bg-gray-100" /> });
 import Sidebar from './Sidebar';
 
 export interface DashboardStats {
@@ -101,7 +102,7 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
       return;
     }
     if (role === 'owner') {
-      setActiveTab(['overview', 'products', 'orders', 'settings'].includes(requested) ? requested : 'overview');
+      setActiveTab(['overview', 'products', 'orders', 'settings', 'audit'].includes(requested) ? requested : 'overview');
     }
   };
 
@@ -142,6 +143,7 @@ export default function DashboardClient({ initialStats }: DashboardClientProps) 
         {activeTab === 'products' && (role === 'owner' || role === 'admin') && <ProductsTab />}
         {activeTab === 'orders' && (role === 'owner' || role === 'admin') && <OrdersTab />}
         {activeTab === 'settings' && role === 'owner' && <SettingsTab />}
+        {activeTab === 'audit' && role === 'owner' && <AuditTab />}
       </div>
     </div>
   );

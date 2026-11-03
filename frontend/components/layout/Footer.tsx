@@ -28,7 +28,7 @@ export const Footer = () => (
       <div className="flex flex-col items-center gap-6 md:flex-row md:justify-between">
         <div className="flex flex-col items-center gap-4 md:items-start">
           <p className="text-center text-sm text-gray-600 md:text-left">
-            &copy; 2026 DapoerDjawa. Hak cipta dilindungi.
+            &copy; {new Date().getFullYear()} DapoerDjawa. Hak cipta dilindungi.
           </p>
           <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 md:justify-start">
             {footerLinks.map(({ href, label }) => (

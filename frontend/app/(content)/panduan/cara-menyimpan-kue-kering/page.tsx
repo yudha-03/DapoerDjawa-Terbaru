@@ -232,7 +232,15 @@ export default function CaraMenyimpanKueKeringPage() {
               berapa lama kue kering bertahan
             </Link>
             {' '}untuk informasi lebih detail mengenai masa simpan setiap jenis produk. Apabila Anda
-            ingin melihat koleksi lengkap produk kami, kunjungi halaman{' '}
+            berencana memesan dalam jumlah besar untuk acara, panduan{' '}
+            <Link href="/panduan/kue-kering-untuk-hajatan" className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:decoration-gray-900">
+              kue kering untuk hajatan
+            </Link>
+            {' '}juga tersedia. Anda juga dapat mengenal lebih jauh{' '}
+            <Link href="/panduan/kue-kering-khas-kalimantan-timur" className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:decoration-gray-900">
+              kue kering khas Kalimantan Timur
+            </Link>
+            {' '}yang menjadi inspirasi produk kami. Untuk melihat koleksi lengkap, kunjungi halaman{' '}
             <Link href="/kue-kering" className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:decoration-gray-900">
               Kue Kering {STORE_NAME}
             </Link>

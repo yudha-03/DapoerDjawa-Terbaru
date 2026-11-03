@@ -27,5 +27,8 @@ Result Local Pentration.md
 Result Production Pentration.md
 QA_TEST_SCRIPT.md
 QA_TEST_RESULTS.md
+QA_RESULTS.json
 pentest_local.md
 pentest_production.md
+BUGFIX_PROMPT.md
+AUDIT_LOGS_MIGRATION.sql

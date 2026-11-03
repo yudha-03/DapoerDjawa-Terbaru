@@ -19,6 +19,7 @@ PENTEST_REPORT*.md
 SECURITY_AUDIT_REPORT*.md
 pentest_*.md
 REMEDIATION_PROMPT.md
+PENTEST_FINDINGS.md
 backend/supabase_migration_*.sql
 
 # SEO baseline
@@ -28,3 +29,5 @@ backend/supabase_migration_*.sql
 .DS_Store
 Thumbs.db
 Result Local Pentration.md
+Result Production Pentration.md
+Result Production Pentration.md

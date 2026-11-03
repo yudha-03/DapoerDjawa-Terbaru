@@ -6,6 +6,7 @@ import { AuthGuard } from '../../common/guards/auth.guard';
 import { AnalyticsService } from './analytics.service';
 import { BatchRecommendationDto } from './dto/batch-recommendation.dto';
 import { GenerateFpGrowthDto } from './dto/fp-growth.dto';
+import { RecommendationQueryDto } from './dto/recommendation-query.dto';
 
 @Controller('analytics')
 export class AnalyticsController {
@@ -16,8 +17,8 @@ export class AnalyticsController {
   // Rate-limited to 30/60s per IP to prevent abuse.
   @Get('recommendations')
   @Throttle({ default: { limit: 30, ttl: 60000 } })
-  async getRecommendations(@Query('product') productName: string) {
-    return this.analyticsService.getRecommendations(productName);
+  async getRecommendations(@Query() query: RecommendationQueryDto) {
+    return this.analyticsService.getRecommendations(query.product);
   }
 
   // Intentionally public - cart page calls this for batch bundling suggestions.

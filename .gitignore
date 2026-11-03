@@ -18,6 +18,7 @@ Penting/
 PENTEST_REPORT*.md
 SECURITY_AUDIT_REPORT*.md
 pentest_*.md
+REMEDIATION_PROMPT.md
 backend/supabase_migration_*.sql
 
 # SEO baseline
@@ -26,3 +27,4 @@ backend/supabase_migration_*.sql
 # OS
 .DS_Store
 Thumbs.db
+Result Local Pentration.md

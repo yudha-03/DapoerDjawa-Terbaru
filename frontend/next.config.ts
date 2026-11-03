@@ -27,14 +27,28 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    // Midtrans sandbox origins only needed in development
+    const midtransSandbox = isDev
+      ? 'https://app.sandbox.midtrans.com https://snap-assets.sandbox.midtrans.com'
+      : '';
+
     return [
       {
         source: '/(.*)',
         headers: [
           {
             key: 'Content-Security-Policy',
-            value:
-              `default-src 'self'; script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ''}https://app.midtrans.com https://snap-assets.midtrans.com https://app.sandbox.midtrans.com https://snap-assets.sandbox.midtrans.com https://*.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://venfarpomhxvaaimvoqc.supabase.co wss://venfarpomhxvaaimvoqc.supabase.co https://dapoerdjawa.onrender.com https://app.midtrans.com https://app.sandbox.midtrans.com https://*.google.com https://static.cloudflareinsights.com https://cloudflareinsights.com; frame-src 'self' https://app.midtrans.com https://app.sandbox.midtrans.com;`,
+            value: [
+              `default-src 'self'`,
+              `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ''}https://app.midtrans.com https://snap-assets.midtrans.com ${midtransSandbox} https://*.google.com https://static.cloudflareinsights.com`.trim(),
+              `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
+              `font-src 'self' https://fonts.gstatic.com`,
+              `img-src 'self' data: blob: https:`,
+              `connect-src 'self' https://venfarpomhxvaaimvoqc.supabase.co wss://venfarpomhxvaaimvoqc.supabase.co https://dapoerdjawa.onrender.com https://app.midtrans.com ${isDev ? 'https://app.sandbox.midtrans.com ' : ''}https://*.google.com https://static.cloudflareinsights.com https://cloudflareinsights.com`.trim(),
+              `frame-src 'self' https://app.midtrans.com ${isDev ? 'https://app.sandbox.midtrans.com' : ''}`.trim(),
+              `base-uri 'self'`,
+              `form-action 'self'`,
+            ].join('; '),
           },
           {
             key: 'X-Content-Type-Options',

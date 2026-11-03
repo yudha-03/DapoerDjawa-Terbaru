@@ -1,4 +1,5 @@
 import { STORE_DOMAIN, STORE_NAME, STORE_DESCRIPTION } from '@/lib/store-defaults';
+import { escapeJsonLd } from '@/lib/sanitize';
 
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [k: string]: JsonValue };
 
@@ -6,7 +7,7 @@ export function JsonLd({ data }: { data: JsonValue }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+      dangerouslySetInnerHTML={{ __html: escapeJsonLd(data) }}
     />
   );
 }

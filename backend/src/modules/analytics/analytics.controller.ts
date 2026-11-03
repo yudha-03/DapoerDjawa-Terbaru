@@ -11,12 +11,16 @@ import { GenerateFpGrowthDto } from './dto/fp-growth.dto';
 export class AnalyticsController {
   constructor(private analyticsService: AnalyticsService) {}
 
+  // Intentionally public - storefront product pages (RelatedProducts.tsx) and cart
+  // (CartBundlingSuggestion.tsx) call these endpoints without user login.
+  // Rate-limited to 30/60s per IP to prevent abuse.
   @Get('recommendations')
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   async getRecommendations(@Query('product') productName: string) {
     return this.analyticsService.getRecommendations(productName);
   }
 
+  // Intentionally public - cart page calls this for batch bundling suggestions.
   @Post('recommendations/batch')
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   async getBatchRecommendations(@Body() dto: BatchRecommendationDto) {

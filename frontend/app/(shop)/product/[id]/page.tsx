@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { Footer } from '@/components/layout/Footer';
 import { API_URL } from '@/lib/api';
+import { escapeJsonLd } from '@/lib/sanitize';
 import { STORE_NAME } from '@/lib/store-defaults';
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import DetailClient from './components/DetailClient';
@@ -168,7 +169,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     },
   };
 
-  const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\u003c');
+  const safeJsonLd = escapeJsonLd(jsonLd);
 
   return (
     <section className="min-h-screen bg-white selection:bg-[#111111] selection:text-white">

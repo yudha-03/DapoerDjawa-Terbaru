@@ -1,4 +1,4 @@
-import { Body, Controller, ForbiddenException, Get, HttpCode, HttpStatus, Logger, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, HttpStatus, Logger, NotFoundException, Post, UseGuards } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -28,13 +28,15 @@ export class PaymentController {
     } catch (error) {
       // Re-throw auth failures so attacker gets 403, not 200
       if (error instanceof ForbiddenException) throw error;
+      // Re-throw 400/404 so Midtrans retries on transient failures
+      if (error instanceof BadRequestException || error instanceof NotFoundException) throw error;
       const orderId = body?.order_id ?? 'unknown';
       const txStatus = body?.transaction_status ?? 'unknown';
       this.logger.error(
         `Webhook processing failed | order_id=${orderId} transaction_status=${txStatus}`,
         error instanceof Error ? error.stack : String(error),
       );
-      // Always return 200 to prevent Midtrans from retrying endlessly
+      // Return 200 only for already-processed or non-retriable internal errors
       return { success: false, message: 'Webhook error logged', order_id: orderId };
     }
   }

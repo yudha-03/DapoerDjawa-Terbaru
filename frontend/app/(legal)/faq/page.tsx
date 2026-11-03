@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { STORE_NAME } from '@/lib/store-defaults';
+import { escapeJsonLd } from '@/lib/sanitize';
 import { getFaqSchemaQuestions } from '@/lib/questions';
 import FAQ from './components/FAQ';
 
@@ -30,7 +31,7 @@ export default function FAQPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: escapeJsonLd(faqJsonLd) }}
       />
       <FAQ />
     </>

@@ -58,9 +58,9 @@ FP-Growth hanya berjalan di **backend** - frontend hanya menampilkan hasil:
 ```
 backend/src/modules/analytics/
 ├── fp-growth.engine.ts          # Algoritma FP-Growth (331 baris)
-├── fp-growth.engine.spec.ts     # 25 unit tests
-├── analytics.service.ts         # Service layer (484 baris)
-├── analytics.service.spec.ts    # 21 unit tests
+├── fp-growth.engine.spec.ts     # 17 unit tests
+├── analytics.service.ts         # Service layer (487 baris)
+├── analytics.service.spec.ts    # 11 unit tests
 └── analytics.controller.ts      # REST API endpoints
 ```
 
@@ -102,6 +102,17 @@ backend/src/modules/analytics/
 - 3 role: `customer`, `admin`, `owner`
 - Domain enforcement: hanya akun `@gmail.com` yang diperbolehkan
 
+### 🔒 Keamanan
+- Penetration test lokal dan production (34 findings, semua ditangani)
+- CSP headers dengan `base-uri`, `form-action`, `object-src`, `frame-ancestors`
+- Supabase RLS policies per-role (storage + tabel)
+- Role escalation prevention via database trigger
+- Webhook signature verification (SHA-512 + timingSafeEqual)
+- Input validation dengan class-validator DTOs (`@MaxLength`, `@IsNotEmpty`)
+- Rate limiting 30 req/60s global, endpoint-specific throttle
+- DMARC `p=reject`, CAA records, HSTS preload
+- CI actions pinned to SHA, minimal permissions
+
 ### 🔍 SEO / AIO / AEO / GEO
 - Slug URL deskriptif (`/product/nastar-classic` bukan UUID)
 - Single `@graph` JSON-LD (Organization + Bakery + WebSite + Product + FAQPage)
@@ -134,7 +145,6 @@ backend/src/modules/analytics/
 | Recharts 3 | Grafik dashboard |
 | jsPDF + jspdf-autotable | Generate laporan PDF |
 | Supabase Auth | Autentikasi (email/password + Google OAuth) |
-| Playwright | E2E testing |
 
 ### Backend
 | Teknologi | Keterangan |
@@ -165,7 +175,7 @@ backend/src/modules/analytics/
 ```
 DapoerDjawa/
 ├── .github/workflows/
-│   └── ci.yml                         # GitHub Actions CI pipeline
+│   └── ci.yml                         # GitHub Actions CI (SHA-pinned)
 │
 ├── frontend/                          # Next.js 16 (App Router)
 │   ├── app/
@@ -198,6 +208,7 @@ DapoerDjawa/
 │   │   └── seo/                       # StructuredData, JSON-LD
 │   ├── lib/
 │   │   ├── questions.ts               # 22 FAQ (single source of truth)
+│   │   ├── sanitize.ts                # XSS sanitizer + JSON-LD escaper
 │   │   └── store-defaults.ts          # Konstanta toko
 │   ├── public/
 │   │   ├── llms.txt                   # AI retrieval summary
@@ -228,7 +239,7 @@ DapoerDjawa/
 
 ## 🧪 Testing
 
-### Backend - 13 Test Suites, 197 Unit Tests
+### Backend - 13 Test Suites, 198 Unit Tests
 
 ```bash
 cd backend
@@ -238,29 +249,21 @@ npm run test:cov      # Dengan coverage report
 
 | Modul | Tests | Coverage |
 |---|---|---|
-| FP-Growth Engine | 25 | Frekuensi, FP-Tree, mining, 3-itemset, determinism |
-| Analytics Service | 21 | Recommendations, batch, dashboard, rule generation |
-| Orders Service | 21 | Checkout, finalize, cancel, promo, stock |
-| Payment Service | 20 | Snap token, webhook, signature, retry |
-| Biteship Service | 22 | Create order, webhook, tracking, rollback |
-| Admin Service | 22 | Pesanan, status transition, role management |
-| Settings Service | 21 | Banner CRUD, promo CRUD, validasi |
-| Shipping Service | 13 | Rates, area search, caching |
+| FP-Growth Engine | 17 | Frekuensi, FP-Tree, mining, 3-itemset, determinism |
+| Analytics Service | 11 | Recommendations, batch, dashboard, rule generation |
+| Orders Service | 16 | Checkout, finalize, cancel, promo, stock |
+| Payment Service | 13 | Snap token, webhook, signature, retry |
+| Biteship Service | 14 | Create order, webhook, tracking, rollback |
+| Admin Service | 14 | Pesanan, status transition, role management |
+| Settings Service | 14 | Banner CRUD, promo CRUD, validasi |
+| Shipping Service | 11 | Rates, area search, caching |
 | Auth Service | 5 | Gmail guard, delete, edge cases |
-| Auth Guard | 9 | Token, role, permission |
-| HTTP Exception Filter | 8 | Status codes, sanitization |
-| Cache Utility | 7 | Store, expire, TTL |
+| Auth Guard | 7 | Token, role, permission |
+| HTTP Exception Filter | 7 | Status codes, sanitization |
+| Cache Utility | 6 | Store, expire, TTL |
 | Promo Utility | 3 | Restore usage, error handling |
 
 Coverage threshold: 50% branches, 70% functions/lines/statements.
-
-### Frontend - 6 E2E Test Suites (Playwright)
-
-```bash
-cd frontend
-npm run test:e2e      # Jalankan semua E2E test
-npm run test:e2e:ui   # Dengan Playwright UI
-```
 
 ### SEO Regression
 
@@ -277,10 +280,10 @@ GitHub Actions otomatis berjalan pada setiap push/PR ke `main`:
 
 | Job | Steps |
 |---|---|
-| **Backend** | `npm ci` -> `npm run lint` -> `npm test --ci --coverage` |
+| **Backend** | `npm ci` -> `tsc --noEmit` -> `npm test --ci --coverage` |
 | **Frontend** | `npm ci` -> `npm run lint` -> `npm run build` -> `npm run seo:check` |
 
-Runtime: Node.js 22, Ubuntu latest.
+Runtime: Node.js 22, Ubuntu latest. Actions pinned to SHA, `permissions: contents: read`.
 
 ---
 

@@ -29,7 +29,7 @@ export class AdminController {
   async inviteAdmin(@Body() dto: InviteAdminDto) {
     return this.adminService.inviteAdmin(
       dto.email.trim().toLowerCase(),
-      (dto.nama_user || dto.name || '').trim(),
+      (dto.name || '').trim(),
       dto.no_hp?.trim() ?? null,
       dto.alamat?.trim() ?? null,
       this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),

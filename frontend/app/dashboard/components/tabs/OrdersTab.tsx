@@ -46,12 +46,19 @@ export default function OrdersTab() {
       setIsLoading(true);
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const res = await fetch(`${API_URL}/admin/orders`, {
-          headers: { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
-        });
-        if (!res.ok) throw new Error('Gagal memuat pesanan');
-        const result = await res.json();
-        setOrders((result.data ?? []) as Order[]);
+        const headers = { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) };
+        const allOrders: Order[] = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const res = await fetch(`${API_URL}/admin/orders?limit=50&page=${page}`, { headers });
+          if (!res.ok) throw new Error('Gagal memuat pesanan');
+          const result = await res.json();
+          allOrders.push(...((result.data ?? []) as Order[]));
+          totalPages = result.pagination?.totalPages ?? 1;
+          page++;
+        } while (page <= totalPages);
+        setOrders(allOrders);
         setCurrentPage(1);
       } catch {
         setOrders([]);

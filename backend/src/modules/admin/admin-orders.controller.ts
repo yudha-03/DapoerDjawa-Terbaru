@@ -21,7 +21,7 @@ export class AdminOrdersController {
   ) {
     return this.adminService.getAllOrders(
       Number(page) || 1,
-      Math.min(Number(limit) || 20, 100),
+      Number(limit) || 50,
       status,
     );
   }

@@ -120,8 +120,8 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
   const [showFpGrowthResults, setShowFpGrowthResults] = useState(false);
   const [fpGrowthProcessData, setFpGrowthProcessData] = useState<FpGrowthProcessData | null>(null);
   const [showFpGrowthPanel, setShowFpGrowthPanel] = useState(false);
-  const [minSupport, setMinSupport] = useState(0.05);
-  const [minConfidence, setMinConfidence] = useState(0.4);
+  const [minSupport, setMinSupport] = useState(0.03);
+  const [minConfidence, setMinConfidence] = useState(0.5);
   const fpGrowthPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

@@ -425,7 +425,7 @@ export class AnalyticsService {
    * @param minConfidence - Minimum confidence threshold (default 0.4 = 40%)
    * @returns Process data for visualization, or null when no rules generated
    */
-  async generateFpGrowthRules(minSupport = 0.05, minConfidence = 0.4) {
+  async generateFpGrowthRules(minSupport = 0.03, minConfidence = 0.5) {
     try {
       const supabase = this.supabaseService.adminClient;
 

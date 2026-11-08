@@ -467,7 +467,7 @@ export class AnalyticsService {
         const { error: deleteError } = await supabase
           .from('fp_growth_rules')
           .delete()
-          .neq('batch_id', '__placeholder_never_matches__');
+          .not('id', 'is', null);
         if (deleteError) {
           this.logger.error('Failed to delete old FP-Growth rules:', deleteError.message);
           throw new Error(`Delete old rules failed: ${deleteError.message}`);

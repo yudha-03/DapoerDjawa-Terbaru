@@ -365,6 +365,9 @@ describe('OrdersService', () => {
       await tick();
       // chain 1: update to cancelled
       resolveChain(1, { data: { id: 'o1', status: 'cancelled' }, error: null });
+      await tick();
+      // chain 2: order_items select for stock restore
+      resolveChain(2, { data: [], error: null });
 
       const result = await p;
       expect(result.success).toBe(true);
@@ -378,6 +381,9 @@ describe('OrdersService', () => {
       resolveChain(0, { data: { id: 'o1', status: 'pending', user_id: 'u1', promo_code: 'HEMAT', discount: 5000 }, error: null });
       await tick();
       resolveChain(1, { data: { id: 'o1', status: 'cancelled' }, error: null });
+      await tick();
+      // chain 2: order_items select for stock restore
+      resolveChain(2, { data: [], error: null });
 
       const result = await p;
       expect(result.success).toBe(true);
@@ -417,6 +423,9 @@ describe('OrdersService', () => {
       resolveChain(0, { data: { id: 'o1', status: 'draft', user_id: 'u1', promo_code: 'HEMAT20', discount: 10000 }, error: null });
       await tick();
       resolveChain(1, { data: { id: 'o1', status: 'cancelled' }, error: null });
+      await tick();
+      // chain 2: order_items select for stock restore
+      resolveChain(2, { data: [], error: null });
 
       await p;
       expect(restorePromoUsage).toHaveBeenCalledWith(expect.anything(), 'HEMAT20');

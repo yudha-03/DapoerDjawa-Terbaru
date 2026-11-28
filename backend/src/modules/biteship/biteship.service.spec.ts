@@ -9,6 +9,7 @@ import {
 
 import { BiteshipService } from './biteship.service';
 import { SupabaseService } from '../../config/supabase.config';
+import { AuditService } from '../audit/audit.service';
 
 describe('BiteshipService', () => {
   let service: BiteshipService;
@@ -23,6 +24,10 @@ describe('BiteshipService', () => {
     },
   };
 
+  const mockAuditService = {
+    log: jest.fn().mockResolvedValue(undefined),
+  };
+
   const originalFetch = global.fetch;
 
   beforeEach(async () => {
@@ -32,6 +37,10 @@ describe('BiteshipService', () => {
         {
           provide: SupabaseService,
           useValue: mockSupabaseService,
+        },
+        {
+          provide: AuditService,
+          useValue: mockAuditService,
         },
         {
           provide: ConfigService,

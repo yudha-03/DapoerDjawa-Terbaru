@@ -308,10 +308,49 @@ describe('PaymentService', () => {
     });
 
     it('should process expire notification as cancelled', async () => {
-      mockOrderFetchAndUpdate(
-        { id: 'order-123', grand_total: 150000, status: 'pending' },
-        { data: [{ id: 'order-123' }], error: null },
-      );
+      let ordersCallCount = 0;
+      let itemsCallCount = 0;
+      mockFrom.mockImplementation((table: string) => {
+        if (table === 'orders') {
+          ordersCallCount++;
+          if (ordersCallCount === 1) {
+            return {
+              select: jest.fn().mockReturnValue({
+                eq: jest.fn().mockReturnValue({
+                  single: jest.fn().mockResolvedValue({ data: { id: 'order-123', grand_total: 150000, status: 'pending' }, error: null }),
+                }),
+              }),
+            };
+          }
+          if (ordersCallCount === 2) {
+            return {
+              update: jest.fn().mockReturnValue({
+                eq: jest.fn().mockReturnValue({
+                  not: jest.fn().mockReturnValue({
+                    select: jest.fn().mockResolvedValue({ data: [{ id: 'order-123' }], error: null }),
+                  }),
+                }),
+              }),
+            };
+          }
+          // 3rd orders call: fetch promo_code for restore
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockReturnValue({
+                single: jest.fn().mockResolvedValue({ data: { promo_code: null, discount: 0 }, error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === 'order_items') {
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockResolvedValue({ data: [], error: null }),
+            }),
+          };
+        }
+        return {};
+      });
 
       const result = await service.handleWebhook(buildPayload({
         transaction_status: 'expire',
@@ -321,10 +360,47 @@ describe('PaymentService', () => {
     });
 
     it('should process deny notification as cancelled', async () => {
-      mockOrderFetchAndUpdate(
-        { id: 'order-123', grand_total: 150000, status: 'pending' },
-        { data: [{ id: 'order-123' }], error: null },
-      );
+      let ordersCallCount = 0;
+      mockFrom.mockImplementation((table: string) => {
+        if (table === 'orders') {
+          ordersCallCount++;
+          if (ordersCallCount === 1) {
+            return {
+              select: jest.fn().mockReturnValue({
+                eq: jest.fn().mockReturnValue({
+                  single: jest.fn().mockResolvedValue({ data: { id: 'order-123', grand_total: 150000, status: 'pending' }, error: null }),
+                }),
+              }),
+            };
+          }
+          if (ordersCallCount === 2) {
+            return {
+              update: jest.fn().mockReturnValue({
+                eq: jest.fn().mockReturnValue({
+                  not: jest.fn().mockReturnValue({
+                    select: jest.fn().mockResolvedValue({ data: [{ id: 'order-123' }], error: null }),
+                  }),
+                }),
+              }),
+            };
+          }
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockReturnValue({
+                single: jest.fn().mockResolvedValue({ data: { promo_code: null, discount: 0 }, error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === 'order_items') {
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockResolvedValue({ data: [], error: null }),
+            }),
+          };
+        }
+        return {};
+      });
 
       const result = await service.handleWebhook(buildPayload({
         transaction_status: 'deny',

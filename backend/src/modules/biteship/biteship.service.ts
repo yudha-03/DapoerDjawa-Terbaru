@@ -2,8 +2,9 @@ import { BadGatewayException, BadRequestException, ConflictException, Injectable
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
-import { BiteshipTrackingResponse, BiteshipWebhookPayload, OrderRow, BITESHIP_TERMINAL_STATUSES } from '../../types';
+import { BiteshipTrackingResponse, BiteshipWebhookPayload, CurrentUserPayload, OrderRow, BITESHIP_TERMINAL_STATUSES } from '../../types';
 import { getCourierCompany, getCourierType } from './courier.config';
+import { AuditService } from '../audit/audit.service';
 
 interface BiteshipResponse {
   id?: string;
@@ -61,6 +62,7 @@ export class BiteshipService {
   constructor(
     private supabaseService: SupabaseService,
     private configService: ConfigService,
+    private auditService: AuditService,
   ) {}
 
   /**
@@ -68,7 +70,7 @@ export class BiteshipService {
    * @param orderId - Order UUID to create shipment for
    * @returns Shipping confirmation with biteship_order_id and tracking_number
    */
-  async createOrder(orderId: string) {
+  async createOrder(orderId: string, caller?: CurrentUserPayload) {
     const supabaseAdmin = this.supabaseService.adminClient;
     const biteshipApiKey = this.configService.getOrThrow<string>('BITESHIP_API_KEY');
     const originAreaId = this.configService.getOrThrow<string>('BITESHIP_ORIGIN_AREA_ID');
@@ -228,6 +230,19 @@ export class BiteshipService {
       throw new BadGatewayException('Gagal update status pesanan');
     }
     if (!savedOrder) throw new ConflictException('Pesanan sedang diproses');
+
+    // Audit log for shipment creation
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id,
+        user_email: caller.email,
+        user_role: caller.role,
+        action: 'update_order_status',
+        entity_type: 'order',
+        entity_id: orderId,
+        details: { from: 'paid', to: 'shipped', biteship_order_id: biteshipOrderId, tracking_number: trackingNumber },
+      });
+    }
 
     return {
       success: true,

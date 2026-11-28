@@ -391,7 +391,25 @@ export class OrdersService {
         .single();
       if (cancelError || !cancelled) throw new BadRequestException('Gagal membatalkan pesanan (sudah diproses oleh operasi lain)');
 
-      // B-5: Restore promo usage count on cancel
+      // Restore reserved stock (reserved during checkout via reserve_stock RPC)
+      const { data: items } = await supabase
+        .from('order_items')
+        .select('variant_id, qty')
+        .eq('order_id', orderId);
+      if (items?.length) {
+        for (const item of items) {
+          const { error: restoreErr } = await supabase.rpc('restore_stock', {
+            p_variant_id: item.variant_id,
+            p_qty: Number(item.qty),
+          });
+          if (restoreErr) {
+            this.logger.error(`Failed to restore stock for variant ${item.variant_id}: ${restoreErr.message}`);
+          }
+        }
+        this.logger.log(`Stock restored for cancelled order ${orderId}`);
+      }
+
+      // Restore promo usage count on cancel
       if (order.promo_code && Number(order.discount) > 0) {
         await restorePromoUsage(supabase, order.promo_code);
         this.logger.log(`Promo usage restored for code ${order.promo_code} (order ${orderId})`);

@@ -22,7 +22,7 @@ export class AdminService {
     const { data, error } = await this.supabaseService.adminClient
       .from('users')
       .select(ADMIN_FIELDS)
-      .eq('role', 'admin')
+      .in('role', ['admin', 'owner'])
       .order('created_at', { ascending: false });
     if (error) throw new InternalServerErrorException(error?.message || 'Database error');
     return { data: data ?? [] };
@@ -136,7 +136,7 @@ export class AdminService {
       .from('users')
       .update({ nama_user: name })
       .eq('id_user', userId)
-      .eq('role', 'admin')
+      .in('role', ['admin', 'owner'])
       .select(ADMIN_FIELDS)
       .single();
     if (error) {

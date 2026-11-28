@@ -432,7 +432,7 @@ export class AnalyticsService {
       const { data: orders, error } = await supabase
         .from('orders')
         .select('id, order_items(product_name)')
-        .eq('status', 'delivered');
+        .in('status', ['paid', 'shipped', 'delivered']);
 
       if (error) throw new Error(`Supabase error: ${error.message}`);
       if (!orders?.length) {

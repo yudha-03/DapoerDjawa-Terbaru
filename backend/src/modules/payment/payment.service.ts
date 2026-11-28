@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
 import { MidtransSnapResponse, MidtransVaNumber, MidtransWebhookPayload, PAYMENT_TERMINAL_STATUSES } from '../../types';
+import { restorePromoUsage } from '../../common/utils/promo.util';
 
 function resolvePaymentMethod(paymentType: string, vaNumbers: MidtransVaNumber[] | undefined): string {
   if (paymentType === 'bank_transfer' && Array.isArray(vaNumbers) && vaNumbers[0]?.bank) {
@@ -200,6 +201,37 @@ export class PaymentService {
               .eq('id', order_id);
           }
         }
+      }
+    }
+
+    // Restore stock and promo on cancelled/expired/denied payments
+    if (orderStatus === 'cancelled') {
+      const { data: items } = await supabase
+        .from('order_items')
+        .select('variant_id, qty')
+        .eq('order_id', order_id);
+      if (items?.length) {
+        for (const item of items.filter((i) => i.variant_id && i.qty)) {
+          const { error: restoreErr } = await supabase.rpc('restore_stock', {
+            p_variant_id: item.variant_id,
+            p_qty: Number(item.qty),
+          });
+          if (restoreErr) {
+            this.logger.error(`Failed to restore stock for variant ${item.variant_id} on payment cancel: ${restoreErr.message}`);
+          }
+        }
+        this.logger.log(`Stock restored for cancelled payment order ${order_id}`);
+      }
+
+      // Restore promo usage
+      const { data: orderData } = await supabase
+        .from('orders')
+        .select('promo_code, discount')
+        .eq('id', order_id)
+        .single();
+      if (orderData?.promo_code && Number(orderData.discount) > 0) {
+        await restorePromoUsage(supabase, orderData.promo_code);
+        this.logger.log(`Promo usage restored for code ${orderData.promo_code} on payment cancel (order ${order_id})`);
       }
     }
 

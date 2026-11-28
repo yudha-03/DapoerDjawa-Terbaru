@@ -22,8 +22,8 @@ export class BiteshipController {
   @Post('order')
   @UseGuards(AuthGuard)
   @Roles('admin', 'owner')
-  async createOrder(@Body() dto: CreateBiteshipOrderDto) {
-    return this.biteshipService.createOrder(dto.orderId.trim());
+  async createOrder(@Body() dto: CreateBiteshipOrderDto, @CurrentUser() user: CurrentUserPayload) {
+    return this.biteshipService.createOrder(dto.orderId.trim(), user);
   }
 
   @Post('tracking')

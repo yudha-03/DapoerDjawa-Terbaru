@@ -20,7 +20,7 @@ export class SettingsService {
   async getBanners() {
     const { data, error } = await this.supabaseService.adminClient
       .from('hero_banners')
-      .select('id, title, subtitle, image_url, link_url, is_active, sort_order')
+      .select('id, title, subtitle, image_url, link_url, promo_code, cta_text, is_active, sort_order')
       .order('sort_order', { ascending: true });
     if (error) {
       this.logger.error('Failed to fetch banners:', error.message);

@@ -19,12 +19,7 @@ const PANDUAN_PAGES = [
     description: 'Panduan memesan kue kering untuk acara hajatan: estimasi jumlah, produk yang cocok, lead time.',
     date: '2026-11-01',
   },
-  {
-    title: 'Kue Kering Khas Kalimantan Timur',
-    path: '/panduan/kue-kering-khas-kalimantan-timur',
-    description: 'Peran kue kering dalam budaya dan acara sosial di Kalimantan Timur, khususnya Balikpapan.',
-    date: '2026-11-01',
-  },
+
 ];
 
 function buildRss(): string {

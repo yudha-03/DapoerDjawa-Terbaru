@@ -13,7 +13,7 @@ import { toast } from '@/components/ui/toast';
 z.config({ jitless: true });
 
 const promoSchema = z.object({
-  code: z.string().min(3, 'Kode promo minimal 3 karakter').regex(/^[a-zA-Z0-9]+$/, 'Kode promo tidak boleh mengandung spasi atau simbol'),
+  code: z.string().min(3, 'Kode promo minimal 3 karakter').regex(/^[a-zA-Z0-9_]+$/, 'Kode promo hanya boleh huruf, angka, dan underscore (_)'),
 });
 
 type AppliedPromo = { code: string; type: 'fixed' | 'percentage'; value: number; maxDiscount?: number | null; discountAmount: number };

@@ -116,7 +116,6 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
   } = stats;
 
   const [isLoadingFpGrowth, setIsLoadingFpGrowth] = useState(false);
-  const [currentRulesCount, setCurrentRulesCount] = useState(activeRulesCount);
   const [showFpGrowthResults, setShowFpGrowthResults] = useState(false);
   const [fpGrowthProcessData, setFpGrowthProcessData] = useState<FpGrowthProcessData | null>(null);
   const [showFpGrowthPanel, setShowFpGrowthPanel] = useState(false);
@@ -179,7 +178,7 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
     },
     {
       title: 'Aturan Bundling',
-      value: currentRulesCount.toString(),
+      value: activeRulesCount.toString(),
       subtext: 'Pola paket FP-Growth',
       icon: Package,
       color: 'text-amber-600',
@@ -220,7 +219,6 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
       const res = await response.json();
       if (res.success) {
         const rulesCount = res.totalRules || 0;
-        setCurrentRulesCount(rulesCount);
         setShowFpGrowthResults(true);
         if (res.processData) setFpGrowthProcessData(res.processData);
         if (rulesCount > 0) {
@@ -239,8 +237,8 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
       } else {
         toast.add({ type: 'error', title: `Gagal memproses rekomendasi: ${res.error || 'Terjadi kesalahan'}` });
       }
-    } catch {
-      toast.add({ type: 'error', title: 'Terjadi kesalahan saat memproses data.' });
+    } catch (err: unknown) {
+      toast.add({ type: 'error', title: err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses data.' });
     } finally {
       setIsLoadingFpGrowth(false);
     }
@@ -353,7 +351,7 @@ function OverviewTab({ initialStats }: OverviewTabProps) {
       { label: `Pendapatan (${periodText})`, value: formatRupiah(pdfPeriodStats.revenue), accent: COLORS.emerald600 },
       { label: `Pesanan (${periodText})`, value: `${pdfPeriodStats.orders}`, accent: COLORS.blue600 },
       { label: 'Varian Produk', value: `${totalProducts}`, accent: COLORS.amber600 },
-      { label: 'Bundling Aktif', value: `${currentRulesCount}`, accent: COLORS.dark },
+      { label: 'Bundling Aktif', value: `${activeRulesCount}`, accent: COLORS.dark },
     ];
 
     cardData.forEach((card, i) => {

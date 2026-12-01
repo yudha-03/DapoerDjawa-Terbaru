@@ -14,7 +14,7 @@ export class UpdatePromoDto {
 
   @IsOptional()
   @IsNumber()
-  @Min(0)
+  @Min(1, { message: 'Nilai diskon minimal 1' })
   discount_value?: number;
 
   @IsOptional()

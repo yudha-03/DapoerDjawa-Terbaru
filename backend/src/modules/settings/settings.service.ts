@@ -114,6 +114,9 @@ export class SettingsService {
       .select()
       .single();
     if (error) {
+      if (error.code === '23505') {
+        throw new BadRequestException('Kode promo sudah digunakan');
+      }
       this.logger.error('Failed to create promo:', error.message);
       throw new InternalServerErrorException('Gagal membuat promo');
     }
@@ -133,13 +136,14 @@ export class SettingsService {
     // Fetch existing promo to validate partial updates correctly
     const { data: existing, error: fetchErr } = await supabase
       .from('promo_codes')
-      .select('discount_type, start_date')
+      .select('discount_type, discount_value, start_date')
       .eq('id', id)
       .single();
     if (fetchErr || !existing) throw new BadRequestException('Promo tidak ditemukan');
 
     const effectiveType = dto.discount_type ?? existing.discount_type;
-    if (effectiveType === 'percentage' && dto.discount_value !== undefined && dto.discount_value > 100) {
+    const effectiveValue = dto.discount_value ?? existing.discount_value;
+    if (effectiveType === 'percentage' && effectiveValue > 100) {
       throw new BadRequestException('Diskon persentase tidak boleh lebih dari 100%');
     }
 
@@ -155,6 +159,9 @@ export class SettingsService {
       .select()
       .single();
     if (error) {
+      if (error.code === '23505') {
+        throw new BadRequestException('Kode promo sudah digunakan');
+      }
       this.logger.error('Failed to update promo:', error.message);
       throw new InternalServerErrorException('Gagal memperbarui promo');
     }

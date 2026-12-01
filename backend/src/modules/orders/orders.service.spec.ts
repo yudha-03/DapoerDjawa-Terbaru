@@ -253,11 +253,37 @@ describe('OrdersService', () => {
       await expect(p).rejects.toThrow('Akses ditolak');
     });
 
-    it('throws when order is not draft', async () => {
+    it('throws when order is already paid or terminal', async () => {
+      const p = service.finalizeOrder('o1', 'u1', payload);
+      await tick();
+      resolveChain(0, { data: { id: 'o1', user_id: 'u1', status: 'paid', subtotal: 50000, discount: 0 }, error: null });
+      await expect(p).rejects.toThrow('Pesanan sudah diproses');
+    });
+
+    it('re-finalizes pending order successfully when retrying payment', async () => {
+      mockShippingService.getRates.mockResolvedValue({
+        data: [{ id: 'jne-reg', name: 'JNE REG', cost: 15000 }],
+      });
+
       const p = service.finalizeOrder('o1', 'u1', payload);
       await tick();
       resolveChain(0, { data: { id: 'o1', user_id: 'u1', status: 'pending', subtotal: 50000, discount: 0 }, error: null });
-      await expect(p).rejects.toThrow('Pesanan sudah diproses');
+      await tick();
+      resolveChain(1, {
+        data: [{ qty: 1, variant_id: 'v1', produk_varian: { berat: 340, tinggi: 7, diameter: 9 } }],
+        error: null,
+      });
+      await tick();
+      resolveChain(2, {
+        data: { id: 'o1', status: 'pending', grand_total: 65000, shipping_cost: 15000, shipping_courier: 'JNE REG' },
+        error: null,
+      });
+      await tick();
+      resolveChain(3, { error: null });
+
+      const result = await p;
+      expect(result.success).toBe(true);
+      expect(result.order.status).toBe('pending');
     });
 
     it('finalizes order successfully with verified shipping', async () => {

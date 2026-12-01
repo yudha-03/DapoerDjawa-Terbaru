@@ -2,6 +2,7 @@ import path from 'path';
 import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV === 'development';
+const isMidtransSandbox = process.env.NEXT_PUBLIC_MIDTRANS_ENV !== 'production';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -27,9 +28,15 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    // Midtrans sandbox origins only needed in development
-    const midtransSandbox = isDev
+    // Allow Midtrans sandbox origins whenever NEXT_PUBLIC_MIDTRANS_ENV !== 'production'
+    const midtransSandboxScripts = isMidtransSandbox
       ? 'https://app.sandbox.midtrans.com https://snap-assets.sandbox.midtrans.com'
+      : '';
+    const midtransSandboxConnect = isMidtransSandbox
+      ? 'https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com https://snap-assets.sandbox.midtrans.com'
+      : '';
+    const midtransSandboxFrames = isMidtransSandbox
+      ? 'https://app.sandbox.midtrans.com'
       : '';
 
     return [
@@ -40,12 +47,12 @@ const nextConfig: NextConfig = {
             key: 'Content-Security-Policy',
             value: [
               `default-src 'self'`,
-              `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ''}https://app.midtrans.com https://snap-assets.midtrans.com ${midtransSandbox} https://*.google.com https://static.cloudflareinsights.com`.trim(),
+              `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ''}https://app.midtrans.com https://snap-assets.midtrans.com ${midtransSandboxScripts} https://*.google.com https://static.cloudflareinsights.com`.replace(/\s+/g, ' ').trim(),
               `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
               `font-src 'self' https://fonts.gstatic.com`,
               `img-src 'self' data: blob: https://venfarpomhxvaaimvoqc.supabase.co https://lh3.googleusercontent.com`,
-              `connect-src 'self' https://venfarpomhxvaaimvoqc.supabase.co wss://venfarpomhxvaaimvoqc.supabase.co https://dapoerdjawa.onrender.com https://app.midtrans.com ${isDev ? 'https://app.sandbox.midtrans.com ' : ''}https://*.google.com https://static.cloudflareinsights.com https://cloudflareinsights.com`.trim(),
-              `frame-src 'self' https://app.midtrans.com ${isDev ? 'https://app.sandbox.midtrans.com' : ''}`.trim(),
+              `connect-src 'self' https://venfarpomhxvaaimvoqc.supabase.co wss://venfarpomhxvaaimvoqc.supabase.co https://dapoerdjawa.onrender.com https://app.midtrans.com https://api.midtrans.com ${midtransSandboxConnect} https://*.google.com https://static.cloudflareinsights.com https://cloudflareinsights.com`.replace(/\s+/g, ' ').trim(),
+              `frame-src 'self' https://app.midtrans.com ${midtransSandboxFrames}`.replace(/\s+/g, ' ').trim(),
               `object-src 'none'`,
               `base-uri 'self'`,
               `form-action 'self'`,

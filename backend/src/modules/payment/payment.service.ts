@@ -56,36 +56,49 @@ export class PaymentService {
     const grossAmount = Math.round(Number(order.grand_total));
     if (!grossAmount || grossAmount <= 0) throw new BadRequestException('Total order tidak valid');
 
-    let response: Response;
-    try {
-      response = await fetch(this.getMidtransBaseUrl(), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
-        },
-        body: JSON.stringify({
-          transaction_details: { order_id: String(orderId), gross_amount: grossAmount },
-          customer_details: {
-            first_name: order.customer_name ? String(order.customer_name) : undefined,
-            phone: order.customer_phone ? String(order.customer_phone) : undefined,
+    const requestSnapToken = async (midtransOrderId: string) => {
+      let response: Response;
+      try {
+        response = await fetch(this.getMidtransBaseUrl(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
           },
-          callbacks: {
-            finish: `${this.configService.get<string>('FRONTEND_URL', 'https://www.dapoerdjawa.my.id')}/order-success?order_id=${orderId}`,
-          },
-        }),
-        signal: AbortSignal.timeout(15000),
-      });
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        throw new BadGatewayException('Layanan pembayaran tidak merespons, coba lagi nanti');
+          body: JSON.stringify({
+            transaction_details: { order_id: midtransOrderId, gross_amount: grossAmount },
+            customer_details: {
+              first_name: order.customer_name ? String(order.customer_name) : undefined,
+              phone: order.customer_phone ? String(order.customer_phone) : undefined,
+            },
+            callbacks: {
+              finish: `${this.configService.get<string>('FRONTEND_URL', 'https://www.dapoerdjawa.my.id')}/order-success?order_id=${orderId}`,
+            },
+          }),
+          signal: AbortSignal.timeout(15000),
+        });
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          throw new BadGatewayException('Layanan pembayaran tidak merespons, coba lagi nanti');
+        }
+        throw new BadGatewayException('Gagal menghubungi layanan pembayaran');
       }
-      throw new BadGatewayException('Gagal menghubungi layanan pembayaran');
+
+      const data = (await response.json()) as MidtransSnapResponse;
+      return { ok: response.ok, data };
+    };
+
+    let { ok, data } = await requestSnapToken(String(orderId));
+    if (!ok) {
+      const errMsg = data.error_messages?.[0] || '';
+      if (/already been used|sudah digunakan/i.test(errMsg)) {
+        const retryOrderId = `${orderId}-${Date.now().toString(36)}`;
+        ({ ok, data } = await requestSnapToken(retryOrderId));
+      }
     }
 
-    const data = (await response.json()) as MidtransSnapResponse;
-    if (!response.ok) {
+    if (!ok) {
       this.logger.error('Midtrans API Error:', data.error_messages?.[0] || data);
       throw new BadRequestException('Gagal membuat transaksi');
     }
@@ -122,13 +135,18 @@ export class PaymentService {
       throw new ForbiddenException('Signature tidak valid');
     }
 
+    const rawOrderId = String(order_id);
+    const dbOrderId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i.test(rawOrderId)
+      ? rawOrderId.slice(0, 36)
+      : rawOrderId;
+
     const { data: existingOrder, error: fetchError } = await supabase
       .from('orders')
       .select('id, grand_total, status')
-      .eq('id', order_id)
+      .eq('id', dbOrderId)
       .single();
 
-    if (fetchError || !existingOrder) throw new NotFoundException({ error: 'Order tidak ditemukan', order_id });
+    if (fetchError || !existingOrder) throw new NotFoundException({ error: 'Order tidak ditemukan', order_id: dbOrderId });
 
     const dbGrandTotal = Math.round(Number(existingOrder.grand_total));
     const webhookAmount = Math.round(Number(gross_amount));
@@ -143,34 +161,34 @@ export class PaymentService {
     // Allow refund/cancel transitions from paid/shipped states
     const isAlreadyFinal = (PAYMENT_TERMINAL_STATUSES as readonly string[]).includes(existingOrder.status);
     if (isAlreadyFinal) {
-      return { success: true, message: 'Order sudah diproses sebelumnya', order_id, status: existingOrder.status };
+      return { success: true, message: 'Order sudah diproses sebelumnya', order_id: dbOrderId, status: existingOrder.status };
     }
 
     // For paid/shipped orders, only allow refund/cancel transitions
     if (['paid', 'shipped'].includes(existingOrder.status)) {
       if (!['refunded', 'cancelled'].includes(orderStatus)) {
-        return { success: true, message: 'Order sudah diproses sebelumnya', order_id, status: existingOrder.status };
+        return { success: true, message: 'Order sudah diproses sebelumnya', order_id: dbOrderId, status: existingOrder.status };
       }
     }
 
     const { data: updatedRows, error: updateError } = await supabase
       .from('orders')
       .update({ status: orderStatus, payment_method: paymentMethod })
-      .eq('id', order_id)
+      .eq('id', dbOrderId)
       .not('status', 'in', `(${PAYMENT_TERMINAL_STATUSES.join(',')})`)
       .select('id');
 
     if (updateError) throw updateError;
 
     if (!updatedRows?.length) {
-      return { success: true, message: 'Order sudah diproses sebelumnya', order_id };
+      return { success: true, message: 'Order sudah diproses sebelumnya', order_id: dbOrderId };
     }
 
     if (orderStatus === 'paid') {
       const { data: items, error: itemsError } = await supabase
         .from('order_items')
         .select('variant_id, qty')
-        .eq('order_id', order_id);
+        .eq('order_id', dbOrderId);
 
       if (itemsError) {
         this.logger.error('Gagal mengambil order_items:', itemsError);
@@ -193,12 +211,12 @@ export class PaymentService {
             if (attempt < MAX_RETRIES) await new Promise((r) => setTimeout(r, RETRY_DELAY_MS * attempt));
           }
           if (!succeeded) {
-            this.logger.error(`CRITICAL: Stock decrement FAILED after ${MAX_RETRIES} retries for variant ${item.variant_id}, order ${order_id}. Manual review required.`);
+            this.logger.error(`CRITICAL: Stock decrement FAILED after ${MAX_RETRIES} retries for variant ${item.variant_id}, order ${dbOrderId}. Manual review required.`);
             // Flag order so admin can see stock issues in dashboard
             await supabase
               .from('orders')
               .update({ notes: `[STOCK_ERROR] Gagal decrement stok variant ${item.variant_id}. Review manual diperlukan.` })
-              .eq('id', order_id);
+              .eq('id', dbOrderId);
           }
         }
       }
@@ -209,7 +227,7 @@ export class PaymentService {
       const { data: items } = await supabase
         .from('order_items')
         .select('variant_id, qty')
-        .eq('order_id', order_id);
+        .eq('order_id', dbOrderId);
       if (items?.length) {
         for (const item of items.filter((i) => i.variant_id && i.qty)) {
           const { error: restoreErr } = await supabase.rpc('restore_stock', {
@@ -220,25 +238,25 @@ export class PaymentService {
             this.logger.error(`Failed to restore stock for variant ${item.variant_id} on payment cancel: ${restoreErr.message}`);
           }
         }
-        this.logger.log(`Stock restored for cancelled payment order ${order_id}`);
+        this.logger.log(`Stock restored for cancelled payment order ${dbOrderId}`);
       }
 
       // Restore promo usage
       const { data: orderData } = await supabase
         .from('orders')
         .select('promo_code, discount')
-        .eq('id', order_id)
+        .eq('id', dbOrderId)
         .single();
       if (orderData?.promo_code && Number(orderData.discount) > 0) {
         await restorePromoUsage(supabase, orderData.promo_code);
-        this.logger.log(`Promo usage restored for code ${orderData.promo_code} on payment cancel (order ${order_id})`);
+        this.logger.log(`Promo usage restored for code ${orderData.promo_code} on payment cancel (order ${dbOrderId})`);
       }
     }
 
     return {
       success: true,
       message: 'Webhook berhasil diproses',
-      order_id,
+      order_id: dbOrderId,
       status: orderStatus,
       payment_method: paymentMethod,
     };

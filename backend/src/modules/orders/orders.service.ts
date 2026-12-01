@@ -238,7 +238,7 @@ export class OrdersService {
 
     if (error || !order) throw new BadRequestException('Pesanan tidak ditemukan');
     if (order.user_id !== userId) throw new BadRequestException('Akses ditolak (Bukan pesanan Anda)');
-    if (order.status !== 'draft') throw new BadRequestException('Pesanan sudah diproses');
+    if (!['draft', 'pending'].includes(order.status)) throw new BadRequestException('Pesanan sudah diproses');
 
     const { data: orderItems, error: itemsErr } = await supabase
       .from('order_items')

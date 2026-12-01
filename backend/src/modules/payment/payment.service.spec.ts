@@ -196,6 +196,33 @@ describe('PaymentService', () => {
 
       await expect(service.createSnapToken(orderId, userId)).rejects.toThrow(BadRequestException);
     });
+
+    it('should retry with suffixed order_id when Midtrans reports order_id already used', async () => {
+      mockOrderQuery({
+        id: orderId,
+        grand_total: 50000,
+        user_id: userId,
+        customer_name: 'X',
+        customer_phone: '08123',
+        status: 'pending',
+      });
+
+      (global.fetch as jest.Mock)
+        .mockResolvedValueOnce({
+          ok: false,
+          json: jest.fn().mockResolvedValue({ error_messages: ['transaction_details.order_id has already been used'] }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: jest.fn().mockResolvedValue({ token: 'retry-snap-token' }),
+        });
+
+      const result = await service.createSnapToken(orderId, userId);
+      expect(result).toEqual({ token: 'retry-snap-token' });
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      const retryBody = JSON.parse((global.fetch as jest.Mock).mock.calls[1][1].body);
+      expect(retryBody.transaction_details.order_id).toMatch(/^order-123-/);
+    });
   });
 
   // ───── handleWebhook ─────
@@ -497,6 +524,22 @@ describe('PaymentService', () => {
       }));
 
       expect(result.payment_method).toBe('Mandiri Bill Payment');
+    });
+
+    it('should resolve suffixed retry UUID order_id back to base UUID in DB', async () => {
+      const baseUuid = 'eb69196d-646f-4618-81b4-604502f247b0';
+      const retryMidtransId = `${baseUuid}-m1abc`;
+      mockOrderFetchAndUpdate(
+        { id: baseUuid, grand_total: 150000, status: 'pending' },
+        { data: [{ id: baseUuid }], error: null },
+      );
+
+      const result = await service.handleWebhook(buildPayload({
+        order_id: retryMidtransId,
+      }));
+
+      expect(result.success).toBe(true);
+      expect(result.order_id).toBe(baseUuid);
     });
   });
 });

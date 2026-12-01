@@ -207,7 +207,14 @@ export default function CheckoutClient() {
           'Content-Type': 'application/json',
           ...(ratesSession?.access_token ? { Authorization: `Bearer ${ratesSession.access_token}` } : {}),
         },
-        body: JSON.stringify({ destination: watchDestId, weight: totalWeight, length: totalLength, width: totalWidth, height: totalHeight, itemValue: orderData?.subtotal || 50000 })
+        body: JSON.stringify({
+          destination: watchDestId,
+          weight: totalWeight,
+          length: totalLength,
+          width: totalWidth,
+          height: totalHeight,
+          itemValue: orderData ? Math.max(0, (orderData.subtotal || 0) - (orderData.discount || 0)) : 50000,
+        })
       });
       const result = await res.json();
       const courierLogos: Record<string, string> = {

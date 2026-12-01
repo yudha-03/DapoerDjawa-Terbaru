@@ -32,6 +32,8 @@ type KomerceCostItem = {
   cost?: number; price?: number; etd?: string; estimation?: string;
 };
 
+z.config({ jitless: true });
+
 const checkoutSchema = z.object({
   name: z.string().min(3, 'Nama minimal 3 karakter').regex(/^[a-zA-Z\s.'\-]+$/, 'Nama hanya boleh berisi huruf, spasi, titik, atau tanda hubung'),
   phone: z.string().min(10, 'Minimal 10 angka').regex(/^[0-9]+$/, 'Hanya masukkan angka'),

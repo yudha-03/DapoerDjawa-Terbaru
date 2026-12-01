@@ -357,9 +357,14 @@ export default function ProductsTab() {
         if (existingProduct?.id) {
           productId = existingProduct.id;
         } else {
+          const baseSlug = formName
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || `produk-${Date.now()}`;
           const { data: newProduct, error: productError } = await supabase
             .from('produk')
-            .insert([{ nama_produk: formName.trim(), deskripsi: formDesc.trim() }])
+            .insert([{ nama_produk: formName.trim(), deskripsi: formDesc.trim(), slug: baseSlug }])
             .select('id')
             .single();
           if (productError) throw new Error(`Gagal menyimpan produk: ${productError.message}`);

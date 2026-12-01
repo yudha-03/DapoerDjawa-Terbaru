@@ -115,7 +115,7 @@ export function CartModalProvider({ children }: { children: React.ReactNode }) {
             <div className="flex gap-3 rounded-xl bg-gray-50 p-3 mb-5">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white border border-gray-100">
                 <Image
-                  src={state.image || '/placeholder.jpg'}
+                  src={state.image || '/placeholder.png'}
                   alt={state.productName}
                   fill
                   className="object-cover"

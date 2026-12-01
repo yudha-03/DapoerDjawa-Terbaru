@@ -122,7 +122,7 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
         variant: selectedVariant.ukuran || 'Reguler',
         qty,
         price: Number(selectedVariant.price),
-        image: selectedVariant.img || product.variants?.[0]?.img || '/placeholder.jpg',
+        image: selectedVariant.img || product.variants?.[0]?.img || '/placeholder.png',
       });
       setQty(1);
     } catch (error) {

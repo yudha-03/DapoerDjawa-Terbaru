@@ -45,7 +45,7 @@ export default function CartClient() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const { data: cartItems = [], isLoading: isCartLoading } = useQuery<CartItem[]>({
+  const { data: cartItems = [], isLoading: isCartLoading, isError: isCartError, error: cartError, refetch: refetchCart } = useQuery<CartItem[]>({
     queryKey: ['cart', userId],
     queryFn: async () => {
       if (!userId) return [];
@@ -62,7 +62,7 @@ export default function CartClient() {
           variant_id: item.variant_id ?? '',
           name: variant?.produk?.nama_produk ?? 'Produk',
           ukuran: variant?.ukuran ?? 'Reguler',
-          img: variant?.img || '/placeholder.jpg',
+          img: variant?.img || '/placeholder.png',
           price: Number(variant?.price ?? 0),
           qty: Number(item.qty ?? 1),
           stok: Number((variant as Record<string, unknown>)?.stok ?? 99),
@@ -191,16 +191,24 @@ export default function CartClient() {
 
       <div className="flex flex-col items-start gap-8 lg:flex-row">
         <div className="flex w-full flex-col gap-6 lg:w-2/3">
-          <CartList items={cartItems} isLoading={isCartLoading} onUpdateQty={(id, delta) => updateQtyMutation.mutate({ id, delta })} onRemoveItem={async (id) => {
-            const item = cartItems.find((c) => c.id === id);
-            const confirmed = await confirm({
-              title: 'Hapus Produk?',
-              description: `${item?.name || 'Produk ini'} akan dihapus dari keranjang.`,
-              confirmLabel: 'Ya, Hapus',
-              variant: 'danger',
-            });
-            if (confirmed) removeItemMutation.mutate(id);
-          }} />
+          <CartList
+            items={cartItems}
+            isLoading={isCartLoading}
+            isError={isCartError}
+            errorMessage={cartError instanceof Error ? cartError.message : undefined}
+            onRetry={() => void refetchCart()}
+            onUpdateQty={(id, delta) => updateQtyMutation.mutate({ id, delta })}
+            onRemoveItem={async (id) => {
+              const item = cartItems.find((c) => c.id === id);
+              const confirmed = await confirm({
+                title: 'Hapus Produk?',
+                description: `${item?.name || 'Produk ini'} akan dihapus dari keranjang.`,
+                confirmLabel: 'Ya, Hapus',
+                variant: 'danger',
+              });
+              if (confirmed) removeItemMutation.mutate(id);
+            }}
+          />
           {!isCartLoading && cartItems.length > 0 && (
             <CartBundlingSuggestion cartProductNames={cartProductNames} userId={userId} />
           )}

@@ -134,7 +134,7 @@ export default function CheckoutClient() {
       if (!session?.user) throw new Error('Unauthenticated');
       const { data, error } = await supabase
         .from('orders')
-        .select(`*, order_items!order_id (*, produk_varian (berat, tinggi, diameter))`)
+        .select(`*, order_items (*, produk_varian (berat, tinggi, diameter))`)
         .eq('id', orderId)
         .eq('user_id', session.user.id)
         .single();

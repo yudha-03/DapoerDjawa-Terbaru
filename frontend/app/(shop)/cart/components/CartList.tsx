@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { AlertCircle, Minus, Plus, RefreshCw, ShoppingBag, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,11 +12,14 @@ export type CartItem = { id: string; variant_id: string; name: string; ukuran: s
 interface CartListProps {
   items: CartItem[];
   isLoading: boolean;
+  isError?: boolean;
+  errorMessage?: string;
+  onRetry?: () => void;
   onUpdateQty: (id: string, delta: number) => void;
   onRemoveItem: (id: string) => void;
 }
 
-export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }: CartListProps) {
+export default function CartList({ items, isLoading, isError, errorMessage, onRetry, onUpdateQty, onRemoveItem }: CartListProps) {
   if (isLoading) {
     return (
       <div className="w-full space-y-4">
@@ -32,6 +35,27 @@ export default function CartList({ items, isLoading, onUpdateQty, onRemoveItem }
             </div>
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center bg-white border border-red-100 rounded-3xl shadow-sm py-12 md:py-16 px-4 text-center">
+        <div className="w-16 h-16 md:w-20 md:h-20 bg-red-50 rounded-full flex items-center justify-center mb-4">
+          <AlertCircle className="w-8 h-8 md:w-10 md:h-10 text-red-500" />
+        </div>
+        <h3 className="text-lg md:text-xl font-bold text-gray-900 mb-2">Gagal Memuat Keranjang</h3>
+        <p className="text-sm text-red-600 mb-6 max-w-md">{errorMessage || 'Terjadi kesalahan saat mengambil data keranjang belanja.'}</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-2 bg-black text-white px-6 py-3 rounded-xl font-semibold hover:bg-gray-800 transition"
+          >
+            <RefreshCw className="w-4 h-4" /> Coba Lagi
+          </button>
+        )}
       </div>
     );
   }

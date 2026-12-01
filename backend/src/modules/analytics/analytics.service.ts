@@ -22,10 +22,58 @@ function filterSortMapDaily(
     .map((i) => ({ name: i.label, revenue: i.revenue, orders: i.orders }));
 }
 
+interface ChartPoint {
+  name: string;
+  revenue: number;
+  orders: number;
+}
+
+interface PeriodSummary {
+  revenue: number;
+  orders: number;
+}
+
+export interface DashboardStats {
+  success: boolean;
+  totalRevenue: number;
+  totalOrders: number;
+  totalProducts: number;
+  chartData: {
+    today: ChartPoint[];
+    last7: ChartPoint[];
+    last30: ChartPoint[];
+    thisMonth: ChartPoint[];
+    thisYear: ChartPoint[];
+    allTime: ChartPoint[];
+  };
+  periodStats: {
+    today: PeriodSummary;
+    last7: PeriodSummary;
+    last30: PeriodSummary;
+    thisMonth: PeriodSummary;
+    thisYear: PeriodSummary;
+    allTime: PeriodSummary;
+  };
+  topProducts: Array<{ gambar: string | undefined; nama: string; terjual: number; harga: string }>;
+  activeRulesCount: number;
+  fpGrowthRules: Array<{
+    image_a: string | undefined;
+    image_b: string | undefined;
+    image_c: string | null | undefined;
+    product_a: string;
+    product_b: string;
+    product_c: string | null;
+    support: number;
+    confidence: number;
+    lift: number;
+  }>;
+}
+
 @Injectable()
 export class AnalyticsService {
   private readonly logger = new Logger(AnalyticsService.name);
   private readonly recommendationCache = new MemoryCache();
+  private readonly dashboardCache = new MemoryCache();
 
   constructor(private supabaseService: SupabaseService) {}
 
@@ -230,8 +278,12 @@ export class AnalyticsService {
    * @param timeframe - Optional filter: 'thisMonth' | 'thisYear' | undefined (all time)
    * @returns Aggregated stats including chart data, period breakdowns, and FP-Growth rules
    */
-  async getDashboardStats(timeframe?: string) {
+  async getDashboardStats(timeframe?: string): Promise<DashboardStats> {
     try {
+      const cacheKey = `dash:${timeframe || 'all'}`;
+      const cached = this.dashboardCache.get<DashboardStats>(cacheKey);
+      if (cached) return cached;
+
       const supabase = this.supabaseService.adminClient;
 
       const now = new Date();
@@ -392,7 +444,7 @@ export class AnalyticsService {
         };
       });
 
-      return {
+      const statsResult = {
         success: true,
         totalRevenue,
         totalOrders: orders.length,
@@ -413,6 +465,8 @@ export class AnalyticsService {
         activeRulesCount: fpGrowthRules.length,
         fpGrowthRules,
       };
+      this.dashboardCache.set(cacheKey, statsResult, 30000);
+      return statsResult;
     } catch (err: unknown) {
       this.logger.error('Dashboard Exception:', err instanceof Error ? err.message : 'Internal Server Error');
       throw new HttpException('Gagal memuat dashboard analitik', HttpStatus.INTERNAL_SERVER_ERROR);
@@ -477,6 +531,7 @@ export class AnalyticsService {
       }
 
       this.recommendationCache.clear();
+      this.dashboardCache.clear();
 
       return { success: true, totalRules: finalRules.length, processData };
     } catch (error: unknown) {

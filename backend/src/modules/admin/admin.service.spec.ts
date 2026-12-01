@@ -70,6 +70,7 @@ describe('AdminService', () => {
         order: jest.fn().mockReturnThis(),
         range: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
+        or: jest.fn().mockReturnThis(),
         then: jest.fn().mockImplementation(
           (onfulfilled?: (v: unknown) => unknown, onrejected?: (e: unknown) => unknown) =>
             Promise.resolve(result).then(onfulfilled, onrejected),
@@ -125,6 +126,16 @@ describe('AdminService', () => {
 
       // offset = (3-1)*10 = 20, range(20, 29)
       expect(chain.range).toHaveBeenCalledWith(20, 29);
+    });
+
+    it('should filter by search query across name, invoice, and phone', async () => {
+      const chain = mockQueryChain({ data: [{ id: '1' }], error: null, count: 1 });
+
+      await service.getAllOrders(1, 10, undefined, 'Budi');
+
+      expect(chain.or).toHaveBeenCalledWith(
+        'customer_name.ilike.%Budi%,invoice_number.ilike.%Budi%,customer_phone.ilike.%Budi%',
+      );
     });
   });
 

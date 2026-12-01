@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { API_URL } from '@/lib/api';
 import { getStatusLabel, getStatusColorAdmin as getStatusColor } from '@/lib/constants';
-import { ChevronLeft, ChevronRight, Clock, Eye, Loader2, MapPin, Package, Truck } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, Clock, Eye, Loader2, MapPin, Package, RefreshCw, Search, Truck, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,13 +27,34 @@ interface TrackingHistory {
   updated_at: string;
 }
 
+interface OrdersResponse {
+  success: boolean;
+  data: Order[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
 const ITEMS_PER_PAGE = 10;
+
+const STATUS_FILTER_OPTIONS = [
+  { value: '', label: 'Semua Status' },
+  { value: 'pending', label: 'Menunggu' },
+  { value: 'paid', label: 'Dibayar' },
+  { value: 'shipped', label: 'Dikirim' },
+  { value: 'cancel_requested', label: 'Minta Pembatalan' },
+  { value: 'delivered', label: 'Selesai' },
+  { value: 'cancelled', label: 'Dibatalkan' },
+  { value: 'refunded', label: 'Dana Dikembalikan' },
+  { value: 'returned', label: 'Diretur' },
+];
 
 export default function OrdersTab() {
   const confirm = useConfirm();
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const queryClient = useQueryClient();
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isProcessingPickup, setIsProcessingPickup] = useState(false);
@@ -40,33 +62,53 @@ export default function OrdersTab() {
   const [isTracking, setIsTracking] = useState(false);
   const [trackingData, setTrackingData] = useState<TrackingHistory[] | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
 
   useEffect(() => {
-    const fetchOrders = async () => {
-      setIsLoading(true);
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        const headers = { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) };
-        const allOrders: Order[] = [];
-        let page = 1;
-        let totalPages = 1;
-        do {
-          const res = await fetch(`${API_URL}/admin/orders?limit=50&page=${page}`, { headers });
-          if (!res.ok) throw new Error('Gagal memuat pesanan');
-          const result = await res.json();
-          allOrders.push(...((result.data ?? []) as Order[]));
-          totalPages = result.pagination?.totalPages ?? 1;
-          page++;
-        } while (page <= totalPages);
-        setOrders(allOrders);
-        setCurrentPage(1);
-      } catch {
-        setOrders([]);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setCurrentPage(1);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  const {
+    data: ordersResult,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useQuery<OrdersResponse>({
+    queryKey: ['admin-orders', currentPage, statusFilter, debouncedSearch],
+    queryFn: async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(ITEMS_PER_PAGE),
+      });
+      if (statusFilter) params.set('status', statusFilter);
+      if (debouncedSearch) params.set('search', debouncedSearch);
+
+      const res = await fetch(`${API_URL}/admin/orders?${params.toString()}`, {
+        headers: { ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || errBody.message || 'Gagal memuat pesanan');
       }
-      setIsLoading(false);
-    };
-    fetchOrders();
-  }, [refreshKey]);
+      return res.json();
+    },
+    placeholderData: keepPreviousData,
+    staleTime: 30 * 1000,
+  });
+
+  const orders = ordersResult?.data ?? [];
+  const totalOrders = ordersResult?.pagination?.total ?? 0;
+  const totalPages = Math.max(1, ordersResult?.pagination?.totalPages ?? 1);
+  const paginatedOrders = orders;
 
   const openModal = (order: Order) => {
     setSelectedOrder(order);
@@ -101,7 +143,7 @@ export default function OrdersTab() {
           tracking_number: newTrackingNumber,
         });
       }
-      setRefreshKey((prev) => prev + 1);
+      await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
     } catch (error: unknown) {
       toast.close(loadingToast);
       toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal request pickup' });
@@ -140,9 +182,7 @@ export default function OrdersTab() {
         if (statusRes.ok) {
           toast.add({ type: 'success', title: 'Yeay! Paket ini terdeteksi sudah sampai (Delivered).' });
           setSelectedOrder((prev) => prev ? { ...prev, status: 'delivered' } : null);
-          setOrders((prev) =>
-            prev.map((o) => o.id === selectedOrder.id ? { ...o, status: 'delivered' } : o)
-          );
+          await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
         }
       }
     } catch (error: unknown) {
@@ -187,7 +227,7 @@ export default function OrdersTab() {
       if (selectedOrder) {
         setSelectedOrder({ ...selectedOrder, status: 'cancelled' });
       }
-      setRefreshKey((prev) => prev + 1);
+      await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
     } catch (error: unknown) {
       toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal membatalkan pesanan' });
     } finally {
@@ -195,16 +235,53 @@ export default function OrdersTab() {
     }
   };
 
-  const totalPages = Math.max(1, Math.ceil(orders.length / ITEMS_PER_PAGE));
-  const paginatedOrders = orders.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  );
-
   return (
     <div className="bg-white rounded-xl shadow-sm border p-3 sm:p-6 relative">
-      <div className="flex justify-between items-center mb-4 sm:mb-6">
-        <h2 className="text-lg sm:text-2xl font-bold text-gray-800">Daftar Pesanan</h2>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
+        <div className="flex items-center gap-3">
+          <h2 className="text-lg sm:text-2xl font-bold text-gray-800">Daftar Pesanan</h2>
+          {!isLoading && (
+            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600">
+              {totalOrders.toLocaleString('id-ID')} pesanan
+            </span>
+          )}
+          {isFetching && !isLoading && (
+            <Loader2 className="w-4 h-4 animate-spin text-amber-600" aria-label="Memperbarui daftar pesanan" />
+          )}
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Cari nama, invoice, HP..."
+              aria-label="Cari pesanan"
+              className="w-full pl-9 pr-8 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => { setSearchInput(''); setDebouncedSearch(''); setCurrentPage(1); }}
+                aria-label="Hapus pencarian"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+            aria-label="Filter status pesanan"
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+          >
+            {STATUS_FILTER_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="border rounded-md overflow-hidden -mx-3 sm:mx-0">
@@ -215,13 +292,27 @@ export default function OrdersTab() {
               <Loader2 className="w-6 h-6 animate-spin text-gray-400 mb-2" />
               <p className="text-sm text-gray-500">Memuat data pesanan...</p>
             </div>
+          ) : isError ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center px-4">
+              <AlertCircle className="w-8 h-8 text-red-500 mb-2" />
+              <p className="text-sm text-red-600 mb-3">{error instanceof Error ? error.message : 'Gagal memuat pesanan'}</p>
+              <Button variant="outline" size="sm" onClick={() => void refetch()} className="gap-1.5">
+                <RefreshCw className="w-3.5 h-3.5" /> Coba Lagi
+              </Button>
+            </div>
           ) : orders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center px-4">
               <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mb-3">
                 <Package className="w-8 h-8 text-amber-400" />
               </div>
-              <h4 className="text-sm font-semibold text-gray-900 mb-1">Belum Ada Pesanan Masuk</h4>
-              <p className="text-xs text-gray-500 max-w-xs">Pesanan dari pelanggan akan muncul di sini setelah mereka melakukan transaksi.</p>
+              <h4 className="text-sm font-semibold text-gray-900 mb-1">
+                {debouncedSearch || statusFilter ? 'Pesanan Tidak Ditemukan' : 'Belum Ada Pesanan Masuk'}
+              </h4>
+              <p className="text-xs text-gray-500 max-w-xs">
+                {debouncedSearch || statusFilter
+                  ? 'Coba ubah kata kunci pencarian atau filter status.'
+                  : 'Pesanan dari pelanggan akan muncul di sini setelah mereka melakukan transaksi.'}
+              </p>
             </div>
           ) : (
             paginatedOrders.map((order) => (
@@ -279,6 +370,16 @@ export default function OrdersTab() {
                   <p className="text-sm text-gray-500">Memuat data pesanan...</p>
                 </TableCell>
               </TableRow>
+            ) : isError ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-12">
+                  <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-2" />
+                  <p className="text-sm text-red-600 mb-3">{error instanceof Error ? error.message : 'Gagal memuat pesanan'}</p>
+                  <Button variant="outline" size="sm" onClick={() => void refetch()} className="gap-1.5">
+                    <RefreshCw className="w-3.5 h-3.5" /> Coba Lagi
+                  </Button>
+                </TableCell>
+              </TableRow>
             ) : orders.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-center py-12">
@@ -286,8 +387,14 @@ export default function OrdersTab() {
                     <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mb-3">
                       <Package className="w-8 h-8 text-amber-400" />
                     </div>
-                    <h4 className="text-sm font-semibold text-gray-900 mb-1">Belum Ada Pesanan Masuk</h4>
-                    <p className="text-xs text-gray-500 max-w-xs">Pesanan dari pelanggan akan muncul di sini setelah mereka melakukan transaksi.</p>
+                    <h4 className="text-sm font-semibold text-gray-900 mb-1">
+                      {debouncedSearch || statusFilter ? 'Pesanan Tidak Ditemukan' : 'Belum Ada Pesanan Masuk'}
+                    </h4>
+                    <p className="text-xs text-gray-500 max-w-xs">
+                      {debouncedSearch || statusFilter
+                        ? 'Coba ubah kata kunci pencarian atau filter status.'
+                        : 'Pesanan dari pelanggan akan muncul di sini setelah mereka melakukan transaksi.'}
+                    </p>
                   </div>
                 </TableCell>
               </TableRow>
@@ -327,10 +434,10 @@ export default function OrdersTab() {
         </div>
       </div>
 
-      {!isLoading && orders.length > ITEMS_PER_PAGE && (
+      {!isLoading && totalOrders > ITEMS_PER_PAGE && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t pt-4 mt-4">
           <p className="text-xs sm:text-sm text-gray-500">
-            Menampilkan {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, orders.length)} dari {orders.length} pesanan
+            Menampilkan {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, totalOrders)} dari {totalOrders.toLocaleString('id-ID')} pesanan
           </p>
           <div className="flex items-center gap-1 sm:gap-2">
             <button

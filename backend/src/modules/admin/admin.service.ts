@@ -146,8 +146,10 @@ export class AdminService {
     return { success: true, data };
   }
 
-  async getAllOrders(page = 1, limit = 20, status?: string) {
-    const offset = (page - 1) * limit;
+  async getAllOrders(page = 1, limit = 20, status?: string, search?: string) {
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.min(100, Math.max(1, limit));
+    const offset = (safePage - 1) * safeLimit;
 
     let query = this.supabaseService.adminClient
       .from('orders')
@@ -169,10 +171,17 @@ export class AdminService {
         )
       `, { count: 'exact' })
       .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1);
+      .range(offset, offset + safeLimit - 1);
 
-    if (status) {
-      query = query.eq('status', status);
+    if (status?.trim()) {
+      query = query.eq('status', status.trim());
+    }
+
+    if (search?.trim()) {
+      const safeSearch = search.trim().replace(/[,()]/g, ' ').replace(/[%_\\]/g, '\\$&');
+      query = query.or(
+        `customer_name.ilike.%${safeSearch}%,invoice_number.ilike.%${safeSearch}%,customer_phone.ilike.%${safeSearch}%`,
+      );
     }
 
     const { data, error, count } = await query;
@@ -181,10 +190,10 @@ export class AdminService {
       success: true,
       data: data ?? [],
       pagination: {
-        page,
-        limit,
+        page: safePage,
+        limit: safeLimit,
         total: count || 0,
-        totalPages: Math.ceil((count || 0) / limit),
+        totalPages: Math.ceil((count || 0) / safeLimit),
       },
     };
   }

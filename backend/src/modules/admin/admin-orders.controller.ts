@@ -18,11 +18,15 @@ export class AdminOrdersController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('status') status?: string,
+    @Query('search') search?: string,
   ) {
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
     return this.adminService.getAllOrders(
-      Number(page) || 1,
-      Number(limit) || 50,
+      safePage,
+      safeLimit,
       status,
+      search,
     );
   }
 

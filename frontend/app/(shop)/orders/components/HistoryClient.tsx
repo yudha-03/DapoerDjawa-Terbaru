@@ -21,7 +21,7 @@ const fetchOrderHistory = async (): Promise<Order[]> => {
   if (!user) return [];
   const { data, error } = await supabase
     .from('orders')
-    .select('*, order_items(*)')
+    .select('*, order_items!order_id(*)')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);

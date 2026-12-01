@@ -199,9 +199,10 @@ describe('OrdersService', () => {
       await tick();
       resolveChain(0, { data: cartItems, error: null });
       await expect(p).rejects.toThrow('Gagal memvalidasi promo');
+      expect(rpcMock).toHaveBeenCalledWith('restore_stock', { p_variant_id: 'v1', p_qty: 1 });
     });
 
-    it('rolls back order when order_items insert fails', async () => {
+    it('rolls back order, stock, and promo when order_items insert fails', async () => {
       const cartItems = [{
         id: 'ci1', qty: 1, variant_id: 'v1',
         produk_varian: { price: 60000, ukuran: '300gr', img: '/img.jpg', stok: 3, produk: { nama_produk: 'Putri Salju' } },
@@ -220,6 +221,7 @@ describe('OrdersService', () => {
       resolveChain(3, { error: null });
 
       await expect(p).rejects.toThrow('Gagal memproses item pesanan');
+      expect(rpcMock).toHaveBeenCalledWith('restore_stock', { p_variant_id: 'v1', p_qty: 1 });
     });
   });
 

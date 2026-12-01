@@ -260,8 +260,9 @@ export class AdminService {
       throw new ConflictException('Gagal mengubah status pesanan (status sudah berubah oleh operasi lain)');
     }
 
-    // 2. THEN restore stock (only if cancel/refund from paid)
-    if (['cancelled', 'refunded'].includes(status) && ['paid', 'cancel_requested'].includes(currentStatus)) {
+    // 2. THEN restore stock on cancel/refund
+    if (['cancelled', 'refunded'].includes(status) && ['draft', 'pending', 'paid', 'cancel_requested'].includes(currentStatus)) {
+      const restoreRpc = ['paid', 'cancel_requested'].includes(currentStatus) ? 'increment_stock' : 'restore_stock';
       try {
         const { data: items } = await supabase
           .from('order_items')
@@ -270,7 +271,7 @@ export class AdminService {
         if (items?.length) {
           const results = await Promise.all(
             items.map((item) =>
-              supabase.rpc('increment_stock', {
+              supabase.rpc(restoreRpc, {
                 p_variant_id: item.variant_id,
                 p_qty: item.qty,
               }),
@@ -283,7 +284,7 @@ export class AdminService {
             await supabase.from('orders').update({ status: currentStatus }).eq('id', orderId);
             throw new InternalServerErrorException('Gagal mengembalikan stok, status dikembalikan');
           }
-          this.logger.log(`Stock restored for cancelled order ${orderId}`);
+          this.logger.log(`Stock restored (${restoreRpc}) for cancelled order ${orderId}`);
         }
       } catch (err) {
         if (err instanceof InternalServerErrorException) throw err;

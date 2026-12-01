@@ -72,6 +72,7 @@ export default function SettingsTab() {
   const [savingAdmin, setSavingAdmin] = useState(false);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+  const [useCustomBannerLink, setUseCustomBannerLink] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState>({
     open: false,
     action: null,
@@ -301,7 +302,7 @@ export default function SettingsTab() {
         });
         if (!res.ok) {
           let errMsg = `Status ${res.status}`;
-          try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+          try { const err = await res.json(); errMsg = err.error || err.message || errMsg; } catch {}
           toast.add({ type: 'error', title: `Gagal update promo: ${errMsg}` });
           return;
         }
@@ -314,7 +315,7 @@ export default function SettingsTab() {
         });
         if (!res.ok) {
           let errMsg = `Status ${res.status}`;
-          try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+          try { const err = await res.json(); errMsg = err.error || err.message || errMsg; } catch {}
           toast.add({ type: 'error', title: `Gagal menambahkan promo: ${errMsg}` });
           return;
         }
@@ -341,7 +342,7 @@ export default function SettingsTab() {
       });
       if (!res.ok) {
         let errMsg = `Status ${res.status}`;
-        try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+        try { const err = await res.json(); errMsg = err.error || err.message || errMsg; } catch {}
         toast.add({ type: 'error', title: `Gagal menghapus promo: ${errMsg}` });
         return;
       }
@@ -376,7 +377,7 @@ export default function SettingsTab() {
         });
         if (!res.ok) {
           let errMsg = `Status ${res.status}`;
-          try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+          try { const err = await res.json(); errMsg = err.error || err.message || errMsg; } catch {}
           toast.add({ type: 'error', title: `Gagal memperbarui admin: ${errMsg}` });
           return;
         }
@@ -460,7 +461,7 @@ export default function SettingsTab() {
       });
       if (!res.ok) {
         let errMsg = `Status ${res.status}`;
-        try { const err = await res.json(); errMsg = err.message || errMsg; } catch {}
+        try { const err = await res.json(); errMsg = err.error || err.message || errMsg; } catch {}
         toast.add({ type: 'error', title: `Gagal mengubah role admin: ${errMsg}` });
         return;
       }
@@ -492,13 +493,15 @@ export default function SettingsTab() {
     if (type === 'banner') {
       setBannerFile(null);
       const banner = item as Partial<HeroBanner> | null;
+      const existingLink = banner?.link_url || '';
+      setUseCustomBannerLink(Boolean(existingLink && !existingLink.startsWith('/product/')));
       setBannerForm({
         title: banner?.title || '',
         subtitle: banner?.subtitle || '',
         promo_code: banner?.promo_code || '',
         cta_text: banner?.cta_text || 'Belanja Sekarang',
         image_url: banner?.image_url || '',
-        link_url: banner?.link_url || '',
+        link_url: existingLink,
         sort_order: banner?.sort_order ?? (banners.length > 0 ? Math.max(...banners.map(b => b.sort_order)) + 1 : 1),
         is_active: banner?.is_active ?? true,
       });
@@ -533,6 +536,7 @@ export default function SettingsTab() {
     setActiveModal(null);
     setEditingItem(null);
     setBannerFile(null);
+    setUseCustomBannerLink(false);
     setAdminForm({ name: '', email: '', role: 'admin' });
   };
 
@@ -953,7 +957,9 @@ export default function SettingsTab() {
                   <label className="text-xs font-bold text-gray-700">Link Tujuan (Klik Banner Menuju)</label>
                   <select
                     value={
-                      bannerForm.link_url.startsWith('/product/')
+                      useCustomBannerLink
+                        ? '__custom__'
+                        : bannerForm.link_url.startsWith('/product/')
                         ? bannerForm.link_url
                         : bannerForm.link_url
                         ? '__custom__'
@@ -961,7 +967,15 @@ export default function SettingsTab() {
                     }
                     onChange={(e) => {
                       const val = e.target.value;
-                      setBannerForm({ ...bannerForm, link_url: val === '__custom__' ? '' : val });
+                      if (val === '__custom__') {
+                        setUseCustomBannerLink(true);
+                        if (bannerForm.link_url.startsWith('/product/')) {
+                          setBannerForm({ ...bannerForm, link_url: '' });
+                        }
+                      } else {
+                        setUseCustomBannerLink(false);
+                        setBannerForm({ ...bannerForm, link_url: val });
+                      }
                     }}
                     className="w-full mt-1 p-2.5 border rounded-xl text-sm"
                   >
@@ -973,13 +987,13 @@ export default function SettingsTab() {
                     ))}
                     <option value="__custom__">✏️ Custom URL (tulis sendiri)</option>
                   </select>
-                  {bannerForm.link_url && !bannerForm.link_url.startsWith('/product/') && (
+                  {(useCustomBannerLink || (bannerForm.link_url && !bannerForm.link_url.startsWith('/product/'))) && (
                     <input
                       type="text"
                       value={bannerForm.link_url}
                       onChange={(e) => setBannerForm({ ...bannerForm, link_url: e.target.value })}
                       className="w-full mt-2 p-2.5 border rounded-xl text-sm"
-                      placeholder="Contoh: /products atau https://..."
+                      placeholder="Contoh: /#shop atau https://..."
                     />
                   )}
                   {bannerForm.link_url && (

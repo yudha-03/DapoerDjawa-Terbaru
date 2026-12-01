@@ -1,15 +1,12 @@
 /**
- * Strip HTML tags from user input to prevent XSS.
- * Used on text inputs before sending to API.
+ * Strip HTML tags and control characters from user input while preserving
+ * plain punctuation like '/', '&', and apostrophes for addresses, names,
+ * courier APIs, and PDF invoices.
  */
 export function sanitizeInput(input: string): string {
   return input
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;')
-    .replace(/\//g, '&#x2F;')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[\u0000-\u001F\u007F]/g, '')
     .trim();
 }
 

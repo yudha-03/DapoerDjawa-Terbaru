@@ -150,7 +150,7 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
       if (error) {
         // Handle duplicate review (unique constraint violation)
         if (error.code === '23505' || error.message?.toLowerCase().includes('duplicate') || error.message?.toLowerCase().includes('unique')) {
-          toast.add({ type: 'error', title: 'Anda sudah memberikan ulasan untuk varian ini.' });
+          toast.add({ type: 'error', title: 'Anda sudah memberikan ulasan untuk produk ini.' });
           setIsSubmittingReview(false);
           return;
         }

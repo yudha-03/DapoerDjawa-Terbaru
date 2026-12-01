@@ -253,6 +253,35 @@ describe('AnalyticsService', () => {
       expect(result.success).toBe(true);
       expect((result.recommendations as unknown[]).length).toBeLessThanOrEqual(6);
     });
+
+    it('matches 3-itemset rules when antecedent is in cart', async () => {
+      const rules = [
+        {
+          product_a: 'Nastar Classic, Putri Salju',
+          product_b: 'Nastar Daun',
+          product_c: 'Putri Salju',
+          support: 0.04,
+          confidence: 0.72,
+          lift: 1.8,
+        },
+      ];
+
+      const p = service.getBatchRecommendations(['Nastar Classic']);
+      await tick();
+      chains[0]._resolve({ data: rules, error: null });
+      await tick();
+      chains[1]._resolve({ data: [{ id: 'p2', nama_produk: 'Nastar Daun', slug: 'nastar-daun' }], error: null });
+      await tick();
+      chains[2]._resolve({ data: [{ id: 'v2', produk_id: 'p2', price: 75000, img: '/nd.png', ukuran: '300gr', stok: 12 }], error: null });
+
+      const result = await p;
+      expect(result.success).toBe(true);
+      expect(result.source).toBe('fp-growth');
+      expect((result.recommendations as unknown[])[0]).toMatchObject({
+        name: 'Nastar Daun',
+        slug: 'nastar-daun',
+      });
+    });
   });
 
   // =========================================================================

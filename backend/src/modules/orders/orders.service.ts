@@ -122,6 +122,19 @@ export class OrdersService {
     }
 
     // Atomic stock reservation: decrement stock at DB level to prevent TOCTOU race
+    const reservedItems: Array<{ variant_id: string; qty: number }> = [];
+    const rollbackReservedStock = async () => {
+      for (const reservedItem of reservedItems) {
+        const { error: restoreErr } = await supabase.rpc('restore_stock', {
+          p_variant_id: reservedItem.variant_id,
+          p_qty: reservedItem.qty,
+        });
+        if (restoreErr) {
+          this.logger.error(`Failed to rollback stock for variant ${reservedItem.variant_id}: ${restoreErr.message}`);
+        }
+      }
+    };
+
     for (const item of cartItems) {
       const variant = item.produk_varian as unknown as CartVariantJoin;
       const qty = Number(item.qty || 1);
@@ -131,18 +144,12 @@ export class OrdersService {
         { p_variant_id: item.variant_id, p_qty: qty },
       );
       if (reserveErr || !reserved) {
-        // Rollback previously reserved items
-        for (const prev of cartItems) {
-          if (prev === item) break;
-          await supabase.rpc('restore_stock', {
-            p_variant_id: prev.variant_id,
-            p_qty: Number(prev.qty || 1),
-          });
-        }
+        await rollbackReservedStock();
         throw new BadRequestException(
           `Stok "${productName}" (${variant?.ukuran || 'Reguler'}) habis saat proses checkout. Silakan coba lagi.`,
         );
       }
+      reservedItems.push({ variant_id: item.variant_id, qty });
     }
 
     let subtotal = 0;
@@ -171,9 +178,13 @@ export class OrdersService {
 
       if (claimError) {
         this.logger.error('Promo claim RPC error:', claimError.message);
+        await rollbackReservedStock();
         throw new BadRequestException('Gagal memvalidasi promo.');
       }
-      if (!claimed?.length) throw new BadRequestException('Kode promo tidak valid atau sudah habis.');
+      if (!claimed?.length) {
+        await rollbackReservedStock();
+        throw new BadRequestException('Kode promo tidak valid atau sudah habis.');
+      }
 
       discountAmount = Number(claimed[0].discount_amount) || 0;
     }
@@ -198,6 +209,10 @@ export class OrdersService {
 
     if (orderError) {
       this.logger.error('Failed to create order', orderError);
+      await rollbackReservedStock();
+      if (promoCode) {
+        await restorePromoUsage(supabase, promoCode.toUpperCase().trim());
+      }
       throw new BadRequestException('Gagal membuat pesanan.');
     }
 
@@ -208,6 +223,7 @@ export class OrdersService {
     if (itemsError) {
       this.logger.error('Failed to insert order items', itemsError);
       await supabase.from('orders').delete().eq('id', orderData.id);
+      await rollbackReservedStock();
       // Rollback promo usage if claimed
       if (promoCode) {
         await restorePromoUsage(supabase, promoCode.toUpperCase().trim());

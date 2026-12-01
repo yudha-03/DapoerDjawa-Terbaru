@@ -13,6 +13,7 @@ import { useCartModal } from '@/components/ui/AddToCartModal';
 
 interface BundlingSuggestion {
   id: string;
+  slug?: string;
   name: string;
   price: number;
   image: string;
@@ -165,7 +166,7 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
               <span className="text-[9px] font-bold text-white">{(suggestion.confidence * 100).toFixed(0)}%</span>
             </div>
 
-            <Link href={`/product/${suggestion.id}`} className="shrink-0">
+            <Link href={`/product/${suggestion.slug || suggestion.id}`} className="shrink-0">
               <div className="relative h-14 w-14 overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
                 <Image
                   src={suggestion.image}
@@ -178,7 +179,7 @@ export default function CartBundlingSuggestion({ cartProductNames, userId }: Car
             </Link>
 
             <div className="flex-1 min-w-0">
-              <Link href={`/product/${suggestion.id}`}>
+              <Link href={`/product/${suggestion.slug || suggestion.id}`}>
                 <h4 className="text-sm font-bold text-gray-900 truncate hover:text-amber-700 transition-colors">{suggestion.name}</h4>
               </Link>
               <p className="text-xs font-semibold text-gray-700">Rp{suggestion.price.toLocaleString('id-ID')}</p>

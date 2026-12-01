@@ -251,6 +251,21 @@ describe('AdminService', () => {
       expect(mockRpc).toHaveBeenCalledWith('increment_stock', { p_variant_id: 'v2', p_qty: 1 });
     });
 
+    it('should restore reserved stock via restore_stock when cancelling a pending order', async () => {
+      mockOrderAndUpdate(
+        { id: 'o1', status: 'pending', promo_code: null, discount: 0 },
+        null,
+        { data: { id: 'o1', status: 'cancelled' }, error: null },
+        { data: [{ variant_id: 'v1', qty: 2 }], error: null },
+      );
+      mockRpc.mockResolvedValue({ error: null });
+
+      const result = await service.updateOrderStatus('o1', 'cancelled');
+
+      expect(result.success).toBe(true);
+      expect(mockRpc).toHaveBeenCalledWith('restore_stock', { p_variant_id: 'v1', p_qty: 2 });
+    });
+
     it('should restore promo usage when cancelling order with promo', async () => {
       mockOrderAndUpdate(
         { id: 'o1', status: 'paid', promo_code: 'SAVE10', discount: 10000 },

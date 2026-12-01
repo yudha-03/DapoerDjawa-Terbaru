@@ -139,6 +139,20 @@ export default function CheckoutClient() {
         .eq('user_id', session.user.id)
         .single();
       if (error) throw new Error(error.message);
+      if (data && data.status !== 'draft') {
+        if (data.customer_name) setValue('name', data.customer_name, { shouldValidate: true });
+        if (data.customer_phone) setValue('phone', data.customer_phone, { shouldValidate: true });
+        if (data.shipping_postal_code) setValue('postalCode', data.shipping_postal_code, { shouldValidate: true });
+        if (data.shipping_address) setValue('street', data.shipping_address, { shouldValidate: true });
+        if (data.customer_note) setValue('customerNote', data.customer_note);
+        if (data.shipping_area_id) {
+          setValue('destinationId', data.shipping_area_id, { shouldValidate: true });
+          if (data.shipping_city) {
+            setValue('destinationLabel', data.shipping_city, { shouldValidate: true });
+            setKeyword(data.shipping_city);
+          }
+        }
+      }
       return data;
     },
     enabled: !!orderId,
@@ -312,6 +326,19 @@ export default function CheckoutClient() {
       <div className="container mx-auto py-24 md:py-32 px-4 text-center text-red-500 font-medium flex flex-col items-center">
         <AlertCircle className="w-12 h-12 mb-4 text-red-400" />
         <p>Akses ditolak: ID Pesanan tidak ditemukan.</p>
+      </div>
+    );
+  }
+
+  if (orderData && !['draft', 'pending'].includes((orderData.status || '').toLowerCase())) {
+    return (
+      <div className="container mx-auto py-24 md:py-32 px-4 text-center flex flex-col items-center max-w-md">
+        <CheckCircle className="w-12 h-12 mb-4 text-emerald-500" />
+        <h2 className="text-xl font-bold text-gray-900 mb-2">Pesanan Sudah Diproses</h2>
+        <p className="text-sm text-gray-600 mb-6">Pesanan ini berstatus &quot;{orderData.status}&quot; dan tidak memerlukan pembayaran lagi.</p>
+        <Link href="/orders" className="bg-black text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-gray-800 transition">
+          Lihat Riwayat Pesanan
+        </Link>
       </div>
     );
   }

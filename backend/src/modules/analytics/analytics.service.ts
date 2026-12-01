@@ -204,7 +204,6 @@ export class AnalyticsService {
       const { data: rules, error } = await supabase
         .from('fp_growth_rules')
         .select('product_a, product_b, product_c, support, confidence, lift')
-        .in('product_a', trimmedNames)
         .order('confidence', { ascending: false });
 
       if (error) {
@@ -214,26 +213,37 @@ export class AnalyticsService {
       if (!rules?.length) return EMPTY_RESULT;
 
       const cartNameSet = new Set(trimmedNames.map((n) => n.toLowerCase()));
-      const filteredRules = rules.filter((r) => !cartNameSet.has(r.product_b.trim().toLowerCase()));
+      const filteredRules = rules.filter((r) => {
+        const target = r.product_b.trim().toLowerCase();
+        if (cartNameSet.has(target)) return false;
+        const antecedents = r.product_a.split(',').map((s: string) => s.trim().toLowerCase()).filter(Boolean);
+        return antecedents.some((a: string) => cartNameSet.has(a));
+      });
       if (!filteredRules.length) return EMPTY_RESULT;
 
       const bestRuleMap = new Map<string, typeof filteredRules[0]>();
       filteredRules.forEach((rule) => {
-        const key = rule.product_b.toLowerCase();
+        const key = rule.product_b.trim().toLowerCase();
         const existing = bestRuleMap.get(key);
         if (!existing || rule.confidence > existing.confidence) {
           bestRuleMap.set(key, rule);
         }
       });
 
+      // Prefer rules where all antecedents are already in the cart, then sort by confidence
       const uniqueRules = Array.from(bestRuleMap.values())
-        .sort((a, b) => b.confidence - a.confidence)
+        .sort((a, b) => {
+          const aAll = a.product_a.split(',').every((s: string) => cartNameSet.has(s.trim().toLowerCase())) ? 1 : 0;
+          const bAll = b.product_a.split(',').every((s: string) => cartNameSet.has(s.trim().toLowerCase())) ? 1 : 0;
+          if (aAll !== bAll) return bAll - aAll;
+          return b.confidence - a.confidence;
+        })
         .slice(0, 6);
 
       const recommendedNames = uniqueRules.map((r) => r.product_b);
       const { data: produkData } = await supabase
         .from('produk')
-        .select('id, nama_produk')
+        .select('id, nama_produk, slug')
         .in('nama_produk', recommendedNames);
 
       if (!produkData?.length) return EMPTY_RESULT;
@@ -253,6 +263,7 @@ export class AnalyticsService {
           if (!varian || varian.stok <= 0) return null;
           return {
             id: produk.id,
+            slug: (produk as typeof produk & { slug?: string }).slug || produk.id,
             name: produk.nama_produk,
             price: varian.price || 0,
             image: varian.img || '/placeholder.png',

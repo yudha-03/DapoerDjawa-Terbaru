@@ -541,5 +541,20 @@ describe('PaymentService', () => {
       expect(result.success).toBe(true);
       expect(result.order_id).toBe(baseUuid);
     });
+
+    it('should not overwrite cancel_requested back to paid on duplicate settlement webhook', async () => {
+      mockOrderFetchAndUpdate(
+        { id: 'order-123', grand_total: 150000, status: 'cancel_requested' },
+      );
+
+      const result = await service.handleWebhook(buildPayload({
+        transaction_status: 'settlement',
+      }));
+
+      expect(result.success).toBe(true);
+      expect(result.status).toBe('cancel_requested');
+      expect(result.message).toContain('sudah diproses sebelumnya');
+      expect(mockRpc).not.toHaveBeenCalled();
+    });
   });
 });

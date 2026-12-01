@@ -164,8 +164,8 @@ export class PaymentService {
       return { success: true, message: 'Order sudah diproses sebelumnya', order_id: dbOrderId, status: existingOrder.status };
     }
 
-    // For paid/shipped orders, only allow refund/cancel transitions
-    if (['paid', 'shipped'].includes(existingOrder.status)) {
+    // For paid/shipped/cancel_requested orders, only allow refund/cancel transitions
+    if (['paid', 'shipped', 'cancel_requested'].includes(existingOrder.status)) {
       if (!['refunded', 'cancelled'].includes(orderStatus)) {
         return { success: true, message: 'Order sudah diproses sebelumnya', order_id: dbOrderId, status: existingOrder.status };
       }

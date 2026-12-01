@@ -6,7 +6,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { supabase } from '@/lib/supabase';
 import { API_URL } from '@/lib/api';
 import { getStatusLabel, getStatusColorAdmin as getStatusColor } from '@/lib/constants';
-import { AlertCircle, ChevronLeft, ChevronRight, Clock, Eye, Loader2, MapPin, Package, RefreshCw, Search, Truck, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Eye, Loader2, MapPin, Package, RefreshCw, Search, Truck, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -42,6 +42,7 @@ const ITEMS_PER_PAGE = 10;
 
 const STATUS_FILTER_OPTIONS = [
   { value: '', label: 'Semua Status' },
+  { value: 'draft', label: 'Draft' },
   { value: 'pending', label: 'Menunggu' },
   { value: 'paid', label: 'Dibayar' },
   { value: 'shipped', label: 'Dikirim' },
@@ -59,6 +60,7 @@ export default function OrdersTab() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isProcessingPickup, setIsProcessingPickup] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isMarkingDelivered, setIsMarkingDelivered] = useState(false);
   const [isTracking, setIsTracking] = useState(false);
   const [trackingData, setTrackingData] = useState<TrackingHistory[] | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -199,7 +201,37 @@ export default function OrdersTab() {
 
   const isOrderCancellable = (status: string) => {
     const s = (status || '').toLowerCase();
-    return s === 'pending' || s === 'paid' || s === 'lunas' || s === 'settlement' || s === 'cancel_requested';
+    return s === 'draft' || s === 'pending' || s === 'paid' || s === 'lunas' || s === 'settlement' || s === 'cancel_requested';
+  };
+
+  const handleMarkDelivered = async (orderId: string) => {
+    const confirmed = await confirm({
+      title: 'Tandai Pesanan Selesai?',
+      description: 'Pastikan paket sudah benar-benar diterima oleh pembeli.',
+      confirmLabel: 'Ya, Tandai Selesai',
+      variant: 'default',
+    });
+    if (!confirmed) return;
+    setIsMarkingDelivered(true);
+    try {
+      const { data: { session: statusSession } } = await supabase.auth.getSession();
+      const res = await fetch(`${API_URL}/admin/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...(statusSession?.access_token ? { Authorization: `Bearer ${statusSession.access_token}` } : {}) },
+        body: JSON.stringify({ status: 'delivered' }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || result.message || 'Gagal mengubah status pesanan');
+      toast.add({ type: 'success', title: 'Pesanan berhasil ditandai Selesai (Delivered)' });
+      if (selectedOrder) {
+        setSelectedOrder({ ...selectedOrder, status: 'delivered' });
+      }
+      await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+    } catch (error: unknown) {
+      toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal mengubah status pesanan' });
+    } finally {
+      setIsMarkingDelivered(false);
+    }
   };
 
   const handleCancelOrder = async (orderId: string) => {
@@ -548,6 +580,17 @@ export default function OrdersTab() {
                   >
                     {isTracking ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
                     Lacak Paket
+                  </Button>
+                )}
+                {selectedOrder.status?.toLowerCase() === 'shipped' && (
+                  <Button
+                    onClick={() => handleMarkDelivered(selectedOrder.id)}
+                    disabled={isMarkingDelivered}
+                    variant="outline"
+                    className="border-emerald-200 text-emerald-700 hover:bg-emerald-50 gap-2 font-semibold"
+                  >
+                    {isMarkingDelivered ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                    Tandai Selesai
                   </Button>
                 )}
                 {isOrderCancellable(selectedOrder.status) && (

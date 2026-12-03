@@ -32,7 +32,11 @@ export async function GET(request: NextRequest) {
       return response;
     }
 
-    console.error('[auth/callback] Exchange failed:', error.message);
+    console.error('[auth/callback] Exchange failed:', {
+      error: error.message,
+      code: code.substring(0, 20) + '...',
+      status: error.status,
+    });
   }
 
   // Redirect to error page if code exchange fails or no code present

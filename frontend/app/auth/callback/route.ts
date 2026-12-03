@@ -7,6 +7,8 @@ export async function GET(request: NextRequest) {
   const next = requestUrl.searchParams.get('next') || '/update-password';
 
   if (code) {
+    const response = NextResponse.redirect(new URL(next, requestUrl.origin));
+
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -16,9 +18,9 @@ export async function GET(request: NextRequest) {
             return request.cookies.getAll();
           },
           setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              request.cookies.set(name, value);
-            });
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options)
+            );
           },
         },
       },
@@ -27,24 +29,12 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      // Create response with updated cookies
-      const response = NextResponse.redirect(new URL(next, requestUrl.origin));
-      
-      // Apply cookies to response
-      const updatedCookies = request.cookies.getAll();
-      updatedCookies.forEach(({ name, value }) => {
-        response.cookies.set(name, value, {
-          path: '/',
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-        });
-      });
-
       return response;
     }
+
+    console.error('[auth/callback] Exchange failed:', error.message);
   }
 
-  // Redirect to error page if code exchange fails
+  // Redirect to error page if code exchange fails or no code present
   return NextResponse.redirect(new URL('/forgot-password?error=auth_failed', requestUrl.origin));
 }

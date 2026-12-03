@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { supabaseServer as supabase } from '@/lib/supabase-server';
+import { getServerSupabase } from '@/lib/supabase-server';
 import { STORE_DOMAIN } from '@/lib/store-defaults';
 
 // Content-change dates, set by hand. Update ONLY when that page's copy changes.
@@ -27,6 +27,7 @@ const STATIC_PAGES: Array<{ path: string; lastModified: string }> = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = STORE_DOMAIN;
 
+  const supabase = await getServerSupabase();
   const { data: produk } = await supabase
     .from('produk')
     .select('id, slug, created_at, produk_varian(img)');

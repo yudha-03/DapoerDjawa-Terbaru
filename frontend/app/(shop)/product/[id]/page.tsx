@@ -5,7 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { API_URL } from '@/lib/api';
 import { escapeJsonLd } from '@/lib/sanitize';
 import { STORE_NAME } from '@/lib/store-defaults';
-import { supabaseServer as supabase } from '@/lib/supabase-server';
+import { getServerSupabase } from '@/lib/supabase-server';
 import DetailClient from './components/DetailClient';
 
 export const revalidate = 300; // Revalidate every 5 minutes
@@ -14,6 +14,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /** Lookup product by slug or UUID. If UUID, redirect to slug. */
 async function resolveProduct(idOrSlug: string) {
+  const supabase = await getServerSupabase();
   const isUuid = UUID_RE.test(idOrSlug);
 
   if (isUuid) {
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!id) return { title: 'URL Tidak Valid' };
 
+  const supabase = await getServerSupabase();
   const isUuid = UUID_RE.test(id);
   const query = isUuid
     ? supabase.from('produk').select('nama_produk, deskripsi, slug').eq('id', id).single()
@@ -78,6 +80,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
 
   const productId = produkRes.data.id;
 
+  const supabase = await getServerSupabase();
   const [varianRes, reviewsRes] = await Promise.all([
     supabase.from('produk_varian').select('*').eq('produk_id', productId),
     supabase.from('reviews').select('*').eq('produk_id', productId).order('created_at', { ascending: false }),
@@ -115,7 +118,8 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
   {
     const excludeIds = [productId, ...fpGrowthProducts.map(p => p.id)];
 
-    const { data: randomRes } = await supabase
+    const supabaseFallback = await getServerSupabase();
+    const { data: randomRes } = await supabaseFallback
       .from('produk')
       .select('id, nama_produk, slug')
       .not('id', 'in', `(${excludeIds.join(',')})`)
@@ -123,7 +127,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
 
     const fallbackIds = (randomRes || []).map(r => r.id);
     const { data: fallbackVariants } = fallbackIds.length > 0
-      ? await supabase.from('produk_varian').select('produk_id, price, img').in('produk_id', fallbackIds)
+      ? await supabaseFallback.from('produk_varian').select('produk_id, price, img').in('produk_id', fallbackIds)
       : { data: [] };
 
     fallbackProducts = (randomRes || []).map(rp => {

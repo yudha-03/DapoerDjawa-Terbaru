@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import MainPageClient from '@/components/home/MainPageClient';
 import HomepageSkeleton from '@/components/home/HomepageSkeleton';
 import { STORE_DOMAIN, STORE_NAME, STORE_TAGLINE } from '@/lib/store-defaults';
-import { supabaseServer as supabase } from '@/lib/supabase-server';
+import { getServerSupabase } from '@/lib/supabase-server';
 import type { Banner } from '@/components/home/HeroCarousel';
 import type { Product } from '@/components/home/ProductGrid';
 
@@ -39,6 +39,7 @@ async function HomepageContent() {
   let products: Product[] = [];
 
   try {
+    const supabase = await getServerSupabase();
     const [bannerRes, produkRes, variantRes] = await Promise.all([
       supabase.from('hero_banners').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
       supabase.from('produk').select('*').order('created_at', { ascending: true }),

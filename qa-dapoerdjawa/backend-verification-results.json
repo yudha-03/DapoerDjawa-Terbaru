@@ -1,0 +1,70 @@
+{
+  "timestamp": "2026-12-03T10:27:58.913368",
+  "environment": "production",
+  "sections": [
+    {
+      "name": "1. Infrastructure & Health",
+      "tests": [
+        {
+          "name": "Backend health endpoint",
+          "url": "https://dapoerdjawa.onrender.com/",
+          "method": "GET",
+          "expected_status": 200,
+          "status": "PASS",
+          "response_code": 200,
+          "response_time": "0.139s",
+          "error": null,
+          "response_preview": "{'status': 'ok', 'service': 'DapoerDjawa API'}"
+        },
+        {
+          "name": "Backend response time < 1s",
+          "url": "https://dapoerdjawa.onrender.com/",
+          "method": "GET",
+          "expected_status": 200,
+          "status": "PASS",
+          "response_code": 200,
+          "response_time": "0.126s",
+          "error": null,
+          "response_preview": "{\"status\":\"ok\",\"service\":\"DapoerDjawa API\"}"
+        }
+      ],
+      "summary": {
+        "pass": 2,
+        "fail": 0,
+        "total": 2
+      }
+    },
+    {
+      "name": "2. API Documentation (Swagger)",
+      "tests": [
+        {
+          "name": "Swagger UI accessible",
+          "url": "https://dapoerdjawa.onrender.com/api/docs",
+          "method": "GET",
+          "expected_status": 200,
+          "status": "FAIL",
+          "response_code": 404,
+          "response_time": "0.172s",
+          "error": "HTTPError: 404",
+          "response_preview": null
+        },
+        {
+          "name": "Swagger JSON schema",
+          "url": "https://dapoerdjawa.onrender.com/api/docs-json",
+          "method": "GET",
+          "expected_status": 200,
+          "status": "FAIL",
+          "response_code": 404,
+          "response_time": "0.129s",
+          "error": "HTTPError: 404",
+          "response_preview": null
+        }
+      ],
+      "summary": {
+        "pass": 0,
+        "fail": 2,
+        "total": 2
+      }
+    }
+  ]
+}

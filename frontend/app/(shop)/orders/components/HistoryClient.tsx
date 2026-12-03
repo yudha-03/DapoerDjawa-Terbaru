@@ -192,7 +192,7 @@ export default function HistoryClient() {
         )}
       </div>
 
-      <OrderDetailModal order={selectedOrder} open={!!selectedOrder} onOpenChange={(isOpen) => !isOpen && setSelectedOrder(null)} onOrderUpdated={() => queryClient.invalidateQueries({ queryKey: ['orderHistory'] })} />
+      <OrderDetailModal order={selectedOrder ? orders.find((o) => o.id === selectedOrder.id) ?? selectedOrder : null} open={!!selectedOrder} onOpenChange={(isOpen) => !isOpen && setSelectedOrder(null)} onOrderUpdated={() => queryClient.invalidateQueries({ queryKey: ['orderHistory'] })} />
     </div>
   );
 }

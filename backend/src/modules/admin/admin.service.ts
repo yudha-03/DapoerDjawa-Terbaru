@@ -239,6 +239,11 @@ export class AdminService {
 
     const currentStatus = currentOrder.status.toLowerCase();
 
+    // Idempoten: jika status di DB sudah sama dengan target (mis. sudah di-update webhook), kembalikan sukses tanpa mutasi ulang
+    if (currentStatus === status) {
+      return { success: true, order: { id: currentOrder.id, status: currentStatus } };
+    }
+
     // Tidak bisa mengubah order yang sudah terminal
     if (AdminService.TERMINAL_STATUSES.includes(currentStatus)) {
       throw new ConflictException(`Pesanan sudah berstatus "${currentStatus}" dan tidak dapat diubah.`);

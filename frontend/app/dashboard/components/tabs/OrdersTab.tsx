@@ -111,11 +111,32 @@ export default function OrdersTab() {
   const totalOrders = ordersResult?.pagination?.total ?? 0;
   const totalPages = Math.max(1, ordersResult?.pagination?.totalPages ?? 1);
   const paginatedOrders = orders;
+  const activeOrder = selectedOrder
+    ? orders.find((o) => o.id === selectedOrder.id) ?? selectedOrder
+    : null;
+
+  useEffect(() => {
+    const channel = supabase
+      .channel('realtime-admin-orders')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders' },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const openModal = (order: Order) => {
     setSelectedOrder(order);
     setTrackingData(null);
     setIsModalOpen(true);
+    void refetch();
   };
 
   const closeModal = () => {
@@ -155,7 +176,7 @@ export default function OrdersTab() {
   };
 
   const handleTrackPackage = async (trackingNumber: string) => {
-    if (!selectedOrder) return;
+    if (!activeOrder) return;
     setIsTracking(true);
     try {
       const { data: { session: trackSession } } = await supabase.auth.getSession();
@@ -164,7 +185,7 @@ export default function OrdersTab() {
         headers: { 'Content-Type': 'application/json', ...(trackSession?.access_token ? { Authorization: `Bearer ${trackSession.access_token}` } : {}) },
         body: JSON.stringify({
           resi: trackingNumber,
-          courier: selectedOrder.shipping_courier || 'jne',
+          courier: activeOrder.shipping_courier || 'jne',
         }),
       });
       const result = await res.json();
@@ -174,9 +195,9 @@ export default function OrdersTab() {
       const isDelivered = history.some((item: TrackingHistory) =>
         (item.status || '').toLowerCase() === 'delivered'
       );
-      if (isDelivered && selectedOrder.status.toLowerCase() !== 'delivered') {
+      if (isDelivered && activeOrder.status.toLowerCase() !== 'delivered') {
         const { data: { session: statusSession } } = await supabase.auth.getSession();
-        const statusRes = await fetch(`${API_URL}/admin/orders/${selectedOrder.id}/status`, {
+        const statusRes = await fetch(`${API_URL}/admin/orders/${activeOrder.id}/status`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', ...(statusSession?.access_token ? { Authorization: `Bearer ${statusSession.access_token}` } : {}) },
           body: JSON.stringify({ status: 'delivered' }),
@@ -184,8 +205,8 @@ export default function OrdersTab() {
         if (statusRes.ok) {
           toast.add({ type: 'success', title: 'Yeay! Paket ini terdeteksi sudah sampai (Delivered).' });
           setSelectedOrder((prev) => prev ? { ...prev, status: 'delivered' } : null);
-          await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
         }
+        await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       }
     } catch (error: unknown) {
       toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal melacak paket' });
@@ -228,6 +249,7 @@ export default function OrdersTab() {
       }
       await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
     } catch (error: unknown) {
+      await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal mengubah status pesanan' });
     } finally {
       setIsMarkingDelivered(false);
@@ -235,7 +257,7 @@ export default function OrdersTab() {
   };
 
   const handleCancelOrder = async (orderId: string) => {
-    const isRequest = selectedOrder?.status?.toLowerCase() === 'cancel_requested';
+    const isRequest = activeOrder?.status?.toLowerCase() === 'cancel_requested';
     const confirmed = await confirm({
       title: isRequest ? 'Setujui Pembatalan Pesanan?' : 'Batalkan Pesanan?',
       description: isRequest
@@ -261,6 +283,7 @@ export default function OrdersTab() {
       }
       await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
     } catch (error: unknown) {
+      await queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
       toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Gagal membatalkan pesanan' });
     } finally {
       setIsCancelling(false);
@@ -516,7 +539,7 @@ export default function OrdersTab() {
         </div>
       )}
 
-      {isModalOpen && selectedOrder && (
+      {isModalOpen && activeOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2 sm:p-4">
           <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl">
             <div className="p-4 sm:p-6 border-b flex justify-between items-center bg-gray-50 rounded-t-2xl">
@@ -525,10 +548,10 @@ export default function OrdersTab() {
                   <Package className="w-5 h-5 text-gray-500 shrink-0" />
                   Detail Pesanan
                 </h3>
-                <p className="text-[10px] sm:text-xs text-gray-500 mt-1 font-mono truncate">ID: {selectedOrder.id}</p>
+                <p className="text-[10px] sm:text-xs text-gray-500 mt-1 font-mono truncate">ID: {activeOrder.id}</p>
               </div>
-              <Badge className={`${getStatusColor(selectedOrder.status)} text-white px-3 py-1 text-sm`}>
-                {getStatusLabel(selectedOrder.status)}
+              <Badge className={`${getStatusColor(activeOrder.status)} text-white px-3 py-1 text-sm`}>
+                {getStatusLabel(activeOrder.status)}
               </Badge>
             </div>
 
@@ -536,16 +559,16 @@ export default function OrdersTab() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-xl border">
                 <div>
                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Penerima</h4>
-                  <p className="font-semibold text-gray-900">{selectedOrder.customer_name}</p>
-                  <p className="text-sm text-gray-600">{selectedOrder.customer_phone}</p>
+                  <p className="font-semibold text-gray-900">{activeOrder.customer_name}</p>
+                  <p className="text-sm text-gray-600">{activeOrder.customer_phone}</p>
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-1">
                     <MapPin className="w-3 h-3" /> Alamat Pengiriman
                   </h4>
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    {selectedOrder.shipping_address}<br/>
-                    <span className="font-medium text-gray-800">{selectedOrder.shipping_city}</span>
+                    {activeOrder.shipping_address}<br/>
+                    <span className="font-medium text-gray-800">{activeOrder.shipping_city}</span>
                   </p>
                 </div>
               </div>
@@ -555,15 +578,15 @@ export default function OrdersTab() {
                   <h4 className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-1 flex items-center gap-1">
                     <Truck className="w-3 h-3" /> Ekspedisi
                   </h4>
-                  <p className="font-bold text-blue-900 uppercase">{selectedOrder.shipping_courier || 'Belum dipilih'}</p>
-                  {selectedOrder.tracking_number && (
-                    <p className="text-sm font-mono text-blue-700 mt-1 break-all">Resi: {selectedOrder.tracking_number}</p>
+                  <p className="font-bold text-blue-900 uppercase">{activeOrder.shipping_courier || 'Belum dipilih'}</p>
+                  {activeOrder.tracking_number && (
+                    <p className="text-sm font-mono text-blue-700 mt-1 break-all">Resi: {activeOrder.tracking_number}</p>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                {isOrderPaid(selectedOrder.status) && (
+                {isOrderPaid(activeOrder.status) && (
                   <Button
-                    onClick={() => handleRequestPickup(selectedOrder.id)}
+                    onClick={() => handleRequestPickup(activeOrder.id)}
                     disabled={isProcessingPickup}
                     className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
                   >
@@ -571,9 +594,9 @@ export default function OrdersTab() {
                     Atur Pengiriman
                   </Button>
                 )}
-                {selectedOrder.tracking_number && (
+                {activeOrder.tracking_number && (
                   <Button
-                    onClick={() => handleTrackPackage(selectedOrder.tracking_number!)}
+                    onClick={() => handleTrackPackage(activeOrder.tracking_number!)}
                     disabled={isTracking}
                     variant="outline"
                     className="border-blue-200 text-blue-700 hover:bg-blue-50 gap-2 font-semibold"
@@ -582,9 +605,9 @@ export default function OrdersTab() {
                     Lacak Paket
                   </Button>
                 )}
-                {selectedOrder.status?.toLowerCase() === 'shipped' && (
+                {activeOrder.status?.toLowerCase() === 'shipped' && (
                   <Button
-                    onClick={() => handleMarkDelivered(selectedOrder.id)}
+                    onClick={() => handleMarkDelivered(activeOrder.id)}
                     disabled={isMarkingDelivered}
                     variant="outline"
                     className="border-emerald-200 text-emerald-700 hover:bg-emerald-50 gap-2 font-semibold"
@@ -593,25 +616,25 @@ export default function OrdersTab() {
                     Tandai Selesai
                   </Button>
                 )}
-                {isOrderCancellable(selectedOrder.status) && (
+                {isOrderCancellable(activeOrder.status) && (
                   <Button
-                    onClick={() => handleCancelOrder(selectedOrder.id)}
+                    onClick={() => handleCancelOrder(activeOrder.id)}
                     disabled={isCancelling}
                     variant="outline"
                     className="border-red-200 text-red-600 hover:bg-red-50 gap-2 font-semibold"
                   >
                     {isCancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : <span className="text-sm">✕</span>}
-                    {selectedOrder.status?.toLowerCase() === 'cancel_requested' ? 'Setujui Pembatalan' : 'Batalkan Pesanan'}
+                    {activeOrder.status?.toLowerCase() === 'cancel_requested' ? 'Setujui Pembatalan' : 'Batalkan Pesanan'}
                   </Button>
                 )}
                 </div>
               </div>
 
-              {selectedOrder.order_items && selectedOrder.order_items.length > 0 && (
+              {activeOrder.order_items && activeOrder.order_items.length > 0 && (
                 <div className="border rounded-xl p-4 bg-white">
                   <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Item Produk</h4>
                   <div className="divide-y">
-                    {selectedOrder.order_items.map((item) => (
+                    {activeOrder.order_items.map((item) => (
                       <div key={item.id} className="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-sm">
                         <div className="flex items-center gap-3">
                           <div className="relative w-12 h-12 rounded-md bg-gray-100 border border-gray-200 flex items-center justify-center overflow-hidden shrink-0">
@@ -676,26 +699,26 @@ export default function OrdersTab() {
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Subtotal Produk</span>
                     <span className="font-medium text-gray-900">
-                      Rp {((selectedOrder.grand_total || 0) - (selectedOrder.shipping_cost || 0) + (selectedOrder.discount || 0)).toLocaleString('id-ID')}
+                      Rp {((activeOrder.grand_total || 0) - (activeOrder.shipping_cost || 0) + (activeOrder.discount || 0)).toLocaleString('id-ID')}
                     </span>
                   </div>
-                  {(selectedOrder.discount || 0) > 0 && (
+                  {(activeOrder.discount || 0) > 0 && (
                     <div className="flex justify-between text-sm text-green-600">
                       <span>Voucher Diskon</span>
                       <span className="font-medium text-green-600">
-                        - Rp {selectedOrder.discount!.toLocaleString('id-ID')}
+                        - Rp {activeOrder.discount!.toLocaleString('id-ID')}
                       </span>
                     </div>
                   )}
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Ongkos Kirim</span>
                     <span className="font-medium text-gray-900">
-                      Rp {(selectedOrder.shipping_cost || 0).toLocaleString('id-ID')}
+                      Rp {(activeOrder.shipping_cost || 0).toLocaleString('id-ID')}
                     </span>
                   </div>
                   <div className="flex justify-between text-base font-bold text-gray-900 pt-2 border-t mt-2">
                     <span>Total Bayar</span>
-                    <span>Rp {(selectedOrder.grand_total || 0).toLocaleString('id-ID')}</span>
+                    <span>Rp {(activeOrder.grand_total || 0).toLocaleString('id-ID')}</span>
                   </div>
                 </div>
               </div>

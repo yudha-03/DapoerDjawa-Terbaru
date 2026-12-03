@@ -221,6 +221,15 @@ describe('AdminService', () => {
       await expect(service.updateOrderStatus('o1', 'paid')).rejects.toThrow(ConflictException);
     });
 
+    it('should return idempotent success when order already has target status (e.g. webhook already marked delivered)', async () => {
+      mockOrderAndUpdate({ id: 'o1', status: 'delivered', promo_code: null, discount: 0 });
+
+      const result = await service.updateOrderStatus('o1', 'delivered');
+
+      expect(result).toEqual({ success: true, order: { id: 'o1', status: 'delivered' } });
+      expect(mockRpc).not.toHaveBeenCalled();
+    });
+
     it('should throw ConflictException for invalid transition (pending → shipped)', async () => {
       mockOrderAndUpdate({ id: 'o1', status: 'pending', promo_code: null, discount: 0 });
       await expect(service.updateOrderStatus('o1', 'shipped')).rejects.toThrow(ConflictException);

@@ -19,6 +19,12 @@ const PANDUAN_PAGES = [
     description: 'Panduan memesan kue kering untuk acara hajatan: estimasi jumlah, produk yang cocok, lead time.',
     date: '2026-11-01',
   },
+  {
+    title: 'Kue Kering Khas & Oleh-Oleh Favorit di Kalimantan Timur',
+    path: '/panduan/kue-kering-khas-kalimantan-timur',
+    description: 'Panduan kue kering oleh-oleh favorit di Balikpapan dan Kalimantan Timur, tips kemasan aman perjalanan, serta rekomendasi varian DapoerDjawa.',
+    date: '2026-12-03',
+  },
 
 ];
 

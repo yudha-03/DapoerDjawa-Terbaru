@@ -45,7 +45,10 @@ describe('BiteshipService', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string, fallback?: string) => fallback ?? ''),
+            get: jest.fn((key: string, fallback?: string) => {
+              if (key === 'BITESHIP_API_KEY') return 'biteship-test-key';
+              return fallback ?? '';
+            }),
             getOrThrow: jest.fn((key: string) => {
               const map: Record<string, string> = {
                 BITESHIP_API_KEY: 'biteship-test-key',
@@ -385,6 +388,60 @@ describe('BiteshipService', () => {
       } as any);
 
       expect(result.status).toBe('shipped');
+    });
+
+    it('should extract courier_waybill_id from Biteship webhook payload', async () => {
+      let callCount = 0;
+      mockFrom.mockImplementation(() => {
+        callCount++;
+        if (callCount === 1) {
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockReturnValue({
+                maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'o1' }, error: null }),
+              }),
+            }),
+          };
+        }
+        return {
+          update: jest.fn().mockReturnValue({
+            eq: jest.fn().mockReturnValue({
+              not: jest.fn().mockReturnValue({
+                select: jest.fn().mockResolvedValue({ data: [{ id: 'o1' }], error: null }),
+              }),
+            }),
+          }),
+        };
+      });
+
+      const result = await service.handleWebhook({
+        event: 'order.status',
+        order_id: 'BS-123',
+        status: 'delivered',
+        courier_waybill_id: 'JNE-WAYBILL-999',
+      } as any);
+
+      expect(result.status).toBe('delivered');
+      expect(result.tracking_number).toBe('JNE-WAYBILL-999');
+    });
+
+    it('should verify webhook payload via Biteship API when signature header is absent', async () => {
+      (global.fetch as jest.Mock).mockResolvedValue({
+        ok: true,
+        json: jest.fn().mockResolvedValue({
+          success: true,
+          status: 'delivered',
+          courier: { waybill_id: 'API-WAYBILL-777' },
+        }),
+      });
+
+      const verified = await service.verifyWebhookViaApi({
+        order_id: 'BS-123',
+        status: 'picked',
+      });
+
+      expect(verified.status).toBe('delivered');
+      expect(verified.courier_waybill_id).toBe('API-WAYBILL-777');
     });
   });
 

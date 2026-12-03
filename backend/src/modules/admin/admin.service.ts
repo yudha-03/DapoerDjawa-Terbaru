@@ -1,10 +1,13 @@
-import { ConflictException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
 import { ADMIN_TERMINAL_STATUSES, CurrentUserPayload } from '../../types';
 import { restorePromoUsage } from '../../common/utils/promo.util';
 import { AuditService } from '../audit/audit.service';
+import { PaymentService } from '../payment/payment.service';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
 
 const ADMIN_FIELDS = 'id_user, nama_user, no_hp, alamat, created_at, role, email';
 
@@ -16,6 +19,7 @@ export class AdminService {
     private supabaseService: SupabaseService,
     private configService: ConfigService,
     private auditService: AuditService,
+    @Optional() private paymentService?: PaymentService,
   ) {}
 
   async getAdminUsers() {
@@ -300,6 +304,11 @@ export class AdminService {
       this.logger.log(`Promo usage restored for code ${currentOrder.promo_code} (order ${orderId})`);
     }
 
+    // 3b. Cancel active Midtrans transaction when cancelling a pending order
+    if (status === 'cancelled' && currentStatus === 'pending') {
+      await this.paymentService?.cancelMidtransTransaction(orderId);
+    }
+
     // 4. Audit log
     if (caller) {
       this.auditService.log({
@@ -343,5 +352,236 @@ export class AdminService {
     });
 
     return { success: true, user: data };
+  }
+
+  async createProduct(dto: CreateProductDto, caller?: CurrentUserPayload) {
+    const supabase = this.supabaseService.adminClient;
+    const namaProduk = dto.nama_produk.trim();
+    const deskripsi = (dto.deskripsi || '').trim();
+    const ukuran = dto.ukuran.trim();
+
+    let finalImg = dto.img ?? null;
+    let finalFoto2 = dto.foto_2 ?? null;
+    let finalFoto3 = dto.foto_3 ?? null;
+
+    const { data: existingProduct, error: searchError } = await supabase
+      .from('produk')
+      .select('id')
+      .ilike('nama_produk', namaProduk)
+      .maybeSingle();
+
+    if (searchError && searchError.code !== 'PGRST116') {
+      throw new InternalServerErrorException(`Gagal mengecek produk: ${searchError.message}`);
+    }
+
+    if (existingProduct?.id && (!finalImg || !finalFoto2 || !finalFoto3)) {
+      const { data: existingVariant } = await supabase
+        .from('produk_varian')
+        .select('img, foto_2, foto_3')
+        .eq('produk_id', existingProduct.id)
+        .not('img', 'is', null)
+        .limit(1)
+        .maybeSingle();
+      if (!finalImg && existingVariant?.img) finalImg = existingVariant.img;
+      if (!finalFoto2 && existingVariant?.foto_2) finalFoto2 = existingVariant.foto_2;
+      if (!finalFoto3 && existingVariant?.foto_3) finalFoto3 = existingVariant.foto_3;
+    }
+
+    if (!existingProduct?.id) {
+      if (!finalImg) throw new BadRequestException('Produk baru wajib memiliki Foto Utama.');
+      if (!finalFoto2) throw new BadRequestException('Produk baru wajib memiliki Foto Detail.');
+    }
+
+    let productId = existingProduct?.id ?? '';
+    let createdNewParent = false;
+
+    if (!productId) {
+      const baseSlug =
+        namaProduk
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || `produk-${Date.now()}`;
+
+      const { data: slugMatch } = await supabase
+        .from('produk')
+        .select('id')
+        .eq('slug', baseSlug)
+        .maybeSingle();
+
+      const slug = slugMatch ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug;
+
+      const { data: newProduct, error: productError } = await supabase
+        .from('produk')
+        .insert([{ nama_produk: namaProduk, deskripsi, slug }])
+        .select('id')
+        .single();
+
+      if (productError || !newProduct?.id) {
+        throw new InternalServerErrorException(`Gagal menyimpan produk: ${productError?.message || 'ID tidak ditemukan'}`);
+      }
+      productId = newProduct.id;
+      createdNewParent = true;
+    }
+
+    const { data: variant, error: variantError } = await supabase
+      .from('produk_varian')
+      .insert([{
+        produk_id: productId,
+        ukuran,
+        price: dto.price,
+        stok: dto.stok,
+        berat: dto.berat,
+        tinggi: dto.tinggi,
+        diameter: dto.diameter,
+        img: finalImg || '',
+        foto_2: finalFoto2,
+        foto_3: finalFoto3,
+      }])
+      .select('id, produk_id, ukuran, price, stok, berat, tinggi, diameter, img, foto_2, foto_3')
+      .single();
+
+    if (variantError || !variant) {
+      if (createdNewParent) {
+        await supabase.from('produk').delete().eq('id', productId);
+      }
+      throw new InternalServerErrorException(`Gagal menyimpan varian produk: ${variantError?.message || 'Database error'}`);
+    }
+
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id,
+        user_email: caller.email,
+        user_role: caller.role,
+        action: 'create_product',
+        entity_type: 'product',
+        entity_id: variant.id,
+        details: { nama_produk: namaProduk, ukuran, price: dto.price, stok: dto.stok },
+      });
+    }
+
+    return { success: true, data: variant };
+  }
+
+  async updateProduct(variantId: string, dto: UpdateProductDto, caller?: CurrentUserPayload) {
+    const supabase = this.supabaseService.adminClient;
+
+    const { data: existing, error: fetchError } = await supabase
+      .from('produk_varian')
+      .select('id, produk_id, ukuran, price, stok, img, foto_2, foto_3, produk(nama_produk)')
+      .eq('id', variantId)
+      .maybeSingle();
+
+    if (fetchError) throw new InternalServerErrorException(fetchError.message);
+    if (!existing) throw new NotFoundException('Varian produk tidak ditemukan');
+
+    const parentUpdate: Record<string, unknown> = {};
+    if (dto.nama_produk !== undefined) parentUpdate.nama_produk = dto.nama_produk.trim();
+    if (dto.deskripsi !== undefined) parentUpdate.deskripsi = dto.deskripsi.trim();
+
+    if (Object.keys(parentUpdate).length > 0) {
+      const { error: parentError } = await supabase
+        .from('produk')
+        .update(parentUpdate)
+        .eq('id', existing.produk_id);
+      if (parentError) throw new InternalServerErrorException(`Gagal memperbarui data induk: ${parentError.message}`);
+    }
+
+    const variantUpdate: Record<string, unknown> = {};
+    if (dto.ukuran !== undefined) variantUpdate.ukuran = dto.ukuran.trim();
+    if (dto.price !== undefined) variantUpdate.price = dto.price;
+    if (dto.stok !== undefined) variantUpdate.stok = dto.stok;
+    if (dto.berat !== undefined) variantUpdate.berat = dto.berat;
+    if (dto.tinggi !== undefined) variantUpdate.tinggi = dto.tinggi;
+    if (dto.diameter !== undefined) variantUpdate.diameter = dto.diameter;
+    if (dto.img !== undefined) variantUpdate.img = dto.img;
+    if (dto.foto_2 !== undefined) variantUpdate.foto_2 = dto.foto_2;
+    if (dto.foto_3 !== undefined) variantUpdate.foto_3 = dto.foto_3;
+
+    let updated: Record<string, unknown> = existing as unknown as Record<string, unknown>;
+    if (Object.keys(variantUpdate).length > 0) {
+      const { data: variantData, error: variantError } = await supabase
+        .from('produk_varian')
+        .update(variantUpdate)
+        .eq('id', variantId)
+        .select('id, produk_id, ukuran, price, stok, berat, tinggi, diameter, img, foto_2, foto_3')
+        .single();
+      if (variantError || !variantData) {
+        throw new InternalServerErrorException(`Gagal memperbarui varian: ${variantError?.message || 'Database error'}`);
+      }
+      updated = variantData as unknown as Record<string, unknown>;
+    }
+
+    const joinedProduk = existing.produk as unknown as { nama_produk?: string } | null;
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id,
+        user_email: caller.email,
+        user_role: caller.role,
+        action: 'update_product',
+        entity_type: 'product',
+        entity_id: variantId,
+        details: {
+          nama_produk: dto.nama_produk?.trim() ?? joinedProduk?.nama_produk ?? '',
+          ukuran: dto.ukuran?.trim() ?? existing.ukuran,
+          price: dto.price ?? existing.price,
+          stok: dto.stok ?? existing.stok,
+        },
+      });
+    }
+
+    return {
+      success: true,
+      data: updated,
+      oldImages: { img: existing.img, foto_2: existing.foto_2, foto_3: existing.foto_3 },
+    };
+  }
+
+  async deleteProduct(variantId: string, caller?: CurrentUserPayload) {
+    const supabase = this.supabaseService.adminClient;
+
+    const { data: existing, error: fetchError } = await supabase
+      .from('produk_varian')
+      .select('id, produk_id, ukuran, img, foto_2, foto_3, produk(nama_produk)')
+      .eq('id', variantId)
+      .maybeSingle();
+
+    if (fetchError) throw new InternalServerErrorException(fetchError.message);
+    if (!existing) throw new NotFoundException('Varian produk tidak ditemukan');
+
+    const { error: deleteError } = await supabase
+      .from('produk_varian')
+      .delete()
+      .eq('id', variantId);
+    if (deleteError) throw new InternalServerErrorException(`Gagal menghapus produk: ${deleteError.message}`);
+
+    const { count, error: countError } = await supabase
+      .from('produk_varian')
+      .select('*', { count: 'exact', head: true })
+      .eq('produk_id', existing.produk_id);
+
+    if (!countError && count === 0) {
+      await supabase.from('produk').delete().eq('id', existing.produk_id);
+    }
+
+    const joinedProduk = existing.produk as unknown as { nama_produk?: string } | null;
+    if (caller) {
+      this.auditService.log({
+        user_id: caller.id,
+        user_email: caller.email,
+        user_role: caller.role,
+        action: 'delete_product',
+        entity_type: 'product',
+        entity_id: variantId,
+        details: {
+          nama_produk: joinedProduk?.nama_produk ?? '',
+          ukuran: existing.ukuran,
+        },
+      });
+    }
+
+    return {
+      success: true,
+      deletedImages: { img: existing.img, foto_2: existing.foto_2, foto_3: existing.foto_3 },
+    };
   }
 }

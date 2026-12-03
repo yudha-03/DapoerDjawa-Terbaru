@@ -847,25 +847,33 @@ export default function SettingsTab() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <span className="text-xs font-bold px-2.5 py-1 rounded bg-purple-50 text-purple-700 border border-purple-200">
-                      ADMIN
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => openModal('admin', a)}
-                      className="h-8 w-8 rounded-lg"
-                    >
-                      <Edit className="w-4 h-4 text-gray-600" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleDeleteAdmin(a.id_user)}
-                      className="h-8 w-8 rounded-lg border-red-100 hover:bg-red-50"
-                    >
-                      <Trash2 className="w-4 h-4 text-red-500" />
-                    </Button>
+                    {a.role === 'owner' ? (
+                      <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                        OWNER
+                      </span>
+                    ) : (
+                      <>
+                        <span className="text-xs font-bold px-2.5 py-1 rounded bg-purple-50 text-purple-700 border border-purple-200">
+                          ADMIN
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => openModal('admin', a)}
+                          className="h-8 w-8 rounded-lg"
+                        >
+                          <Edit className="w-4 h-4 text-gray-600" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleDeleteAdmin(a.id_user)}
+                          className="h-8 w-8 rounded-lg border-red-100 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))

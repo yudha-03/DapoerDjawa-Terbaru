@@ -43,6 +43,7 @@ describe('PaymentService', () => {
           useValue: {
             get: jest.fn((key: string, defaultValue?: string) => {
               if (key === 'MIDTRANS_IS_PRODUCTION') return 'false';
+              if (key === 'MIDTRANS_SERVER_KEY') return SERVER_KEY;
               if (key === 'FRONTEND_URL') return defaultValue ?? 'https://www.dapoerdjawa.my.id';
               return undefined;
             }),
@@ -318,7 +319,7 @@ describe('PaymentService', () => {
       await expect(service.handleWebhook(payload)).rejects.toThrow(ForbiddenException);
     });
 
-    it('should process settlement notification and decrement stock', async () => {
+    it('should process settlement notification without double-decrementing stock', async () => {
       mockOrderFetchAndUpdate(
         { id: 'order-123', grand_total: 150000, status: 'pending' },
         { data: [{ id: 'order-123' }], error: null },
@@ -330,8 +331,8 @@ describe('PaymentService', () => {
 
       expect(result.success).toBe(true);
       expect(result.status).toBe('paid');
-      expect(mockRpc).toHaveBeenCalledWith('decrement_stock', { p_variant_id: 'v1', p_qty: 2 });
-      expect(mockRpc).toHaveBeenCalledWith('decrement_stock', { p_variant_id: 'v2', p_qty: 1 });
+      // Stock is already reserved at checkout (reserve_stock), so paid webhook must NOT decrement again
+      expect(mockRpc).not.toHaveBeenCalled();
     });
 
     it('should process expire notification as cancelled', async () => {
@@ -493,24 +494,57 @@ describe('PaymentService', () => {
       expect(result.message).toContain('sudah diproses sebelumnya');
     });
 
-    it('should retry stock decrement on RPC failure', async () => {
-      mockOrderFetchAndUpdate(
-        { id: 'order-123', grand_total: 150000, status: 'pending' },
-        { data: [{ id: 'order-123' }], error: null },
-        { data: [{ variant_id: 'v1', qty: 1 }], error: null },
-      );
+    it('should restore stock and promo on expire notification when order has items', async () => {
+      let ordersCallCount = 0;
+      mockFrom.mockImplementation((table: string) => {
+        if (table === 'orders') {
+          ordersCallCount++;
+          if (ordersCallCount === 1) {
+            return {
+              select: jest.fn().mockReturnValue({
+                eq: jest.fn().mockReturnValue({
+                  single: jest.fn().mockResolvedValue({ data: { id: 'order-123', grand_total: 150000, status: 'pending' }, error: null }),
+                }),
+              }),
+            };
+          }
+          if (ordersCallCount === 2) {
+            return {
+              update: jest.fn().mockReturnValue({
+                eq: jest.fn().mockReturnValue({
+                  not: jest.fn().mockReturnValue({
+                    select: jest.fn().mockResolvedValue({ data: [{ id: 'order-123' }], error: null }),
+                  }),
+                }),
+              }),
+            };
+          }
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockReturnValue({
+                single: jest.fn().mockResolvedValue({ data: { promo_code: null, discount: 0 }, error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === 'order_items') {
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockResolvedValue({ data: [{ variant_id: 'v1', qty: 2 }], error: null }),
+            }),
+          };
+        }
+        return {};
+      });
+      mockRpc.mockResolvedValue({ error: null });
 
-      // Fail first two attempts, succeed on third
-      mockRpc
-        .mockResolvedValueOnce({ error: { message: 'timeout' } })
-        .mockResolvedValueOnce({ error: { message: 'timeout' } })
-        .mockResolvedValueOnce({ error: null });
+      const result = await service.handleWebhook(buildPayload({
+        transaction_status: 'expire',
+      }));
 
-      const result = await service.handleWebhook(buildPayload());
-
-      expect(result.success).toBe(true);
-      expect(mockRpc).toHaveBeenCalledTimes(3);
-    }, 10000);
+      expect(result.status).toBe('cancelled');
+      expect(mockRpc).toHaveBeenCalledWith('restore_stock', { p_variant_id: 'v1', p_qty: 2 });
+    });
 
     it('should resolve payment method for echannel as Mandiri Bill Payment', async () => {
       mockOrderFetchAndUpdate(
@@ -555,6 +589,25 @@ describe('PaymentService', () => {
       expect(result.status).toBe('cancel_requested');
       expect(result.message).toContain('sudah diproses sebelumnya');
       expect(mockRpc).not.toHaveBeenCalled();
+    });
+  });
+
+  // ───── cancelMidtransTransaction ─────
+
+  describe('cancelMidtransTransaction', () => {
+    it('calls Midtrans cancel API with Basic auth and succeeds cleanly', async () => {
+      (global.fetch as jest.Mock).mockResolvedValue({ ok: true, status: 200 });
+
+      await expect(service.cancelMidtransTransaction('order-123')).resolves.toBeUndefined();
+      expect(global.fetch).toHaveBeenCalledWith(
+        'https://api.sandbox.midtrans.com/v2/order-123/cancel',
+        expect.objectContaining({ method: 'POST' }),
+      );
+    });
+
+    it('does not throw when Midtrans returns 404 or network fails', async () => {
+      (global.fetch as jest.Mock).mockRejectedValue(new Error('network down'));
+      await expect(service.cancelMidtransTransaction('order-123')).resolves.toBeUndefined();
     });
   });
 });

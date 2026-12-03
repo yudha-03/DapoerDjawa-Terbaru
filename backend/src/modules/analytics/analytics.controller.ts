@@ -30,7 +30,7 @@ export class AnalyticsController {
 
   @Get('dashboard')
   @UseGuards(AuthGuard)
-  @Roles('admin', 'owner')
+  @Roles('owner')
   async getDashboardStats(@Query('timeframe') timeframe?: string) {
     return this.analyticsService.getDashboardStats(timeframe);
   }
@@ -38,7 +38,7 @@ export class AnalyticsController {
   @Post('fp-growth')
   @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UseGuards(AuthGuard)
-  @Roles('admin', 'owner')
+  @Roles('owner')
   async generateFpGrowthRules(@Body() dto: GenerateFpGrowthDto) {
     return this.analyticsService.generateFpGrowthRules(dto?.minSupport, dto?.minConfidence);
   }

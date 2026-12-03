@@ -1,4 +1,4 @@
-import { BadGatewayException, BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import { SupabaseService } from '../../config/supabase.config';
@@ -310,6 +310,61 @@ export class BiteshipService {
     return { success: true, history };
   }
 
+  async verifyWebhookViaApi(payload: BiteshipWebhookPayload): Promise<BiteshipWebhookPayload> {
+    const biteshipOrderId = String(payload.order_id || '').trim();
+    if (!biteshipOrderId) {
+      throw new ForbiddenException('Webhook signature tidak valid');
+    }
+
+    const biteshipApiKey = this.configService.get<string>('BITESHIP_API_KEY');
+    if (!biteshipApiKey) {
+      throw new ForbiddenException('Webhook signature tidak valid');
+    }
+
+    let res: Response;
+    try {
+      res = await fetch(`${BITESHIP_API_URL}/${encodeURIComponent(biteshipOrderId)}`, {
+        method: 'GET',
+        headers: {
+          Authorization: biteshipApiKey,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch (err) {
+      this.logger.warn(`Biteship API webhook verification failed for ${biteshipOrderId}: ${err instanceof Error ? err.message : String(err)}`);
+      throw new ForbiddenException('Webhook Biteship gagal diverifikasi');
+    }
+
+    if (!res.ok) {
+      this.logger.warn(`Biteship API returned ${res.status} when verifying order ${biteshipOrderId}`);
+      throw new ForbiddenException('Webhook Biteship tidak valid');
+    }
+
+    const data = (await res.json()) as {
+      success?: boolean;
+      status?: string;
+      courier?: { waybill_id?: string | null; tracking_id?: string | null };
+    };
+
+    if (!data || data.success === false) {
+      throw new ForbiddenException('Order Biteship tidak terverifikasi');
+    }
+
+    const verifiedWaybill =
+      payload.courier_waybill_id ||
+      data.courier?.waybill_id ||
+      payload.waybill_id ||
+      payload.courier?.waybill_id ||
+      undefined;
+
+    return {
+      ...payload,
+      status: data.status || payload.status,
+      courier_waybill_id: verifiedWaybill,
+    };
+  }
+
   async handleWebhook(payload: BiteshipWebhookPayload) {
     if (!payload || !Object.keys(payload).length) {
       return { success: true, message: 'Webhook endpoint is active' };
@@ -318,7 +373,7 @@ export class BiteshipService {
 
     const biteshipOrderId = payload.order_id || '';
     const biteshipStatus = String(payload.status || '').toLowerCase().trim();
-    const waybillId = payload.waybill_id || payload.courier?.waybill_id || null;
+    const waybillId = payload.courier_waybill_id || payload.waybill_id || payload.courier?.waybill_id || null;
 
     if (!biteshipOrderId || !biteshipStatus) {
       return { success: true, message: 'Webhook missing required fields, but acknowledged.' };

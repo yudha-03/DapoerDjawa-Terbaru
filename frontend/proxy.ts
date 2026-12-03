@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const AUTH_REQUIRED = ['/dashboard', '/checkout', '/orders', '/profile', '/update-password'];
+const AUTH_REQUIRED = ['/dashboard', '/checkout', '/orders', '/profile'];
 const ADMIN_REQUIRED = ['/dashboard'];
 
 export async function proxy(request: NextRequest) {

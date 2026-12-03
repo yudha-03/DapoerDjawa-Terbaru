@@ -1,10 +1,11 @@
 import * as crypto from 'crypto';
 
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 
 import { SupabaseService } from '../../config/supabase.config';
 import { ShippingRate } from '../../types';
 import { restorePromoUsage } from '../../common/utils/promo.util';
+import { PaymentService } from '../payment/payment.service';
 import { ShippingService } from '../shipping/shipping.service';
 import { FinalizeOrderDto } from './dto/finalize-order.dto';
 
@@ -35,14 +36,106 @@ const BUBBLE_PER_TOPLES_GR = 30; // grams bubble wrap per jar
 const MAX_LAYERS = 2;           // max stacking layers
 const STACK_THRESHOLD = 4;      // jars before stacking
 
+const DRAFT_ORDER_TTL_MINUTES = 30;
+const DRAFT_CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
+
 @Injectable()
-export class OrdersService {
+export class OrdersService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(OrdersService.name);
+  private cleanupTimer: ReturnType<typeof setInterval> | null = null;
+  private bootCleanupTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private supabaseService: SupabaseService,
     private shippingService: ShippingService,
+    @Optional() private paymentService?: PaymentService,
   ) {}
+
+  onModuleInit(): void {
+    this.bootCleanupTimer = setTimeout(() => {
+      void this.cleanupExpiredDraftOrders().catch((err) => {
+        this.logger.warn(`Initial draft cleanup failed: ${err instanceof Error ? err.message : String(err)}`);
+      });
+    }, 5000);
+    this.bootCleanupTimer.unref?.();
+
+    this.cleanupTimer = setInterval(() => {
+      void this.cleanupExpiredDraftOrders().catch((err) => {
+        this.logger.warn(`Periodic draft cleanup failed: ${err instanceof Error ? err.message : String(err)}`);
+      });
+    }, DRAFT_CLEANUP_INTERVAL_MS);
+    this.cleanupTimer.unref?.();
+  }
+
+  onModuleDestroy(): void {
+    if (this.bootCleanupTimer) {
+      clearTimeout(this.bootCleanupTimer);
+      this.bootCleanupTimer = null;
+    }
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
+  }
+
+  async cleanupExpiredDraftOrders(ttlMinutes = DRAFT_ORDER_TTL_MINUTES): Promise<{ cleaned: number }> {
+    const supabase = this.supabaseService.adminClient;
+    const cutoffIso = new Date(Date.now() - ttlMinutes * 60 * 1000).toISOString();
+
+    const { data: expiredDrafts, error } = await supabase
+      .from('orders')
+      .select('id, promo_code, discount')
+      .eq('status', 'draft')
+      .lt('created_at', cutoffIso)
+      .limit(50);
+
+    if (error || !expiredDrafts?.length) {
+      return { cleaned: 0 };
+    }
+
+    let cleaned = 0;
+    for (const draft of expiredDrafts) {
+      const { data: cancelled, error: cancelErr } = await supabase
+        .from('orders')
+        .update({ status: 'cancelled' })
+        .eq('id', draft.id)
+        .eq('status', 'draft')
+        .select('id')
+        .single();
+
+      if (cancelErr || !cancelled) continue;
+
+      const { data: items } = await supabase
+        .from('order_items')
+        .select('variant_id, qty')
+        .eq('order_id', draft.id);
+
+      if (items?.length) {
+        for (const item of items) {
+          if (!item.variant_id || !item.qty) continue;
+          const { error: restoreErr } = await supabase.rpc('restore_stock', {
+            p_variant_id: item.variant_id,
+            p_qty: Number(item.qty),
+          });
+          if (restoreErr) {
+            this.logger.error(`Draft TTL cleanup failed to restore stock for variant ${item.variant_id}: ${restoreErr.message}`);
+          }
+        }
+      }
+
+      if (draft.promo_code && Number(draft.discount) > 0) {
+        await restorePromoUsage(supabase, draft.promo_code);
+      }
+
+      cleaned++;
+    }
+
+    if (cleaned > 0) {
+      this.logger.log(`Cleaned up ${cleaned} expired draft order(s) older than ${ttlMinutes}m`);
+    }
+
+    return { cleaned };
+  }
 
   async validatePromo(code: string, subtotal: number) {
     if (!code?.trim()) throw new BadRequestException('Kode promo harus diisi.');
@@ -429,6 +522,11 @@ export class OrdersService {
       if (order.promo_code && Number(order.discount) > 0) {
         await restorePromoUsage(supabase, order.promo_code);
         this.logger.log(`Promo usage restored for code ${order.promo_code} (order ${orderId})`);
+      }
+
+      // Cancel active Midtrans transaction if order was pending payment
+      if (status === 'pending') {
+        await this.paymentService?.cancelMidtransTransaction(orderId);
       }
 
       return { success: true, order: cancelled, message: 'Pesanan berhasil dibatalkan.' };

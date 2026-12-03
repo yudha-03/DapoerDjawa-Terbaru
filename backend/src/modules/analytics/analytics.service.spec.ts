@@ -129,6 +129,7 @@ describe('AnalyticsService', () => {
       expect(result.success).toBe(true);
       expect(result.source).toBe('fp-growth');
       expect(result.recommendations.length).toBe(2);
+      expect((result.recommendations as Array<{ slug: string }>)[0].slug).toBe('p1');
     });
 
     it('returns EMPTY_RESULT on Supabase error', async () => {

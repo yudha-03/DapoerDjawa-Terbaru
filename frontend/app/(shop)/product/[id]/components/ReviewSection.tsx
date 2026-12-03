@@ -67,7 +67,7 @@ export default function ReviewSection({
               {hasReviewedCurrentVariant ? (
                 <div className="text-center py-5 md:py-6 px-4 border-2 border-dashed border-green-200 rounded-2xl bg-green-50/50 mt-2">
                   <CheckCircle className="w-6 h-6 md:w-8 md:h-8 text-green-500 mx-auto mb-2 md:mb-3" />
-                  <p className="text-green-700 text-xs md:text-sm font-semibold">Ulasan Anda untuk varian ini sudah kami terima. Terima kasih!</p>
+                  <p className="text-green-700 text-xs md:text-sm font-semibold">Ulasan Anda untuk produk ini sudah kami terima. Terima kasih!</p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmitReview} className="flex flex-col gap-4 md:gap-5">

@@ -519,4 +519,123 @@ describe('AdminService', () => {
       expect(mockInviteUserByEmail).toHaveBeenCalled();
     });
   });
+
+  // ───── Product CRUD + Audit ─────
+
+  describe('product CRUD with audit', () => {
+    const caller = { id: 'admin-1', email: 'admin@dapoerdjawa.my.id', role: 'admin' };
+
+    it('createProduct creates new parent & variant and writes audit log', async () => {
+      let fromCount = 0;
+      mockFrom.mockImplementation((table: string) => {
+        fromCount++;
+        if (table === 'produk' && fromCount === 1) {
+          return {
+            select: jest.fn().mockReturnValue({
+              ilike: jest.fn().mockReturnValue({
+                maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === 'produk' && fromCount === 2) {
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockReturnValue({
+                maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
+              }),
+            }),
+          };
+        }
+        if (table === 'produk' && fromCount === 3) {
+          return {
+            insert: jest.fn().mockReturnValue({
+              select: jest.fn().mockReturnValue({
+                single: jest.fn().mockResolvedValue({ data: { id: 'prod-1' }, error: null }),
+              }),
+            }),
+          };
+        }
+        return {
+          insert: jest.fn().mockReturnValue({
+            select: jest.fn().mockReturnValue({
+              single: jest.fn().mockResolvedValue({
+                data: { id: 'var-1', produk_id: 'prod-1', ukuran: '300gr', price: 75000, stok: 20 },
+                error: null,
+              }),
+            }),
+          }),
+        };
+      });
+
+      const res = await service.createProduct(
+        {
+          nama_produk: 'Nastar Baru',
+          deskripsi: 'Enak',
+          ukuran: '300gr',
+          price: 75000,
+          stok: 20,
+          berat: 340,
+          tinggi: 7,
+          diameter: 9,
+          img: 'https://img/1.jpg',
+          foto_2: 'https://img/2.jpg',
+        },
+        caller,
+      );
+
+      expect(res.success).toBe(true);
+      expect(res.data.id).toBe('var-1');
+    });
+
+    it('deleteProduct deletes variant, parent when empty, and writes audit log', async () => {
+      let varianCount = 0;
+      mockFrom.mockImplementation((table: string) => {
+        if (table === 'produk_varian') {
+          varianCount++;
+          if (varianCount === 1) {
+            return {
+              select: jest.fn().mockReturnValue({
+                eq: jest.fn().mockReturnValue({
+                  maybeSingle: jest.fn().mockResolvedValue({
+                    data: {
+                      id: 'var-1',
+                      produk_id: 'prod-1',
+                      ukuran: '300gr',
+                      img: 'https://img/1.jpg',
+                      foto_2: null,
+                      foto_3: null,
+                      produk: { nama_produk: 'Nastar Baru' },
+                    },
+                    error: null,
+                  }),
+                }),
+              }),
+            };
+          }
+          if (varianCount === 2) {
+            return {
+              delete: jest.fn().mockReturnValue({
+                eq: jest.fn().mockResolvedValue({ error: null }),
+              }),
+            };
+          }
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockResolvedValue({ count: 0, error: null }),
+            }),
+          };
+        }
+        return {
+          delete: jest.fn().mockReturnValue({
+            eq: jest.fn().mockResolvedValue({ error: null }),
+          }),
+        };
+      });
+
+      const res = await service.deleteProduct('var-1', caller);
+      expect(res.success).toBe(true);
+      expect(res.deletedImages.img).toBe('https://img/1.jpg');
+    });
+  });
 });

@@ -12,7 +12,7 @@ import { SettingsService } from './settings.service';
 
 @Controller('settings')
 @UseGuards(AuthGuard)
-@Roles('admin', 'owner')
+@Roles('owner')
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 

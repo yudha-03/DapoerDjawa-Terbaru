@@ -15,7 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
-import { formatRupiah } from '@/lib/api';
+import { API_URL, formatRupiah } from '@/lib/api';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -306,6 +306,11 @@ export default function ProductsTab() {
     if (!Number.isFinite(diameter) || diameter <= 0) { toast.add({ type: 'error', title: 'Lebar/diameter kemasan tidak valid.' }); return; }
     setIsSubmitting(true);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Sesi login telah berakhir. Silakan login kembali.');
+      }
+
       let finalImageUrl = imagePreview || '';
       let finalImageUrl2 = imagePreview2 || null;
       let finalImageUrl3 = imagePreview3 || null;
@@ -315,69 +320,62 @@ export default function ProductsTab() {
       if (uploadedDetail) finalImageUrl2 = uploadedDetail;
       const uploadedMacro = await uploadProductImage(imageFile3, 'macro', 'foto makro');
       if (uploadedMacro) finalImageUrl3 = uploadedMacro;
+
+      const authHeaders = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      };
+
       if (editingProduct) {
-        const { error: parentError } = await supabase
-          .from('produk')
-          .update({ nama_produk: formName.trim(), deskripsi: formDesc.trim() })
-          .eq('id', editingProduct.produk_id);
-        if (parentError) throw new Error(`Gagal memperbarui data induk: ${parentError.message}`);
-        const { error: variantError } = await supabase
-          .from('produk_varian')
-          .update({ ukuran: formSize.trim(), price, stok: stock, berat: weight, tinggi, diameter, img: finalImageUrl, foto_2: finalImageUrl2, foto_3: finalImageUrl3 })
-          .eq('id', editingProduct.id);
-        if (variantError) throw new Error(`Gagal memperbarui varian: ${variantError.message}`);
+        const res = await fetch(`${API_URL}/admin/products/${editingProduct.id}`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({
+            nama_produk: formName.trim(),
+            deskripsi: formDesc.trim(),
+            ukuran: formSize.trim(),
+            price,
+            stok: stock,
+            berat: weight,
+            tinggi,
+            diameter,
+            img: finalImageUrl,
+            foto_2: finalImageUrl2,
+            foto_3: finalImageUrl3,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body?.message || body?.error || 'Gagal memperbarui produk.');
+        }
+
         if (imageFile && editingProduct.image_url) await deleteImageIfUnused(editingProduct.image_url, 'img');
         if (imageFile2 && editingProduct.foto_2) await deleteImageIfUnused(editingProduct.foto_2, 'foto_2');
         if (imageFile3 && editingProduct.foto_3) await deleteImageIfUnused(editingProduct.foto_3, 'foto_3');
         toast.add({ type: 'success', title: 'Produk berhasil diperbarui!' });
       } else {
-        let productId = '';
-        const { data: existingProduct, error: searchError } = await supabase
-          .from('produk')
-          .select('id')
-          .ilike('nama_produk', formName.trim())
-          .maybeSingle();
-        if (searchError && searchError.code !== 'PGRST116') throw new Error(`Gagal mengecek produk: ${searchError.message}`);
-        if (!imageFile || !imageFile2 || !imageFile3) {
-          if (existingProduct?.id) {
-            const { data: existingVariant } = await supabase
-              .from('produk_varian')
-              .select('img, foto_2, foto_3')
-              .eq('produk_id', existingProduct.id)
-              .not('img', 'is', null)
-              .limit(1)
-              .single();
-            if (!imageFile && existingVariant?.img) finalImageUrl = existingVariant.img;
-            if (!imageFile2 && existingVariant?.foto_2) finalImageUrl2 = existingVariant.foto_2;
-            if (!imageFile3 && existingVariant?.foto_3) finalImageUrl3 = existingVariant.foto_3;
-          }
-          if (!imageFile && !finalImageUrl) throw new Error('Ini adalah produk baru, kamu WAJIB mengunggah Foto Utama.');
-          if (!imageFile2 && !finalImageUrl2 && !existingProduct?.id) throw new Error('Ini adalah produk baru, kamu WAJIB mengunggah Foto Detail.');
+        const res = await fetch(`${API_URL}/admin/products`, {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({
+            nama_produk: formName.trim(),
+            deskripsi: formDesc.trim(),
+            ukuran: formSize.trim(),
+            price,
+            stok: stock,
+            berat: weight,
+            tinggi,
+            diameter,
+            img: finalImageUrl || null,
+            foto_2: finalImageUrl2,
+            foto_3: finalImageUrl3,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body?.message || body?.error || 'Gagal menyimpan produk.');
         }
-        if (existingProduct?.id) {
-          productId = existingProduct.id;
-        } else {
-          const baseSlug = formName
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-|-$/g, '') || `produk-${Date.now()}`;
-          const { data: newProduct, error: productError } = await supabase
-            .from('produk')
-            .insert([{ nama_produk: formName.trim(), deskripsi: formDesc.trim(), slug: baseSlug }])
-            .select('id')
-            .single();
-          if (productError) throw new Error(`Gagal menyimpan produk: ${productError.message}`);
-          if (!newProduct?.id) throw new Error('ID produk tidak ditemukan setelah penyimpanan.');
-          productId = newProduct.id;
-        }
-        const { error: variantInsertError } = await supabase
-          .from('produk_varian')
-          .insert([{ produk_id: productId, ukuran: formSize.trim(), price, stok: stock, berat: weight, tinggi, diameter, img: finalImageUrl, foto_2: finalImageUrl2, foto_3: finalImageUrl3 }]);
-        if (variantInsertError) {
-          if (!existingProduct?.id) await supabase.from('produk').delete().eq('id', productId);
-          throw new Error(`Gagal menyimpan varian produk: ${variantInsertError.message}`);
-        }
+
         toast.add({ type: 'success', title: 'Produk berhasil ditambahkan!' });
       }
       setIsModalOpen(false);
@@ -393,27 +391,26 @@ export default function ProductsTab() {
   const executeDelete = async (product: ProductVariant): Promise<void> => {
     const loadingToast = toast.add({ type: 'loading', title: 'Menghapus produk...' });
     try {
-      const { data: variantData, error: variantFetchError } = await supabase
-        .from('produk_varian')
-        .select('id, img, foto_2, foto_3')
-        .eq('id', product.id)
-        .single();
-      if (variantFetchError) throw new Error(`Gagal menemukan varian produk: ${variantFetchError.message}`);
-      const { error: deleteError } = await supabase
-        .from('produk_varian')
-        .delete()
-        .eq('id', product.id);
-      if (deleteError) throw new Error(`Gagal menghapus produk: ${deleteError.message}`);
-      const { count, error: countError } = await supabase
-        .from('produk_varian')
-        .select('*', { count: 'exact', head: true })
-        .eq('produk_id', product.produk_id);
-      if (!countError && count === 0) {
-        await supabase.from('produk').delete().eq('id', product.produk_id);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Sesi login telah berakhir. Silakan login kembali.');
       }
-      if (variantData?.img) await deleteImageIfUnused(variantData.img, 'img');
-      if (variantData?.foto_2) await deleteImageIfUnused(variantData.foto_2, 'foto_2');
-      if (variantData?.foto_3) await deleteImageIfUnused(variantData.foto_3, 'foto_3');
+
+      const res = await fetch(`${API_URL}/admin/products/${product.id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(body?.message || body?.error || 'Gagal menghapus produk.');
+      }
+
+      const deletedImages = body?.deletedImages as { img?: string | null; foto_2?: string | null; foto_3?: string | null } | undefined;
+      if (deletedImages?.img) await deleteImageIfUnused(deletedImages.img, 'img');
+      if (deletedImages?.foto_2) await deleteImageIfUnused(deletedImages.foto_2, 'foto_2');
+      if (deletedImages?.foto_3) await deleteImageIfUnused(deletedImages.foto_3, 'foto_3');
       toast.close(loadingToast);
       toast.add({ type: 'success', title: 'Produk berhasil dihapus.' });
       setRefreshKey((current) => current + 1);

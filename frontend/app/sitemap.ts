@@ -17,6 +17,7 @@ const STATIC_PAGES: Array<{ path: string; lastModified: string }> = [
   { path: '/panduan/cara-menyimpan-kue-kering', lastModified: '2026-11-01' },
   { path: '/panduan/kue-kering-tahan-berapa-lama', lastModified: '2026-11-01' },
   { path: '/panduan/kue-kering-untuk-hajatan', lastModified: '2026-11-01' },
+  { path: '/panduan/kue-kering-khas-kalimantan-timur', lastModified: '2026-12-03' },
 
   { path: '/terms-conditions', lastModified: '2026-10-01' },
   { path: '/return-policy', lastModified: '2026-10-01' },

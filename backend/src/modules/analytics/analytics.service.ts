@@ -149,7 +149,7 @@ export class AnalyticsService {
       const recommendedNames = uniqueRules.map((r) => r.product_b);
       const { data: produkData } = await supabase
         .from('produk')
-        .select('id, nama_produk')
+        .select('id, nama_produk, slug')
         .in('nama_produk', recommendedNames);
 
       if (!produkData?.length) return EMPTY_RESULT;
@@ -171,6 +171,7 @@ export class AnalyticsService {
           if (!varian || varian.stok <= 0) return null;
           return {
             id: produk.id,
+            slug: (produk as typeof produk & { slug?: string }).slug || produk.id,
             name: produk.nama_produk,
             price: varian.price || 0,
             image: varian.img || '/placeholder.png',

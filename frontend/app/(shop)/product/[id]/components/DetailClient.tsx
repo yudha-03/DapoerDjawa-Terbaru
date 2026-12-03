@@ -226,7 +226,7 @@ export default function DetailClient({ product, initialReviews, fpGrowthProducts
     : '0';
 
   const hasReviewedCurrentVariant = reviews.some(
-    (review) => review.user_id === currentUser?.id && review.varian_id === reviewVariantId
+    (review) => review.user_id === currentUser?.id
   );
 
   return (

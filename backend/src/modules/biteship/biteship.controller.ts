@@ -7,7 +7,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/auth.guard';
-import { CurrentUserPayload } from '../../types';
+import { BiteshipWebhookPayload, CurrentUserPayload } from '../../types';
 import { BiteshipService } from './biteship.service';
 import { CreateBiteshipOrderDto } from './dto/create-order.dto';
 import { TrackingDto } from './dto/tracking.dto';
@@ -46,9 +46,16 @@ export class BiteshipController {
       return { success: true, message: 'Webhook endpoint is active' };
     }
 
-    this.verifyWebhookSignature(String(signature || ''), body);
+    let verifiedPayload: BiteshipWebhookPayload = body as BiteshipWebhookPayload;
+    if (signature) {
+      this.verifyWebhookSignature(String(signature), body);
+    } else if (body.order_id) {
+      verifiedPayload = await this.biteshipService.verifyWebhookViaApi(body as BiteshipWebhookPayload);
+    } else {
+      throw new ForbiddenException('Webhook signature tidak valid');
+    }
 
-    return this.biteshipService.handleWebhook(body);
+    return this.biteshipService.handleWebhook(verifiedPayload);
   }
 
   @Get('webhook')

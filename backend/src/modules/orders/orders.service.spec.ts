@@ -31,7 +31,7 @@ function makeChain(): MockChain {
   const self: Record<string, unknown> = {};
   const methods = [
     'from', 'select', 'insert', 'delete', 'update',
-    'eq', 'neq', 'in', 'not', 'ilike', 'gte', 'lte',
+    'eq', 'neq', 'in', 'not', 'ilike', 'gte', 'lte', 'lt',
     'order', 'limit', 'maybeSingle',
   ];
   for (const m of methods) {
@@ -456,6 +456,42 @@ describe('OrdersService', () => {
       resolveChain(2, { data: [], error: null });
 
       await p;
+      expect(restorePromoUsage).toHaveBeenCalledWith(expect.anything(), 'HEMAT20');
+    });
+  });
+
+  // =========================================================================
+  // cleanupExpiredDraftOrders
+  // =========================================================================
+  describe('cleanupExpiredDraftOrders', () => {
+    it('returns cleaned 0 when no expired drafts exist', async () => {
+      const p = service.cleanupExpiredDraftOrders(30);
+      await tick();
+      resolveChain(0, { data: [], error: null });
+      const result = await p;
+      expect(result).toEqual({ cleaned: 0 });
+    });
+
+    it('cancels expired draft orders and restores stock and promo', async () => {
+      const { restorePromoUsage } = require('../../common/utils/promo.util');
+
+      const p = service.cleanupExpiredDraftOrders(30);
+      await tick();
+      // chain 0: expired drafts query
+      resolveChain(0, {
+        data: [{ id: 'draft-1', promo_code: 'HEMAT20', discount: 10000 }],
+        error: null,
+      });
+      await tick();
+      // chain 1: atomic draft -> cancelled update
+      resolveChain(1, { data: { id: 'draft-1' }, error: null });
+      await tick();
+      // chain 2: order_items select
+      resolveChain(2, { data: [{ variant_id: 'v1', qty: 3 }], error: null });
+
+      const result = await p;
+      expect(result).toEqual({ cleaned: 1 });
+      expect(rpcMock).toHaveBeenCalledWith('restore_stock', { p_variant_id: 'v1', p_qty: 3 });
       expect(restorePromoUsage).toHaveBeenCalledWith(expect.anything(), 'HEMAT20');
     });
   });

@@ -37,6 +37,43 @@ export class PaymentService {
       : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
   }
 
+  private getMidtransCoreApiBaseUrl(): string {
+    return this.configService.get<string>('MIDTRANS_IS_PRODUCTION') === 'true'
+      ? 'https://api.midtrans.com/v2'
+      : 'https://api.sandbox.midtrans.com/v2';
+  }
+
+  /**
+   * Best-effort cancellation of an active Midtrans transaction when an order is cancelled.
+   * Never throws on 404 (user may not have opened Snap yet) or network errors so DB cancel succeeds.
+   */
+  async cancelMidtransTransaction(orderId: string): Promise<void> {
+    const serverKey = this.configService.get<string>('MIDTRANS_SERVER_KEY');
+    if (!serverKey) return;
+
+    try {
+      const res = await fetch(`${this.getMidtransCoreApiBaseUrl()}/${encodeURIComponent(orderId)}/cancel`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`,
+        },
+        signal: AbortSignal.timeout(10000),
+      });
+
+      if (!res.ok && res.status !== 404) {
+        const body = await res.text().catch(() => '');
+        this.logger.warn(`Midtrans cancel returned ${res.status} for order ${orderId}: ${body}`);
+      } else if (res.ok) {
+        this.logger.log(`Midtrans transaction cancelled for order ${orderId}`);
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Failed to cancel Midtrans transaction for order ${orderId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
   async createSnapToken(orderId: string, userId: string) {
     const serverKey = this.configService.getOrThrow<string>('MIDTRANS_SERVER_KEY');
     const supabase = this.supabaseService.adminClient;
@@ -184,46 +221,9 @@ export class PaymentService {
       return { success: true, message: 'Order sudah diproses sebelumnya', order_id: dbOrderId };
     }
 
-    if (orderStatus === 'paid') {
-      const { data: items, error: itemsError } = await supabase
-        .from('order_items')
-        .select('variant_id, qty')
-        .eq('order_id', dbOrderId);
-
-      if (itemsError) {
-        this.logger.error('Gagal mengambil order_items:', itemsError);
-      } else if (items?.length) {
-        const MAX_RETRIES = 3;
-        const RETRY_DELAY_MS = 500;
-
-        for (const item of items.filter((i) => i.variant_id && i.qty)) {
-          let succeeded = false;
-          for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-            const { error: rpcError } = await supabase.rpc('decrement_stock', {
-              p_variant_id: item.variant_id,
-              p_qty: Number(item.qty),
-            });
-            if (!rpcError) {
-              succeeded = true;
-              break;
-            }
-            this.logger.warn(`Stock decrement attempt ${attempt}/${MAX_RETRIES} failed for variant ${item.variant_id}: ${rpcError.message}`);
-            if (attempt < MAX_RETRIES) await new Promise((r) => setTimeout(r, RETRY_DELAY_MS * attempt));
-          }
-          if (!succeeded) {
-            this.logger.error(`CRITICAL: Stock decrement FAILED after ${MAX_RETRIES} retries for variant ${item.variant_id}, order ${dbOrderId}. Manual review required.`);
-            // Flag order so admin can see stock issues in dashboard
-            await supabase
-              .from('orders')
-              .update({ notes: `[STOCK_ERROR] Gagal decrement stok variant ${item.variant_id}. Review manual diperlukan.` })
-              .eq('id', dbOrderId);
-          }
-        }
-      }
-    }
-
-    // Restore stock and promo on cancelled/expired/denied payments
-    if (orderStatus === 'cancelled') {
+    // Stock is already reserved (decremented) atomically during checkout via reserve_stock RPC.
+    // Do NOT decrement again on paid webhook; only restore stock & promo on cancelled/refunded.
+    if (['cancelled', 'refunded'].includes(orderStatus)) {
       const { data: items } = await supabase
         .from('order_items')
         .select('variant_id, qty')
@@ -235,10 +235,10 @@ export class PaymentService {
             p_qty: Number(item.qty),
           });
           if (restoreErr) {
-            this.logger.error(`Failed to restore stock for variant ${item.variant_id} on payment cancel: ${restoreErr.message}`);
+            this.logger.error(`Failed to restore stock for variant ${item.variant_id} on payment ${orderStatus}: ${restoreErr.message}`);
           }
         }
-        this.logger.log(`Stock restored for cancelled payment order ${dbOrderId}`);
+        this.logger.log(`Stock restored for ${orderStatus} payment order ${dbOrderId}`);
       }
 
       // Restore promo usage
@@ -249,7 +249,7 @@ export class PaymentService {
         .single();
       if (orderData?.promo_code && Number(orderData.discount) > 0) {
         await restorePromoUsage(supabase, orderData.promo_code);
-        this.logger.log(`Promo usage restored for code ${orderData.promo_code} on payment cancel (order ${dbOrderId})`);
+        this.logger.log(`Promo usage restored for code ${orderData.promo_code} on payment ${orderStatus} (order ${dbOrderId})`);
       }
     }
 

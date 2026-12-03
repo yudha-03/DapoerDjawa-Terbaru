@@ -57,9 +57,11 @@ export interface BiteshipTrackingResponse {
 }
 
 export interface BiteshipWebhookPayload {
+  event?: string;
   order_id?: string;
   status?: string;
   waybill_id?: string;
+  courier_waybill_id?: string;
   courier?: {
     waybill_id?: string;
   };

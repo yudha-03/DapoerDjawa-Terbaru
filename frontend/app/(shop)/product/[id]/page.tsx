@@ -92,7 +92,7 @@ export default async function DetailPage({ params }: { params: Promise<{ id: str
     variants: varianRes.data || [],
   };
 
-  let fpGrowthProducts: Array<{ id: string; name: string; price: number; image: string; confidence: number; support: number }> = [];
+  let fpGrowthProducts: Array<{ id: string; slug?: string; name: string; price: number; image: string; confidence: number; support: number }> = [];
   let recommendationSource = 'none';
 
   try {

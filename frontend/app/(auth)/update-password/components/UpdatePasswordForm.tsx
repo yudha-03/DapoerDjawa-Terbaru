@@ -25,9 +25,14 @@ export default function UpdatePasswordForm() {
     const verifyAccess = async () => {
       try {
         const url = new URL(window.location.href);
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
         const code = url.searchParams.get('code');
-        const errorParam = url.searchParams.get('error');
-        const errorDesc = url.searchParams.get('error_description');
+        const tokenHash = url.searchParams.get('token_hash');
+        const typeParam = url.searchParams.get('type');
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const errorParam = url.searchParams.get('error') || hashParams.get('error');
+        const errorDesc = url.searchParams.get('error_description') || hashParams.get('error_description');
 
         if (errorParam) {
           toast.add({ type: 'error', title: 'Akses Ditolak', description: errorDesc || 'Link tidak valid.' });
@@ -36,16 +41,33 @@ export default function UpdatePasswordForm() {
         }
 
         if (code) {
-          await supabase.auth.exchangeCodeForSession(code);
+          const { error: exchangeErr } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeErr) throw exchangeErr;
           url.searchParams.delete('code');
           window.history.replaceState({}, document.title, url.toString());
+        } else if (tokenHash && typeParam === 'recovery') {
+          const { error: otpErr } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          });
+          if (otpErr) throw otpErr;
+          url.searchParams.delete('token_hash');
+          url.searchParams.delete('type');
+          window.history.replaceState({}, document.title, url.toString());
+        } else if (accessToken && refreshToken) {
+          const { error: sessErr } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessErr) throw sessErr;
+          window.history.replaceState({}, document.title, url.pathname + url.search);
         }
 
         const { data: { session } } = await supabase.auth.getSession();
 
         if (!session) {
-          toast.add({ type: 'error', title: 'Akses Ditolak', description: 'Link tidak valid atau kadaluarsa. Harap minta link baru dan pastikan membuka link di browser yang sama.' });
-          if (!cancelled) router.replace('/login');
+          toast.add({ type: 'error', title: 'Akses Ditolak', description: 'Link tidak valid atau kadaluarsa. Silakan minta link reset password baru.' });
+          if (!cancelled) router.replace('/forgot-password');
           return;
         }
 

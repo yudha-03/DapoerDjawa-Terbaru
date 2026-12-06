@@ -138,12 +138,15 @@ describe('FP-Growth Engine', () => {
 
   describe('3-itemset rules', () => {
     it('generates 3-itemset rules when strong patterns exist', () => {
-      // 20 identical 3-item transactions → guaranteed 3-itemset
-      const threeItemTxns = Array.from({ length: 20 }, () => [
-        'Nastar Classic',
-        'Kastengel Keju',
-        'Putri Salju',
-      ]);
+      // 15 3-item transactions + 5 unrelated transactions → lift > 1.0
+      const threeItemTxns = [
+        ...Array.from({ length: 15 }, () => [
+          'Nastar Classic',
+          'Kastengel Keju',
+          'Putri Salju',
+        ]),
+        ...Array.from({ length: 5 }, () => ['Kue Kacang']),
+      ];
       const result = runFpGrowth(threeItemTxns, 0.05, 0.3);
       expect(result).not.toBeNull();
       const threeItemRules = result!.rules.filter((r) => r.product_c);
@@ -151,11 +154,14 @@ describe('FP-Growth Engine', () => {
     });
 
     it('limits 3-itemset rules to max 5', () => {
-      const threeItemTxns = Array.from({ length: 20 }, () => [
-        'Nastar Classic',
-        'Kastengel Keju',
-        'Putri Salju',
-      ]);
+      const threeItemTxns = [
+        ...Array.from({ length: 15 }, () => [
+          'Nastar Classic',
+          'Kastengel Keju',
+          'Putri Salju',
+        ]),
+        ...Array.from({ length: 5 }, () => ['Kue Kacang']),
+      ];
       const result = runFpGrowth(threeItemTxns, 0.05, 0.3)!;
       const threeItemRules = result.rules.filter((r) => r.product_c);
       expect(threeItemRules.length).toBeLessThanOrEqual(5);

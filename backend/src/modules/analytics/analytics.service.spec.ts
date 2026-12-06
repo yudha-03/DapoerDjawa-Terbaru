@@ -396,29 +396,35 @@ describe('AnalyticsService', () => {
     });
 
     it('generates rules from transactions and inserts to DB', async () => {
-      const orders = Array.from({ length: 10 }, (_, i) => ({
-        id: `o${i}`,
-        order_items: [
-          { product_name: 'Nastar Classic' },
-          { product_name: 'Kastengel Keju' },
-          ...(i < 6 ? [{ product_name: 'Lidah Kucing' }] : []),
-        ],
-      }));
+      const orders = [
+        ...Array.from({ length: 8 }, (_, i) => ({
+          id: `o${i}`,
+          order_items: [
+            { product_name: 'Nastar Classic' },
+            { product_name: 'Kastengel Keju' },
+            ...(i < 5 ? [{ product_name: 'Lidah Kucing' }] : []),
+          ],
+        })),
+        ...Array.from({ length: 4 }, (_, i) => ({
+          id: `bg${i}`,
+          order_items: [{ product_name: 'Kue Kacang' }],
+        })),
+      ];
 
       const p = service.generateFpGrowthRules(0.05, 0.4);
       await tick();
       // chain 0 = orders fetch
       chains[0]._resolve({ data: orders, error: null });
       await tick();
-      // chain 1 = fp_growth_rules insert
+      // chain 1 = fp_growth_rules delete old
       chains[1]._resolve({ data: null, error: null });
       await tick();
-      // chain 2 = fp_growth_rules delete old
+      // chain 2 = fp_growth_rules insert
       chains[2]._resolve({ data: null, error: null });
 
       const result = await p;
       expect(result.processData).toBeDefined();
-      expect(result.processData!.parameters.totalTransactions).toBe(10);
+      expect(result.processData!.parameters.totalTransactions).toBe(12);
       expect(result.processData!.step1_allItems.length).toBeGreaterThan(0);
       expect(result.processData!.step2_frequentItems.length).toBeGreaterThan(0);
       expect(result.processData!.step8_rules.length).toBeGreaterThan(0);
@@ -439,19 +445,25 @@ describe('AnalyticsService', () => {
     });
 
     it('handles insert error by throwing HttpException', async () => {
-      const orders = Array.from({ length: 10 }, (_, i) => ({
-        id: `o${i}`,
-        order_items: [
-          { product_name: 'Nastar Classic' },
-          { product_name: 'Kastengel Keju' },
-        ],
-      }));
+      const orders = [
+        ...Array.from({ length: 8 }, (_, i) => ({
+          id: `o${i}`,
+          order_items: [
+            { product_name: 'Nastar Classic' },
+            { product_name: 'Kastengel Keju' },
+          ],
+        })),
+        ...Array.from({ length: 4 }, (_, i) => ({
+          id: `bg${i}`,
+          order_items: [{ product_name: 'Kue Kacang' }],
+        })),
+      ];
 
       const p = service.generateFpGrowthRules(0.05, 0.4);
       await tick();
       chains[0]._resolve({ data: orders, error: null });
       await tick();
-      // insert fails
+      // delete ok, or insert fails
       chains[1]._resolve({ data: null, error: { message: 'insert failed' } });
 
       await expect(p).rejects.toThrow(HttpException);

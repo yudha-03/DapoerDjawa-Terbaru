@@ -260,9 +260,15 @@ export function runFpGrowth(
       const supportA = itemFrequencies[itemA] / numTransactions;
       const supportB = itemFrequencies[itemB] / numTransactions;
       const confAB = setCount / itemFrequencies[itemA];
-      if (confAB >= minConfidence) rules.push({ product_a: itemA, product_b: itemB, product_c: null, support, confidence: confAB, lift: confAB / supportB });
+      const liftAB = confAB / supportB;
+      if (confAB >= minConfidence && liftAB > 1.0) {
+        rules.push({ product_a: itemA, product_b: itemB, product_c: null, support, confidence: confAB, lift: liftAB });
+      }
       const confBA = setCount / itemFrequencies[itemB];
-      if (confBA >= minConfidence) rules.push({ product_a: itemB, product_b: itemA, product_c: null, support, confidence: confBA, lift: confBA / supportA });
+      const liftBA = confBA / supportA;
+      if (confBA >= minConfidence && liftBA > 1.0) {
+        rules.push({ product_a: itemB, product_b: itemA, product_c: null, support, confidence: confBA, lift: liftBA });
+      }
     } else if (items.length === 3) {
       // 3-itemset rules: {A,B} → C, {A,C} → B, {B,C} → A
       const [a, b, c] = items;
@@ -277,14 +283,15 @@ export function runFpGrowth(
         if (!anteCount) continue;
         const conf = setCount / anteCount;
         const supportCons = itemFrequencies[cons] / numTransactions;
-        if (conf >= minConfidence) {
+        const lift = conf / supportCons;
+        if (conf >= minConfidence && lift > 1.0) {
           rules.push({
             product_a: ante.join(', '),
             product_b: cons,
             product_c: ante[1] || null,
             support,
             confidence: conf,
-            lift: conf / supportCons,
+            lift,
           });
         }
       }
